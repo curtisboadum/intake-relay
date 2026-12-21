@@ -234,6 +234,10 @@ function migrate(db: DatabaseSync): void {
       db.exec(`ALTER TABLE extractions ADD COLUMN ${column} TEXT`);
     }
   }
+  const attemptColumns = db.prepare('PRAGMA table_info(delivery_attempts)').all() as Array<{ name: string }>;
+  if (!attemptColumns.some((existing) => existing.name === 'owner_pid')) {
+    db.exec('ALTER TABLE delivery_attempts ADD COLUMN owner_pid INTEGER');
+  }
 }
 
 export interface AuditInput {

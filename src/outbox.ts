@@ -27,6 +27,25 @@ export function backoffDelay(attempt: number): number {
   return Math.min(MAX_BACKOFF_MS, BASE_BACKOFF_MS * 2 ** (safeAttempt - 1));
 }
 
+const MAX_PID = 2_147_483_647;
+
+// Local single-host liveness check for a claim owner. Only a safe bounded
+// positive pid is passed to process.kill(pid, 0): ESRCH proves it is gone,
+// while EPERM or any other uncertainty is treated as alive so a possibly
+// in-flight delivery is never recovered or sent twice. A null owner is a
+// legacy attempt with unknown origin and follows crash recovery.
+function ownerLiveness(ownerPid: unknown): 'alive' | 'dead' | 'unknown' {
+  if (ownerPid === null || ownerPid === undefined) return 'unknown';
+  const pid = typeof ownerPid === 'bigint' ? Number(ownerPid) : ownerPid;
+  if (typeof pid !== 'number' || !Number.isSafeInteger(pid) || pid <= 0 || pid > MAX_PID) return 'alive';
+  try {
+    process.kill(pid, 0);
+    return 'alive';
+  } catch (error) {
+    return (error as NodeJS.ErrnoException).code === 'ESRCH' ? 'dead' : 'alive';
+  }
+}
+
 export interface QueueInput {
   intakeId: string;
   nowMs: number;
@@ -121,8 +140,15 @@ export function deliverOutbox(rt: OutboxRuntime, intakeId: string): OutboxOutcom
     }
 
     // A committed claim with no settled outcome means a prior crash or in-flight
-    // worker. Treat it as uncertain; never send again automatically.
+    // worker. A live owner still holds it: do not mutate and never send again.
     if (outbox.status === 'IN_FLIGHT') {
+      const claim = db.prepare(
+        'SELECT owner_pid FROM delivery_attempts WHERE outbox_id = ? AND attempt_number = ?',
+      ).get(outbox.outbox_id, attempts) as any;
+      if (ownerLiveness(claim?.owner_pid) === 'alive') {
+        immediate = { ok: false, status: 'DELIVERY_QUEUED', attempts, reason_code: 'IN_FLIGHT' };
+        return;
+      }
       transition(db, intakeId, {
         from: 'DELIVERY_QUEUED',
         to: 'DELIVERY_UNKNOWN',
@@ -173,9 +199,9 @@ export function deliverOutbox(rt: OutboxRuntime, intakeId: string): OutboxOutcom
     const createdAt = nowIso(nowMs);
     db.prepare(
       `INSERT INTO delivery_attempts
-       (attempt_id, outbox_id, mode, status, response_code, response_hash, error_code, created_at, created_at_ms, attempt_number)
-       VALUES (?, ?, ?, 'in_flight', NULL, NULL, NULL, ?, ?, ?)`,
-    ).run(attemptId, outbox.outbox_id, outbox.mode, createdAt, nowMs, attemptNumber);
+       (attempt_id, outbox_id, mode, status, response_code, response_hash, error_code, created_at, created_at_ms, attempt_number, owner_pid)
+       VALUES (?, ?, ?, 'in_flight', NULL, NULL, NULL, ?, ?, ?, ?)`,
+    ).run(attemptId, outbox.outbox_id, outbox.mode, createdAt, nowMs, attemptNumber, process.pid);
     const update = db.prepare(
       `UPDATE outbox SET status = 'IN_FLIGHT', attempt_count = ?, next_attempt_at = NULL, updated_at = ?
        WHERE outbox_id = ? AND status IN ('QUEUED','RETRY_WAIT') AND attempt_count = ?`,

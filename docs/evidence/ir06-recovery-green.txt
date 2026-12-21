@@ -1,0 +1,13 @@
+$ node --test tests/delivery_recovery.test.ts
+✔ overlapping success keeps the receipt and adds no duplicate attempt (17.735708ms)
+✔ overlapping uncertain delivery stays unknown with one attempt until fresh evidence (8.424167ms)
+✔ a crashed worker is recovered to DELIVERY_UNKNOWN without a second send (172.098125ms)
+✔ a legacy in-flight attempt without an owner is treated as unknown (8.143333ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 468.401458
