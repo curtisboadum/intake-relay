@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-.PHONY: verify contract workflow-check
+.PHONY: verify contract workflow-check smoke-ollama
 
 verify:
 	bash scripts/verify.sh
@@ -9,3 +9,6 @@ contract:
 
 workflow-check:
 	DEVELOPER_DIR=/Library/Developer/CommandLineTools node scripts/generate_workflow_contract.mjs --check
+
+smoke-ollama:
+	DEVELOPER_DIR=/Library/Developer/CommandLineTools ALLOW_REAL_MODEL=1 node scripts/smoke_ollama.ts

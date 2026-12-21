@@ -1,0 +1,125 @@
+✖ classifies all seven intents with the exact contract labels (0.607667ms)
+✖ rules extraction is deterministic, contract-valid and keeps provenance (0.069ms)
+✖ valid structured model output is accepted and the request is fixed and minimal (0.133167ms)
+✖ malformed, schema-breaking or incomplete model output falls back without echoing it (0.081667ms)
+✖ timeouts, including a transport that never resolves, are bounded and retried at most twice (0.060167ms)
+✖ low-confidence output falls back instead of being trusted (0.050417ms)
+✖ prompt injection cannot add score, approval or routing fields (0.066208ms)
+✖ dry run and rules mode never call the transport and CI blocks real access (0.059458ms)
+✖ failed model responses retry at most twice and never surface the failure body (0.062292ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.385292
+
+✖ failing tests:
+
+test at tests/extractors.test.ts:50:1
+✖ classifies all seven intents with the exact contract labels (0.607667ms)
+  Error: IR-04: classifyEnquiry not implemented
+      at classifyEnquiry (./src/extract.ts:55:9)
+      at TestContext.<anonymous> (./tests/extractors.test.ts:64:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+
+test at tests/extractors.test.ts:68:1
+✖ rules extraction is deterministic, contract-valid and keeps provenance (0.069ms)
+  Error: IR-04: extractWithRules not implemented
+      at extractWithRules (./src/extract.ts:59:9)
+      at TestContext.<anonymous> (./tests/extractors.test.ts:69:19)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests/extractors.test.ts:89:1
+✖ valid structured model output is accepted and the request is fixed and minimal (0.133167ms)
+  Error: IR-04: extractEnquiry not implemented
+      at extractEnquiry (./src/extract.ts:70:9)
+      at TestContext.<anonymous> (./tests/extractors.test.ts:91:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/extractors.test.ts:111:1
+✖ malformed, schema-breaking or incomplete model output falls back without echoing it (0.081667ms)
+  Error: IR-04: extractEnquiry not implemented
+      at extractEnquiry (./src/extract.ts:70:9)
+      at TestContext.<anonymous> (./tests/extractors.test.ts:120:26)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/extractors.test.ts:128:1
+✖ timeouts, including a transport that never resolves, are bounded and retried at most twice (0.060167ms)
+  Error: IR-04: extractEnquiry not implemented
+      at extractEnquiry (./src/extract.ts:70:9)
+      at TestContext.<anonymous> (./tests/extractors.test.ts:135:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/extractors.test.ts:142:1
+✖ low-confidence output falls back instead of being trusted (0.050417ms)
+  Error: IR-04: extractEnquiry not implemented
+      at extractEnquiry (./src/extract.ts:70:9)
+      at TestContext.<anonymous> (./tests/extractors.test.ts:144:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/extractors.test.ts:149:1
+✖ prompt injection cannot add score, approval or routing fields (0.066208ms)
+  Error: IR-04: extractEnquiry not implemented
+      at extractEnquiry (./src/extract.ts:70:9)
+      at TestContext.<anonymous> (./tests/extractors.test.ts:154:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/extractors.test.ts:165:1
+✖ dry run and rules mode never call the transport and CI blocks real access (0.059458ms)
+  Error: IR-04: extractEnquiry not implemented
+      at extractEnquiry (./src/extract.ts:70:9)
+      at TestContext.<anonymous> (./tests/extractors.test.ts:171:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/extractors.test.ts:185:1
+✖ failed model responses retry at most twice and never surface the failure body (0.062292ms)
+  Error: IR-04: extractEnquiry not implemented
+      at extractEnquiry (./src/extract.ts:70:9)
+      at TestContext.<anonymous> (./tests/extractors.test.ts:191:24)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
