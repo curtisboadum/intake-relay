@@ -1,0 +1,7 @@
+Isolated form in headless Chrome before form.js existed. Valid consent, missing contacts. An error was expected.
+1440 start 1440 900 672 loaded/loaded 640
+360 start 360 1512 936 loaded/loaded 640
+FAIL: locator.waitFor: Timeout 3200ms exceeded.
+Call log:
+  - waiting for locator('#error') to be visible
+ [ 'header' ] posts 0

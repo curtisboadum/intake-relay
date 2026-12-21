@@ -1,0 +1,5 @@
+1440 start 1440 900 700 loaded/loaded 640
+360 start 360 1540 964 loaded/loaded 640
+1440 ticket 1440 900 700 loaded/loaded 640
+320 ticket 320 1814 982 loaded/loaded 640
+PASS: isolated UI contract simulation. No external requests. One tab, consent, contacts, operator decision, polling, duplicate replay. 9 requests.
