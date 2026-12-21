@@ -1,0 +1,5 @@
+timeout owned import process stopped False supervisor returned False private directory removed True FAIL
+interrupt owned import process stopped False supervisor returned True private directory removed True FAIL
+
+timeout owned import process stopped True supervisor returned True private directory removed True PASS
+interrupt owned import process stopped True supervisor returned True private directory removed True PASS

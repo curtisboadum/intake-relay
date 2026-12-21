@@ -1,0 +1,10 @@
+✔ shuts down both resources after an action fails (2.255ms)
+✔ closes n8n when the gateway cannot bind (0.212875ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 227.186958

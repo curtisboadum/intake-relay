@@ -150,6 +150,7 @@ interface WaitingCall {
 }
 
 interface FakeN8n {
+  waitingConflict?: (id:string)=>string;
   url: string;
   port: number;
   intakeCalls: IntakeCall[];
@@ -254,7 +255,7 @@ async function startFakeN8n(bridgeKey: string, coreUrl: () => string): Promise<F
         const attempt = (waitingAttempts.get(waiting[1]) ?? 0) + 1;
         waitingAttempts.set(waiting[1], attempt);
         const status = fake.waitingStatus(waiting[1], attempt);
-        send(res, status, status === 200 ? { ok: true } : { error: 'NOT_FOUND' });
+        send(res, status, status===200 ? {ok:true} : status===409 ? {code:409, message:fake.waitingConflict?.(waiting[1]) ?? 'conflict'} : {error:'NOT_FOUND'});
         return;
       }
 
@@ -887,4 +888,38 @@ test('does not follow a redirect from the bridge', async (t) => {
   assert.equal(result.status, 502);
   assert.equal(n8n.intakeCalls.length, 1);
   assert.equal(count(gateway, 'SELECT count(*) AS n FROM intake_events'), 0);
+});
+test('resume retries while the same execution is still running', async (t) => {
+  const { gateway, n8n } = await setup(t);
+  n8n.waitingStatus = (_id, attempt) => (attempt <= 2 ? 409 : 200);
+  n8n.waitingConflict = (id) => 'The execution "' + id + '" is running already.';
+  const first = await apiPost(gateway, '/api/enquiries', {
+    request_id: randomUUID(),
+    payload: quotePayload(),
+  });
+  const decision = await apiPost(gateway, '/api/decision', {
+    intake_id: first.json.intake_id,
+    token: first.json.approval_token,
+    decision: 'approved',
+  });
+  assert.equal(decision.status, 200);
+  assert.equal(n8n.waitingCalls.length, 3);
+  assert.equal(count(gateway, 'SELECT count(*) AS n FROM delivery_attempts'), 0);
+});
+test('resume does not retry a finished execution', async (t) => {
+  const { gateway, n8n } = await setup(t);
+  n8n.waitingStatus = (_id, attempt) => (attempt <= 2 ? 409 : 200);
+  n8n.waitingConflict = (id) => 'The execution "' + id + '" has finished already.';
+  const first = await apiPost(gateway, '/api/enquiries', {
+    request_id: randomUUID(),
+    payload: quotePayload(),
+  });
+  const decision = await apiPost(gateway, '/api/decision', {
+    intake_id: first.json.intake_id,
+    token: first.json.approval_token,
+    decision: 'approved',
+  });
+  assert.equal(decision.status, 502);
+  assert.equal(n8n.waitingCalls.length, 1);
+  assert.equal(count(gateway, 'SELECT count(*) AS n FROM delivery_attempts'), 0);
 });

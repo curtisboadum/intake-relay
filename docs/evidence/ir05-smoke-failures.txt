@@ -1,0 +1,31 @@
+make: *** No rule to make target `smoke-n8n'.  Stop.
+make: *** No rule to make target `demo'.  Stop.
+
+bash scripts/n8n_smoke.sh
+The local n8n check failed. Check the offline n8n cache and ports 15860 to 15863.
+make: *** [smoke-n8n] Error 1
+
+bash scripts/n8n_smoke.sh
+n8n-instance: checking loopback ports
+n8n-instance: creating private workspace
+n8n-instance: importing bridge credential
+n8n-instance: importing workflows
+n8n-instance: publishing workflows
+n8n-instance: starting n8n
+n8n-instance: n8n is ready
+The local n8n check failed. Check the offline n8n cache and ports 15860 to 15863.
+make: *** [smoke-n8n] Error 1
+
+n8n-instance: checking loopback ports
+n8n-instance: creating private workspace
+n8n-instance: importing bridge credential
+n8n-instance: importing workflows
+n8n-instance: publishing workflows
+n8n-instance: starting n8n
+n8n-instance: n8n is ready
+Unsigned webhook probe 38 404
+Unsigned webhook probe 149 403
+enquiries 200 200 AWAITING_APPROVAL undefined undefined
+Wait HTTP 409 running already true about to resume false has finished false auth refused false
+decision 502 200 undefined RESUME_FAILED undefined
+The local n8n check failed. Check the offline n8n cache and ports 15860 to 15863.

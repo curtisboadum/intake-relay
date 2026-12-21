@@ -1,0 +1,20 @@
+import:credentials temporary header 0
+import:workflow intake-errors.json 0
+import:workflow intake-relay.json 0
+publish:workflow --id=relayErr0001 0
+publish:workflow --id=relayMain0001 0
+n8n 2.50.17 isolated readiness HTTP 200
+Gateway ready
+Unauthenticated webhook refused
+PASS: consent, quote, approval, test delivery, dry-run CRM and duplicate replay
+Browser verification exit 0
+Execution counts retained [('relayMain0001', 'success', 'webhook', 2)]
+intake_events [('DELIVERED_TEST', 1)]
+extractions [('rules', 1)]
+delivery_attempts [(1,)]
+crm_sync [('DRY_RUN', 1)]
+dead_letters []
+audit_log [('approval.approved', 1), ('approval.requested', 1), ('classification.completed', 1), ('crm.sync.dry_run', 1), ('delivery.claimed', 1), ('delivery.requested', 1), ('delivery.succeeded', 1), ('duplicate.detected', 1), ('extraction.completed', 1), ('intake.received', 1), ('routing.assigned', 1), ('scoring.completed', 1), ('validation.passed', 1)]
+Version: 2.50.17
+Listeners remaining: []
+Temporary n8n data removed

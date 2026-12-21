@@ -1,0 +1,35 @@
+✔ startGateway refuses a weak bridge key and non-numeric bridge ports (1.299042ms)
+✔ serves only allowlisted demo assets with a self-only CSP (15.6795ms)
+✔ enforces the literal loopback Host, rejects forwarding and foreign origins, and adds no CORS (4.476875ms)
+✔ api posts require the exact origin, JSON content type and demo header (3.412792ms)
+✔ builds the canonical envelope server-side and forwards a signed wrapper to n8n (8.626041ms)
+✔ keeps the required contact slots, omits an empty company and requires one contact (5.811875ms)
+✔ enforces the exact nine-field payload and true consent (5.128708ms)
+✔ bounds API request bodies (1.770292ms)
+✔ hands the approval token to one browser response only, never twice or concurrently (5.984083ms)
+✔ an accepted decision resumes the waiting execution and never delivers directly (4.877791ms)
+✔ a rejected decision resumes with REJECTED and no delivery command (3.638958ms)
+✔ rejects missing, unsigned or altered signed Wait resume URLs from the bridge (27.714875ms)
+✔ a receipt without an n8n execution id cannot be decided (2.880708ms)
+✔ retries only an early Wait 404, then fails explicitly without delivering (467.486708ms)
+✔ bridge errors authenticate, map only a known execution and dead-letter once (7.511417ms)
+✔ forwards smokeFailureEventId to the core behind the bridge (2.644417ms)
+✔ keeps rules mode under CI even when the real model is enabled (3.35875ms)
+✔ status returns the redacted summary plus duplicates, model mode and CRM status without a token (8.795917ms)
+✔ does not follow a redirect from the bridge (2.100667ms)
+✔ resume retries while the same execution is still running (83.566583ms)
+✔ resume does not retry a finished execution (4.170833ms)
+✔ the deterministic n8n workflow generator matches the committed JSON (77.208ms)
+✔ main workflow has the live topology, bindings, settings and loopback limits (1.569708ms)
+✔ error workflow uses the Error Trigger and an authenticated loopback bridge call (0.214375ms)
+✔ gateway retains a signed Wait resume URL, resumes with it and never leaks it (19.804ms)
+✔ gateway rejects missing, unsigned, foreign and malformed resume URLs and paths (41.128583ms)
+✔ a receipt without an execution id still cannot be decided (3.615709ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 825.917458

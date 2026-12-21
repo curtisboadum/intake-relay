@@ -1,0 +1,15 @@
+make demo ready on loopback
+Browser PASS. Test form, consent, operator approval, one test delivery path, dry run and duplicate replay.
+{
+  submits: 2,
+  decisions: 1,
+  views: 4,
+  localModelObserved: true,
+  extraneousRequests: 0,
+  secretLeak: false
+}
+Browser API routes: /api/enquiries 200 | /api/status 200 | /api/decision 200 | /api/status 200 | /api/status 200 | /api/enquiries 200 | /api/status 200
+Browser exit 0
+Raw contact, credential or home path pattern in launcher output: False
+Shutdown message observed: True
+Listeners remaining: []

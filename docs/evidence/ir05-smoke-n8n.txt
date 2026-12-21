@@ -1,0 +1,11 @@
+bash scripts/n8n_smoke.sh
+n8n-instance: checking loopback ports
+n8n-instance: creating private workspace
+n8n-instance: importing bridge credential
+n8n-instance: importing workflows
+n8n-instance: publishing workflows
+n8n-instance: starting n8n
+n8n-instance: n8n is ready
+PASS: approval, Wait, one test delivery, dry-run CRM, duplicate blocked
+PASS: forced workflow failure, one dead letter and one audit record
+Local session closed

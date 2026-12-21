@@ -494,7 +494,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     });
   }
 
-  async function resumeWaiting(resumePath: string, value: Record<string, unknown>): Promise<void> {
+  async function resumeWaiting(executionId: string, resumePath: string, value: Record<string, unknown>): Promise<void> {
     const body = JSON.stringify(value);
     for (let attempt = 1; attempt <= RESUME_ATTEMPTS; attempt += 1) {
       let response: UpstreamResponse;
@@ -510,8 +510,19 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
         throw new HttpError(502, 'RESUME_FAILED');
       }
       if (response.status === 200) return;
-      if (response.status !== 404) throw new HttpError(502, 'RESUME_FAILED');
-      if (attempt < RESUME_ATTEMPTS) await delay(RESUME_DELAY_MS);
+      let starting = false;
+      if (response.status === 409) {
+        try {
+          const data = JSON.parse(response.text);
+          if (data.message === 'The execution "' + executionId + '" is running already.') {
+            starting = true;
+          }
+        } catch {
+          // leave starting false
+        }
+      }
+      if (response.status !== 404 && !starting) throw new HttpError(502, 'RESUME_FAILED');
+      if (attempt < RESUME_ATTEMPTS) await delay(RESUME_DELAY_MS * 2 ** (attempt - 1));
     }
     throw new HttpError(502, 'RESUME_FAILED');
   }
@@ -558,7 +569,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     if (isRecord(result.deliveryCommand)) waiting.deliveryCommand = result.deliveryCommand;
     const resumePath = resumePaths.get(intakeId);
     if (!resumePath) throw new HttpError(502, 'RESUME_FAILED');
-    await resumeWaiting(resumePath, waiting);
+    await resumeWaiting(executionId, resumePath, waiting);
     sendJson(res, 200, { intake_id: intakeId, status: result.status });
   }
 

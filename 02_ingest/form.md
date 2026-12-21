@@ -121,8 +121,7 @@ n8n execution is required. The gateway signs `{kind:'approval',…}` and posts i
 to core `/intake/:id/approval`. Only an accepted decision is resumed by posting
 `{intake_id,status,deliveryCommand?}` (never the token) to
 `http://127.0.0.1:<n8nPort>/webhook-waiting/<digits>?signature=<signature>` with `X-Relay-Bridge`.
-An early Wait `404` is retried a bounded number of times; any other failure
-returns an explicit `RESUME_FAILED` error. The gateway never delivers directly.
+Only a Wait endpoint returning 404 or a 409 naming the same execution as still running permits a bounded retry. Other failures, including finished executions, stop and produce `RESUME_FAILED`. Delivery itself is never retried by the gateway.
 The response is `{ intake_id, status }`; the browser polls `/api/status`.
 
 ### `POST /bridge/errors`

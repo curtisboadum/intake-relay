@@ -12,3 +12,9 @@ workflow-check:
 
 smoke-ollama:
 	DEVELOPER_DIR=/Library/Developer/CommandLineTools ALLOW_REAL_MODEL=1 node scripts/smoke_ollama.ts
+
+.PHONY: demo smoke-n8n
+demo:
+	node scripts/n8n_demo.ts demo
+smoke-n8n:
+	bash scripts/n8n_smoke.sh

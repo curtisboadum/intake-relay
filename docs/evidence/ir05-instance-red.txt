@@ -14,9 +14,9 @@
 test at tests/n8n_instance.test.ts:48:1
 ✖ refuses an occupied loopback port without disturbing the listener (5.28925ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /already in use/. Input:
-  
+
   'Error: startInstance is not implemented yet'
-  
+
       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
       at async TestContext.<anonymous> (file://<repo>/tests/n8n_instance.test.ts:54:5)
       at async Test.run (node:internal/test_runner/test:1409:7)
