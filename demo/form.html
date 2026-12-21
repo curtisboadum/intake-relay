@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enquiry desk · Alder &amp; Pine</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <header class="masthead">
+      <div class="brand">Alder &amp; Pine Home Services</div>
+      <div class="mode">Synthetic demo · No messages leave this device</div>
+    </header>
+
+    <main class="desk">
+      <section class="sheet" aria-labelledby="eyebrow-01">
+        <p class="eyebrow" id="eyebrow-01">01 / Website enquiry</p>
+        <h1>Request a visit</h1>
+        <form id="enquiry" action="#" method="post">
+          <div class="fields">
+            <div class="field">
+              <label for="name">Name</label>
+              <input type="text" id="name" name="name" required value="Jordan Miles" />
+            </div>
+            <div class="field">
+              <label for="company">Company</label>
+              <input type="text" id="company" name="company" value="Alder &amp; Pine Home Services" />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input type="email" id="email" name="email" value="jordan.miles@example.test" />
+            </div>
+            <div class="field">
+              <label for="phone">Phone</label>
+              <input type="tel" id="phone" name="phone" value="+447700900101" />
+            </div>
+            <div class="field">
+              <label for="service_type">Service type</label>
+              <select id="service_type" name="service_type" required>
+                <option value="water_heater_quote">Water heater quote</option>
+                <option value="boiler_repair">Boiler repair</option>
+                <option value="heating_repair">Heating repair</option>
+                <option value="drain_unblocking">Drain unblocking</option>
+                <option value="leak_repair">Leak repair</option>
+                <option value="general_enquiry">General enquiry</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="urgency">Urgency</label>
+              <select id="urgency" name="urgency" required>
+                <option value="normal">Normal</option>
+                <option value="high" selected>High</option>
+              </select>
+            </div>
+          </div>
+          <label class="message-label" for="message">Message</label>
+          <textarea id="message" name="message" maxlength="5000" rows="3" required>
+Our water heater is leaking and we would like a quote for a replacement.</textarea
+          >
+          <input type="hidden" id="source" name="source" value="website_form" />
+          <label class="consent"
+            ><input type="checkbox" id="consent" name="consent" required /> I agree to a reply about this
+            enquiry.</label
+          >
+          <button type="submit" id="submit">Send test enquiry</button>
+        </form>
+        <p id="error" role="alert"></p>
+      </section>
+
+      <section class="ticket" aria-labelledby="ticket-title">
+        <p class="eyebrow">02 / Service desk</p>
+        <h2 id="ticket-title">Enquiry record</h2>
+        <output id="status" aria-live="polite">Waiting for an enquiry</output>
+        <div id="pending">
+          <img src="/heater.svg" alt="" width="240" height="180" />
+          <p>Your test reply will appear here.</p>
+        </div>
+        <div id="result" hidden></div>
+        <div id="actions">
+          <button type="button" id="approve" hidden>Approve test reply</button>
+          <button type="button" id="reject" hidden>Reject draft</button>
+          <button type="button" id="repeat" hidden>Replay same request</button>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="/form.js"></script>
+  </body>
+</html>

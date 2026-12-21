@@ -1,0 +1,29 @@
+<svg viewBox="0 0 320 240" width="640" height="480" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke="#123E35" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="160" cy="120" r="106" fill="#DCE4DA" stroke="none"/>
+
+    <rect x="110" y="34" width="126" height="150" rx="10" fill="#9FBEB2"/>
+
+    <rect x="97" y="28" width="126" height="150" rx="10" fill="#FFFAED"/>
+
+    <rect x="110" y="43" width="100" height="4" fill="#9FBEB2"/>
+    <rect x="110" y="48" width="100" height="4" fill="#9FBEB2"/>
+    <rect x="110" y="53" width="100" height="4" fill="#9FBEB2"/>
+    <rect x="110" y="58" width="100" height="4" fill="#9FBEB2"/>
+
+    <path d="M122 175 V203 Q122 212 113 212 H79" stroke="#B56136" stroke-width="5"/>
+    <path d="M145 175 V216 Q145 224 137 224 H106" stroke="#B56136" stroke-width="5"/>
+    <path d="M175 175 V216 Q175 224 183 224 H214" stroke="#B56136" stroke-width="5"/>
+    <path d="M198 175 V203 Q198 212 207 212 H241" stroke="#B56136" stroke-width="5"/>
+
+    <path d="M160 73 C153 84 144 92 144 102 A16 16 0 0 0 176 102 C176 92 166 81 160 73 Z" fill="#C87942"/>
+    <path d="M158 78 Q160 82 162 78" stroke="white" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+
+    <rect x="107" y="132" width="106" height="34" rx="6" fill="#123E35"/>
+
+    <circle cx="124" cy="149" r="10" fill="#FFFAED"/>
+    <circle cx="196" cy="149" r="10" fill="#FFFAED"/>
+
+    <rect x="142" y="143" width="36" height="12" fill="#C4D6CA"/>
+  </g>
+</svg>
