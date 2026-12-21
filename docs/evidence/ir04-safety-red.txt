@@ -1,0 +1,183 @@
+✔ dry_run persists stable events, qualifies the lead and never uses the network (12.640125ms)
+✔ blocked, unknown, unapproved and unconsented intakes never issue events (2.9095ms)
+✔ a shared contact with different identity is a persisted conflict, not an overwrite (2.026666ms)
+✔ signed_webhook posts exact signed events once and memoizes success (23.556917ms)
+✔ signed_webhook requires explicit opt-in, a buffer secret and the exact loopback URL (2.502375ms)
+✔ a 409 stores conflict and stops before the second event (5.50975ms)
+✔ a stale acknowledgement is unknown and is never resent (3.404125ms)
+✔ a timeout is unknown and blocks re-entry sends (45.762042ms)
+✔ idempotent events survive reopening the database (13.142583ms)
+✔ quote.requested is built only from a human approval, never from extracted intent (1.040791ms)
+✔ signed_webhook rejects differing external ids across events and never resends (10.686792ms)
+✔ signed_webhook rejects application/jsonp acknowledgements (5.597584ms)
+✖ an acknowledgement with extra fields is unknown and is never resent (8.516333ms)
+✔ a timeout while reading the acknowledgement is unknown and not resent (42.901583ms)
+✔ shared email or phone with a different contact field is a conflict and repeats are protected (2.794833ms)
+✔ quote.requested requires deterministic classification, consent, approval and status (1.078458ms)
+✖ indirect price questions are quote requests awaiting approval (10.434584ms)
+✖ promotional token spam is blocked before tasks, outbox or model inference (5.616542ms)
+✔ genuine boiler token and legitimate support call remain safe (4.504333ms)
+✖ coverage and new-customer questions remain new enquiries (1.5605ms)
+✖ historical double charge refund is a billing query, not a quote (1.473875ms)
+✖ local tradesperson seeking recommendations is a partner enquiry (1.421125ms)
+✖ model classification stays advisory for indirect quote wording (3.656125ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 16
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 367.773208
+
+✖ failing tests:
+
+test at tests/crm-sync.test.ts:490:1
+✖ an acknowledgement with extra fields is unknown and is never resent (8.516333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'SYNCED'
+  - 'UNKNOWN'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:514:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'SYNCED',
+    expected: 'UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/indirect-intent.test.ts:50:1
+✖ indirect price questions are quote requests awaiting approval (10.434584ms)
+  AssertionError [ERR_ASSERTION]: Could you tell me roughly what it would set a homeowner back to swap out an old radiator for a brand new one?
+  + actual - expected
+
+  + 'NEW_ENQUIRY'
+  - 'QUOTE_REQUEST'
+
+      at TestContext.<anonymous> (file://<repo>/tests/indirect-intent.test.ts:59:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'NEW_ENQUIRY',
+    expected: 'QUOTE_REQUEST',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/indirect-intent.test.ts:66:1
+✖ promotional token spam is blocked before tasks, outbox or model inference (5.616542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'BLOCKED'
+
+      at TestContext.<anonymous> (file://<repo>/tests/indirect-intent.test.ts:81:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/indirect-intent.test.ts:126:1
+✖ coverage and new-customer questions remain new enquiries (1.5605ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'OTHER'
+  - 'NEW_ENQUIRY'
+
+      at TestContext.<anonymous> (file://<repo>/tests/indirect-intent.test.ts:130:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OTHER',
+    expected: 'NEW_ENQUIRY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/indirect-intent.test.ts:134:1
+✖ historical double charge refund is a billing query, not a quote (1.473875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NEW_ENQUIRY'
+  - 'INVOICE_QUERY'
+
+      at TestContext.<anonymous> (file://<repo>/tests/indirect-intent.test.ts:138:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NEW_ENQUIRY',
+    expected: 'INVOICE_QUERY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/indirect-intent.test.ts:143:1
+✖ local tradesperson seeking recommendations is a partner enquiry (1.421125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'OTHER' !== 'PARTNER'
+
+      at TestContext.<anonymous> (file://<repo>/tests/indirect-intent.test.ts:147:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OTHER',
+    expected: 'PARTNER',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/indirect-intent.test.ts:152:1
+✖ model classification stays advisory for indirect quote wording (3.656125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (file://<repo>/tests/indirect-intent.test.ts:168:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

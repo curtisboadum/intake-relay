@@ -446,6 +446,10 @@ async function postEvent(
     if (!acknowledgement || typeof acknowledgement !== 'object' || Array.isArray(acknowledgement)) {
       return { kind: 'unknown' };
     }
+    const keys = Object.keys(acknowledgement);
+    if (keys.length !== 3 || !keys.every((key) => key === 'ok' || key === 'event_id' || key === 'external_id')) {
+      return { kind: 'unknown' };
+    }
     if (acknowledgement.ok !== true) return { kind: 'unknown' };
     if (acknowledgement.event_id !== event.event_id) return { kind: 'unknown' };
     const externalId = acknowledgement.external_id;

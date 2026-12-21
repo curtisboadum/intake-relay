@@ -487,6 +487,46 @@ test('signed_webhook rejects application/jsonp acknowledgements', async () => {
   }
 });
 
+test('an acknowledgement with extra fields is unknown and is never resent', async () => {
+  const db = openDatabase();
+  const secret = Buffer.alloc(32, 9);
+  const receiver = await startReceiver((body, _req, res) => {
+    const signed = JSON.parse(body);
+    const event = JSON.parse(signed.body);
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify({
+      ok: true,
+      event_id: event.event_id,
+      external_id: 'ext-lead-1',
+      override: 'ALLOW',
+    }));
+  });
+  try {
+    insertIntake(db, 'int_extra_ack_field');
+    const options = {
+      mode: 'signed_webhook' as const,
+      url: receiver.url,
+      secret,
+      allowSigned: true,
+      nowMs: Date.now(),
+    };
+    const result = await syncCrm(db, 'int_extra_ack_field', options);
+    assert.equal(result.status, 'UNKNOWN');
+    assert.equal(result.ok, false);
+    assert.equal(receiver.requests.length, 1);
+    const sync = db.prepare("SELECT status FROM crm_sync WHERE intake_id = 'int_extra_ack_field'").get() as any;
+    assert.equal(sync.status, 'UNKNOWN');
+    const leads = db.prepare('SELECT COUNT(*) AS n FROM crm_leads').get() as any;
+    assert.equal(leads.n, 0);
+    const repeat = await syncCrm(db, 'int_extra_ack_field', options);
+    assert.equal(repeat.status, 'UNKNOWN');
+    assert.equal(receiver.requests.length, 1);
+  } finally {
+    await receiver.close();
+    db.close();
+  }
+});
+
 test('a timeout while reading the acknowledgement is unknown and not resent', async () => {
   const db = openDatabase();
   const secret = Buffer.alloc(32, 8);

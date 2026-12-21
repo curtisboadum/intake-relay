@@ -1,0 +1,31 @@
+✔ dry_run persists stable events, qualifies the lead and never uses the network (14.375666ms)
+✔ blocked, unknown, unapproved and unconsented intakes never issue events (1.61ms)
+✔ a shared contact with different identity is a persisted conflict, not an overwrite (1.425083ms)
+✔ signed_webhook posts exact signed events once and memoizes success (22.649916ms)
+✔ signed_webhook requires explicit opt-in, a buffer secret and the exact loopback URL (2.19675ms)
+✔ a 409 stores conflict and stops before the second event (5.992458ms)
+✔ a stale acknowledgement is unknown and is never resent (3.699083ms)
+✔ a timeout is unknown and blocks re-entry sends (43.114ms)
+✔ idempotent events survive reopening the database (9.311333ms)
+✔ quote.requested is built only from a human approval, never from extracted intent (1.111584ms)
+✔ signed_webhook rejects differing external ids across events and never resends (11.7905ms)
+✔ signed_webhook rejects application/jsonp acknowledgements (3.597334ms)
+✔ an acknowledgement with extra fields is unknown and is never resent (3.679708ms)
+✔ a timeout while reading the acknowledgement is unknown and not resent (43.9295ms)
+✔ shared email or phone with a different contact field is a conflict and repeats are protected (2.447541ms)
+✔ quote.requested requires deterministic classification, consent, approval and status (0.932833ms)
+✔ indirect price questions are quote requests awaiting approval (25.1265ms)
+✔ promotional token spam is blocked before tasks, outbox or model inference (5.305916ms)
+✔ genuine boiler token and legitimate support call remain safe (3.751542ms)
+✔ coverage and new-customer questions remain new enquiries (1.94325ms)
+✔ historical double charge refund is a billing query, not a quote (1.589667ms)
+✔ local tradesperson seeking recommendations is a partner enquiry (1.849292ms)
+✔ model classification stays advisory for indirect quote wording (1.827125ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 383.428292

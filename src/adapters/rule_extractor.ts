@@ -77,40 +77,80 @@ function inferLocation(message: string): string | null {
   return postcode ? clean(postcode[0].toUpperCase(), 120) : null;
 }
 
-const INTENT_RULES: ReadonlyArray<readonly [Classification, RegExp]> = [
-  ['SPAM', /\b(winner|prize|lottery|crypto|cryptocurrency|free money|click here|investment)\b/i],
-  ['INVOICE_QUERY', /\b(invoice|billing|bill|payment|receipt|charges?)\b/i],
-  ['QUOTE_REQUEST', /\b(quote|quotation|estimate|pricing?|cost)\b/i],
-  ['SUPPORT', /\b(broken|leak(?:ing)?|urgent|emergency|help|repair|fix|not working|stopped working|fault|issue|problem)\b/i],
-  ['PARTNER', /\b(partner(?:ship)?|collaborat\w*|reseller|affiliate|referral)\b/i],
+// Promotional wording is checked over the whole enquiry before any other class.
+const SPAM_POLICIES: ReadonlyArray<RegExp> = [
+  /\b(winner|prize|lottery|crypto|cryptocurrency|free money|click here|investment)\b/i,
+  /\b(?:quick\s+riches|guaranteed\s+profits?|token\s+sale)\b/i,
+  /\b(?:multiply|double|grow|boost)\s+(?:your\s+)?(?:savings|money|income|wealth|returns?)\b/i,
+  /\b(?:special|exclusive|digital)\s+(?:token|coin)s?\b/i,
+  /\b(?:buy|buying|purchase|purchasing|claim|invest(?:ing)?\s+in)\s+(?:our|this|these)\s+(?:special\s+|exclusive\s+|new\s+)?(?:token|coin)s?\b/i,
+];
+
+const INVOICE_WORDING = /\b(invoice|billing|bill|payment|receipt|charges?|refund|overcharg\w*)\b/i;
+const QUOTE_WORDING = /\b(quote|quotation|estimate|pricing?|cost|price|fees?)\b/i;
+const SUPPORT_WORDING = /\b(broken|leak(?:ing)?|urgent|emergency|help|repair|fix|not working|stopped working|fault|issue|problem)\b/i;
+const PARTNER_WORDING = /\b(partner(?:ship)?|collaborat\w*|reseller|affiliate|referral)\b/i;
+
+const DIRECT_RULES: ReadonlyArray<readonly [Classification, RegExp]> = [
+  ['INVOICE_QUERY', INVOICE_WORDING],
+  ['QUOTE_REQUEST', QUOTE_WORDING],
+  ['SUPPORT', SUPPORT_WORDING],
+  ['PARTNER', PARTNER_WORDING],
 ];
 
 const ENQUIRY_HINT = /\b(plumber|plumbing|boiler|heating|water|radiator|install|fit|service|appointment|slot|available|visit|maintenance|enquir\w*|inquiry|question)\b/i;
 
+function isSpam(text: string): boolean {
+  return SPAM_POLICIES.some((pattern) => pattern.test(text));
+}
+
+// Historical card/bill disputes are billing queries, not price questions.
+function isBillingHistory(message: string): boolean {
+  return /\b(?:charged|billed|debited)\s+(?:twice|double|again|incorrectly|wrongly)\b|\b(?:charged|billed|debited)\b.{0,30}\b(?:twice|double|duplicate)\b|\b(?:double|duplicate)\s+(?:charge\w*|debit|billing|payment|invoice)\b|\b(?:paid\s+twice|statement\s+error)\b/i.test(message);
+}
+
+// Transparent classes of direct and indirect price questions.
+function asksForPrice(message: string): boolean {
+  if (QUOTE_WORDING.test(message)) return true;
+  return [
+    /\bhow\s+much\b/i,
+    /\bhow\s+dear\b/i,
+    /\bwhat\b.{0,30}\bcharge\b/i,
+    /\b(?:what|how\s+much)\b.{0,50}\bset\s+(?:me|us|you|him|her|them|a\s+\w+|an\s+\w+|the\s+\w+)\s+back\b/i,
+    /\brough\s+(?:idea|estimate|figure|number|guide)\b.{0,30}\b(?:fees?|costs?|prices?|rates?|charges?)\b/i,
+    /\b(?:going|current|typical|standard|hourly|daily)\s+rate\b/i,
+    /\byour\s+(?:rates?|pricing|prices?|fees?)\b/i,
+    /\b(?:ballpark|rough\s+figure)\b/i,
+  ].some((pattern) => pattern.test(message));
+}
+
 function indirectIntent(text: string): Classification | undefined {
-    const lower = text.toLowerCase();
-    if (/token\s+sale|quick\s+riches|guaranteed\s+profits/i.test(lower)) return 'SPAM';
-    if (/double\s+debit|paid\s+twice|statement\s+error|duplicate\s+payment/i.test(lower)) return 'INVOICE_QUERY';
-    if (/how\s+much|how\s+dear|what\s+do\s+you\s+charge|rough\s+figure|ballpark/i.test(lower)) return 'QUOTE_REQUEST';
-    if (/still\s+dripping|dripping\s+again|needs\s+another\s+visit|still\s+faulty|stopped\s+again/i.test(lower)) return 'SUPPORT';
-    if (/work\s+together|exchange\s+referrals|team\s+up/i.test(lower)) return 'PARTNER';
-    if (/do\s+you\s+cover|new\s+customers|taking\s+on\s+new\s+clients|services\s+available/i.test(lower)) return 'NEW_ENQUIRY';
-    return undefined;
+  if (/\b(?:still\s+dripping|dripping\s+again|needs\s+another\s+visit|still\s+faulty|stopped\s+again)\b/i.test(text)) {
+    return 'SUPPORT';
+  }
+  if (/\bwork\s+together\b|\bexchange\s+referrals?\b|\bteam\s+up\b|\brecommend\s+me\s+(?:for|to|as)\b|\brefer\s+me\b|\b(?:send|pass|forward)\b.{0,30}\b(?:work|jobs?|enquir\w*)\b.{0,20}\bmy\s+way\b/i.test(text)) {
+    return 'PARTNER';
+  }
+  if (/\b(?:do|does)\s+(?:you|your\s+(?:team|company|firm))\s+cover\b|\b(?:cover|serve|service)\s+(?:the\s+)?(?:area|region)\b|\b(?:accept(?:ing)?|taking\s+on)\s+new\s+(?:\w+\s+){0,2}(?:customers?|clients?)\b|\bnew\s+customers?\b|\bservices\s+available\b/i.test(text)) {
+    return 'NEW_ENQUIRY';
+  }
+  return undefined;
 }
 
 export function classifyEnquiry(payload: Record<string, any>): Classification {
   const message = asString(payload.message);
   const text = `${asString(payload.service_type)} ${message}`;
-  if (INTENT_RULES[0][1].test(text)) return 'SPAM';
-  const cue = indirectIntent(message);
-  if (cue === 'SPAM' || cue === 'INVOICE_QUERY' || cue === 'QUOTE_REQUEST') return cue;
-  for (const [label, pattern] of INTENT_RULES) if (pattern.test(text)) return label;
+  if (isSpam(text)) return 'SPAM';
+  if (isBillingHistory(message)) return 'INVOICE_QUERY';
+  if (asksForPrice(message)) return 'QUOTE_REQUEST';
+  for (const [label, pattern] of DIRECT_RULES) if (pattern.test(text)) return label;
   // An explicit quote service with an attachment reference is a quote even
   // when the body has no quote wording. SPAM above always wins.
   const inferred = inferServiceType(payload);
   if (/\b(attach(?:ed|ment)?|document|pdf)\b/i.test(message) && /quote|quotation|estimate/i.test(inferred)) {
     return 'QUOTE_REQUEST';
   }
+  const cue = indirectIntent(message);
   if (cue !== undefined) return cue;
   return ENQUIRY_HINT.test(text) ? 'NEW_ENQUIRY' : 'OTHER';
 }
