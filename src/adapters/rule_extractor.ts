@@ -88,8 +88,15 @@ const INTENT_RULES: ReadonlyArray<readonly [Classification, RegExp]> = [
 const ENQUIRY_HINT = /\b(plumber|plumbing|boiler|heating|water|radiator|install|fit|service|appointment|slot|available|visit|maintenance|enquir\w*|inquiry|question)\b/i;
 
 export function classifyEnquiry(payload: Record<string, any>): Classification {
-  const text = `${asString(payload.service_type)} ${asString(payload.message)}`;
+  const message = asString(payload.message);
+  const text = `${asString(payload.service_type)} ${message}`;
   for (const [label, pattern] of INTENT_RULES) if (pattern.test(text)) return label;
+  // An explicit quote service with an attachment reference is a quote even
+  // when the body has no quote wording. SPAM above always wins.
+  const inferred = inferServiceType(payload);
+  if (/\b(attach(?:ed|ment)?|document|pdf)\b/i.test(message) && /quote|quotation|estimate/i.test(inferred)) {
+    return 'QUOTE_REQUEST';
+  }
   return ENQUIRY_HINT.test(text) ? 'NEW_ENQUIRY' : 'OTHER';
 }
 

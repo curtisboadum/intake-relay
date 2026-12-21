@@ -258,7 +258,10 @@ const SERVICE_LABELS: Readonly<Record<string, string>> = {
 };
 
 function readableService(service: unknown): string {
-  return SERVICE_LABELS[asString(service)] ?? 'plumbing and heating';
+  const key = asString(service);
+  if (!Object.hasOwn(SERVICE_LABELS, key)) return 'plumbing and heating';
+  const label = SERVICE_LABELS[key];
+  return typeof label === 'string' ? label : 'plumbing and heating';
 }
 
 function safeFirstName(value: unknown): string {
@@ -295,14 +298,26 @@ function buildDraft(lead: Record<string, any>, rules: RulesResult): string {
   ].join('\n');
 }
 
+function serviceFamily(service: string): 'heating' | 'plumbing' | null {
+  if (['boiler_repair', 'heating_repair', 'water_heater_quote'].includes(service)) return 'heating';
+  if (['leak_repair', 'drain_unblocking'].includes(service)) return 'plumbing';
+  return null;
+}
+
 function routeQueue(
   classification: string,
+  service: string,
   score: ReturnType<typeof scoreIntake>,
   needsApproval: boolean,
 ): string {
+  // Deterministic class, service family and score only. Model output is
+  // advisory and never selects a queue.
   if (needsApproval) return 'quote_approval';
+  if (classification === 'SPAM') return 'blocked';
   if (classification === 'INVOICE_QUERY') return 'billing';
   if (classification === 'PARTNER') return 'partners';
+  const family = serviceFamily(service);
+  if (family) return family;
   if (classification === 'SUPPORT' || score.label === 'HIGH_INTENT') return 'priority_inbox';
   return 'inbox';
 }
@@ -534,8 +549,8 @@ export function createRelay(options: RelayOptions = {}): Relay {
 
     db.prepare(
       `INSERT INTO extractions
-       (intake_id, model_mode, model, payload_json, confidence, schema_ok, latency_ms, fallback_reason, classification, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (intake_id, model_mode, model, payload_json, confidence, schema_ok, latency_ms, fallback_reason, classification, reported_classification, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).run(
       intakeId,
       extraction.modelMode,
@@ -545,6 +560,7 @@ export function createRelay(options: RelayOptions = {}): Relay {
       extraction.schemaOk ? 1 : 0,
       extraction.latencyMs,
       extraction.fallbackReason,
+      rules.classification,
       extraction.classification,
       at,
     );
@@ -593,7 +609,7 @@ export function createRelay(options: RelayOptions = {}): Relay {
       nowMs,
     });
 
-    const queue = routeQueue(extraction.classification, score, needsApproval);
+    const queue = routeQueue(rules.classification, rules.extraction.service_type, score, needsApproval);
     db.prepare(
       `INSERT INTO tasks (task_id, intake_id, owner_queue, status, due_at, created_at)
        VALUES (?, ?, ?, 'OPEN', ?, ?)
@@ -613,7 +629,7 @@ export function createRelay(options: RelayOptions = {}): Relay {
       `ntf_${randomUUID()}`,
       intakeId,
       queue,
-      `${extraction.classification}:${score.label}`,
+      `${rules.classification}:${score.label}`,
       at,
     );
     insertAudit(db, {
@@ -621,8 +637,13 @@ export function createRelay(options: RelayOptions = {}): Relay {
       actor: 'system:routing',
       action: 'routing.assigned',
       beforeHash: digest({ intake_id: intakeId, routed: false }),
-      afterHash: digest({ intake_id: intakeId, queue, classification: extraction.classification, label: score.label }),
-      details: { queue, classification: extraction.classification, score_label: score.label },
+      afterHash: digest({ intake_id: intakeId, queue, classification: rules.classification, label: score.label }),
+      details: {
+        queue,
+        classification: rules.classification,
+        reported_classification: extraction.classification,
+        score_label: score.label,
+      },
       nowMs,
     });
 
@@ -702,24 +723,26 @@ export function createRelay(options: RelayOptions = {}): Relay {
     },
 
     async receiveAsync(envelope: unknown): Promise<ReceiveResult> {
-      // Validation and the spam gate are synchronous and finish before any
-      // await. The model call then runs outside a transaction on a copy.
-      const nowMs = now();
+      // Validation and the spam gate finish before any await. The received
+      // timestamp is fixed first, the whole validated envelope is snapshotted,
+      // and the model call runs outside SQLite. Ingest and completion then
+      // commit in one transaction, so an interruption leaves no half record.
+      const receivedAt = now();
       const checked = validateIncoming(envelope);
       if (!checked.ok) return checked.result;
-      const lead = structuredClone(checked.lead);
+      const snapshot = structuredClone(envelope) as Record<string, any>;
+      const lead = snapshot.payload as Record<string, any>;
       const rules = extractWithRules(lead);
       const needsApproval = requiresApproval(lead, rules.extraction.service_type);
-
-      const ingest = transaction(db, () =>
-        ingestValidated(envelope as Record<string, any>, lead, nowMs, rules.classification === 'SPAM'));
-      if (ingest.result) return ingest.result;
 
       const extracted = await extractEnquiry(lead, extractOptions);
       const extraction = normalizeAsyncExtraction(extracted, rules);
       const completedAt = now();
-      return transaction(db, () =>
-        completeIntake(ingest.intakeId as string, lead, extraction, completedAt, needsApproval));
+      return transaction(db, () => {
+        const ingest = ingestValidated(snapshot, lead, receivedAt, rules.classification === 'SPAM');
+        if (ingest.result) return ingest.result;
+        return completeIntake(ingest.intakeId as string, lead, extraction, completedAt, needsApproval);
+      });
     },
 
     decide(id: string, token: string, decision: 'approved' | 'rejected'): RelayResult {

@@ -229,8 +229,10 @@ function migrate(db: DatabaseSync): void {
     END;
   `);
   const extractionColumns = db.prepare('PRAGMA table_info(extractions)').all() as Array<{ name: string }>;
-  if (!extractionColumns.some((column) => column.name === 'classification')) {
-    db.exec('ALTER TABLE extractions ADD COLUMN classification TEXT');
+  for (const column of ['classification', 'reported_classification']) {
+    if (!extractionColumns.some((existing) => existing.name === column)) {
+      db.exec(`ALTER TABLE extractions ADD COLUMN ${column} TEXT`);
+    }
   }
 }
 
