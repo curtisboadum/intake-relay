@@ -949,3 +949,25 @@ test('identity conflict on phone change', async (t) => {
   assert.equal(w.status, 409);
   assert.deepEqual(w.json, { error: 'IDENTITY_CONFLICT' });
 });
+
+test('status shows timing and counts duplicates for just this enquiry', async (t) => {
+  const { gateway } = await setup(t);
+  const a = { request_id: randomUUID(), payload: quotePayload() };
+  const b = { request_id: randomUUID(), payload: quotePayload() };
+  const first = await apiPost(gateway, '/api/enquiries', a);
+  const other = await apiPost(gateway, '/api/enquiries', b);
+  await apiPost(gateway, '/api/enquiries', a);
+  const x = await apiPost(gateway, '/api/status', { intake_id: first.json.intake_id });
+  const y = await apiPost(gateway, '/api/status', { intake_id: other.json.intake_id });
+  assert.equal(x.json.duplicates, 1);
+  assert.equal(y.json.duplicates, 0);
+  const db = gateway.core.relay.db;
+  const times = db
+    .prepare(
+      'SELECT i.received_at, d.created_at FROM intake_events i JOIN drafts d ON i.intake_id = d.intake_id WHERE i.intake_id = ?',
+    )
+    .get(first.json.intake_id) as any;
+  assert.equal(x.json.pipeline_ms, Date.parse(times.created_at) - Date.parse(times.received_at));
+  assert.equal(x.json.total_ms, null);
+  assert.equal(x.json.approval_wait_ms, null);
+});

@@ -295,16 +295,10 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
       for (const row of relay.db.prepare('SELECT status, count(*) AS n FROM intake_events GROUP BY status').all() as any[]) {
         statuses[String(row.status)] = Number(row.n);
       }
-      const duplicates = Number(
-        (relay.db.prepare("SELECT count(*) AS n FROM audit_log WHERE action = 'duplicate.detected'").get() as any).n,
-      );
-      const deadLetters = Number((relay.db.prepare('SELECT count(*) AS n FROM dead_letters').get() as any).n);
       sendJson(res, 200, {
         mode: 'test',
         intakes,
         statuses,
-        duplicates,
-        dead_letters: deadLetters,
         ...buildMetrics(relay.db),
       });
       return;
@@ -318,13 +312,13 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
       }
       if (method !== 'GET') return methodNotAllowed(res, 'GET');
       requireInternal(req);
-      const intake = relay.db.prepare('SELECT status FROM intake_events WHERE intake_id = ?').get(id) as any;
+      const intake = relay.db.prepare('SELECT status, received_at FROM intake_events WHERE intake_id = ?').get(id) as any;
       if (!intake) {
         sendJson(res, 404, { error: 'NOT_FOUND' });
         return;
       }
       const task = relay.db.prepare('SELECT owner_queue FROM tasks WHERE intake_id = ?').get(id) as any;
-      const draft = relay.db.prepare('SELECT template FROM drafts WHERE intake_id = ?').get(id) as any;
+      const draft = relay.db.prepare('SELECT template, created_at FROM drafts WHERE intake_id = ?').get(id) as any;
       const score = relay.db.prepare('SELECT score, label, breakdown_json FROM scores WHERE intake_id = ?').get(id) as any;
       const extraction = relay.db.prepare(
         'SELECT classification, reported_classification FROM extractions WHERE intake_id = ? ORDER BY extraction_id DESC LIMIT 1',
@@ -332,12 +326,26 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
       const audits = relay.db.prepare(
         'SELECT action, created_at FROM audit_log WHERE intake_id = ? ORDER BY audit_id',
       ).all(id) as any[];
+      const firstAt = (action: string) => audits.find((e) => e.action === action)?.created_at;
+      const elapsed = (start: unknown, end: unknown) => {
+        if (typeof start !== 'string' || typeof end !== 'string') return null;
+        const ms = Date.parse(end) - Date.parse(start);
+        return Number.isFinite(ms) && ms >= 0 ? ms : null;
+      };
       let breakdown: unknown = {};
-      try { breakdown = JSON.parse(score?.breakdown_json ?? '{}'); } catch { breakdown = {}; }
+      try {
+        breakdown = JSON.parse(score?.breakdown_json ?? '{}');
+      } catch {
+        breakdown = {};
+      }
       sendJson(res, 200, {
         intake_id: id,
         status: String(intake.status),
         mode: 'test',
+        pipeline_ms: elapsed(intake.received_at, draft?.created_at),
+        approval_wait_ms: elapsed(firstAt('approval.requested'), firstAt('approval.approved')),
+        total_ms: elapsed(intake.received_at, firstAt('delivery.succeeded')),
+        duplicates: audits.filter((e) => e.action === 'duplicate.detected').length,
         owner: task ? String(task.owner_queue) : null,
         draft: draft ? String(draft.template) : null,
         score: score ? { score: Number(score.score), label: String(score.label), breakdown } : null,

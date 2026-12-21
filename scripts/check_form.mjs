@@ -21,12 +21,18 @@ export async function checkForm(page, url) {
   assert(statusText.match(/AWAITING APPROVAL/));
 
   const resultText = await page.locator('#result').innerText();
+  assert.match(resultText, /Time to draft/i);
+  assert.match(resultText, /[0-9][0-9,]* ms/);
+  assert.doesNotMatch(resultText, /First response/i);
   assert(resultText.match(/90 \/ 100/));
   assert(await page.locator('#result blockquote').isVisible());
 
   await page.click('#approve');
   await page.getByText('Dry run', { exact: true }).waitFor();
 
+  const sentText = await page.locator('#result').innerText();
+  assert.match(sentText, /Approval wait/i);
+  assert.match(sentText, /First response/i);
   const finalStatus = await page.locator('#status').innerText();
   assert(finalStatus.match(/DELIVERED TEST/));
   assert((await page.locator('#approve').isVisible()) === false);

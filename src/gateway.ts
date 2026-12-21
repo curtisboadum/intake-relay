@@ -490,9 +490,6 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     if (summary.status === 404) throw new HttpError(404, 'NOT_FOUND');
     if (summary.status !== 200) throw new HttpError(502, 'CORE_FAILED');
     const summaryJson = parseJsonObject(summary.text);
-    const metrics = await coreCall('GET', '/metrics');
-    if (metrics.status !== 200) throw new HttpError(502, 'CORE_FAILED');
-    const metricsJson = parseJsonObject(metrics.text);
     const extraction = core.relay.db
       .prepare('SELECT model_mode FROM extractions WHERE intake_id = ? ORDER BY extraction_id DESC LIMIT 1')
       .get(intakeId) as any;
@@ -503,7 +500,6 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
       .get(intakeId) as any;
     sendJson(res, 200, {
       ...summaryJson,
-      duplicates: Number(metricsJson.duplicates ?? 0),
       model_mode: extraction ? String(extraction.model_mode) : null,
       crm_status: crm ? String(crm.status) : null,
     });

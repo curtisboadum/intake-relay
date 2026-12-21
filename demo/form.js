@@ -95,6 +95,15 @@ function render(record, duplicate) {
       .join(' · '),
   );
   row('Queue', record.owner);
+  if (Number.isFinite(record.pipeline_ms)) {
+    row('Time to draft', record.pipeline_ms.toLocaleString('en-GB') + ' ms');
+  }
+  if (Number.isFinite(record.approval_wait_ms)) {
+    row('Approval wait', record.approval_wait_ms.toLocaleString('en-GB') + ' ms');
+  }
+  if (Number.isFinite(record.total_ms)) {
+    row('First response', record.total_ms.toLocaleString('en-GB') + ' ms');
+  }
   row('Duplicates', record.duplicates);
   row('CRM', record.crm_status === 'DRY_RUN' ? 'Dry run' : record.crm_status);
 

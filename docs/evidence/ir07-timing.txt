@@ -1,0 +1,97 @@
+$ node --test --test-name-pattern="status shows timing" tests/gateway.test.ts
+✖ status shows timing and counts duplicates for just this enquiry (84.47175ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 671.604041
+
+✖ failing tests:
+
+test at tests/gateway.test.ts:953:1
+✖ status shows timing and counts duplicates for just this enquiry (84.47175ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:963:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+$ node --test tests/metrics.test.ts tests/gateway.test.ts tests/server.test.ts
+✔ startGateway refuses a weak bridge key and non-numeric bridge ports (1.655333ms)
+✔ serves only allowlisted demo assets with a self-only CSP (17.813917ms)
+✔ enforces the literal loopback Host, rejects forwarding and foreign origins, and adds no CORS (10.679584ms)
+✔ api posts require the exact origin, JSON content type and demo header (9.482417ms)
+✔ builds the canonical envelope server-side and forwards a signed wrapper to n8n (13.547083ms)
+✔ keeps the required contact slots, omits an empty company and requires one contact (6.852334ms)
+✔ enforces the exact nine-field payload and true consent (5.906083ms)
+✔ bounds API request bodies (2.574834ms)
+✔ hands the approval token to one browser response only, never twice or concurrently (14.495833ms)
+✔ an accepted decision resumes the waiting execution and never delivers directly (8.602458ms)
+✔ a rejected decision resumes with REJECTED and no delivery command (8.113083ms)
+✔ rejects missing, unsigned or altered signed Wait resume URLs from the bridge (40.265958ms)
+✔ a receipt without an n8n execution id cannot be decided (4.180834ms)
+✔ retries only an early Wait 404, then fails explicitly without delivering (474.149084ms)
+✔ bridge errors authenticate, map only a known execution and dead-letter once (7.174709ms)
+✔ forwards smokeFailureEventId to the core behind the bridge (12.390292ms)
+✔ keeps rules mode under CI even when the real model is enabled (3.824166ms)
+✔ status returns the redacted summary plus duplicates, model mode and CRM status without a token (8.099417ms)
+✔ does not follow a redirect from the bridge (2.265459ms)
+✔ resume retries while the same execution is still running (82.775ms)
+✔ resume does not retry a finished execution (13.1535ms)
+✔ identity conflict on phone change (13.018167ms)
+✔ status shows timing and counts duplicates for just this enquiry (6.223625ms)
+✔ readTimeline and buildMetrics follow real receive, approve and deliver events (22.720959ms)
+✔ duplicates and forged or missing decisions do not fabricate timeline endpoints (3.677333ms)
+✔ pending SLA is strict, only for open states, and total SLA is strict at equality (8.075084ms)
+✔ nearest-rank percentiles use a sorted sample with an outlier (6.473625ms)
+✔ empty state has zero counts, null percentiles and null rates (0.973917ms)
+✔ invalid extraction records a fallback while rates stay fractional (1.599666ms)
+✔ dead letters are counted and unresolved (1.834333ms)
+✔ invalid SLA values are rejected (0.803791ms)
+✔ clock rollback excludes the affected timeline but preserves verified delivery counts (2.696625ms)
+✔ health is unauthenticated and reports test mode (13.559541ms)
+✔ signed intake reaches approval, delivery and dry-run CRM (13.167209ms)
+✔ rejection returns no delivery command and delivery stays guarded (10.268625ms)
+✔ duplicate intake returns the original id and no delivery command (10.091041ms)
+✔ concurrent duplicate intake is idempotent (6.812042ms)
+✔ tampered, malformed and wrongly keyed wrappers are rejected before mutation (2.588208ms)
+✔ expired and future-dated wrappers are rejected (2.009791ms)
+✔ replayed nonce is rejected and survives a server restart (8.909833ms)
+✔ real model stays off without explicit opt-in (5.999792ms)
+✔ host, origin, forwarded headers, method and path are enforced (7.199584ms)
+✔ command schemas are exact and bound to the path (9.467084ms)
+✔ internal summaries are authenticated and redacted (4.972375ms)
+✔ metrics count intakes, statuses, duplicates and dead letters (8.760334ms)
+✔ error trigger dead-letters and audits once (7.857292ms)
+✔ replay recovery rotates the lost approval, invalidates the old token and never delivers by itself (6.785791ms)
+✔ replay recovery rejects unsigned, forged, expired and malformed commands without mutation (5.398292ms)
+✔ replay recovery refuses a mismatched intake and a non-workflow dead letter (4.824542ms)
+✔ replay recovery fails closed without an operator callback and rolls back when it throws (7.983458ms)
+✔ smoke failure stores the intake, returns 500 and reports the receipt mapping (7.05125ms)
+✔ email accepts a signed detached body and persists provenance once (132.34575ms)
+✔ email rejects bad digest, bad signature and unsupported attachments before ingestion (3.757583ms)
+✔ oversized requests are bounded (3.7495ms)
+✔ approval and outbox are idempotent (3.450917ms)
+✔ deliver never bypasses state guards (3.521792ms)
+✔ concurrent nonce replay is rejected (2.649ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 57
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 965.707625
