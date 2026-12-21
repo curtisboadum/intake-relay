@@ -1,0 +1,7 @@
+mutation 1 baseline: ok - receive issues a token and delivery waits for approval
+mutation 1 killed: not ok (ERR_ASSERTION) - receive issues a token and delivery waits for approval
+mutation 2 baseline: ok - new event id and key with the same contact dedupe to the same intake
+mutation 2 killed: not ok (ERR_ASSERTION) - new event id and key with the same contact dedupe to the same intake
+mutation 3 baseline: ok - fatal transport dead-letters immediately
+mutation 3 killed: not ok (ERR_ASSERTION) - fatal transport dead-letters immediately
+mutation check passed: 3/3 mutants killed
