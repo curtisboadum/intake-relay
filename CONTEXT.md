@@ -1,0 +1,20 @@
+# Intake Relay context
+
+## Inputs
+
+Synthetic enquiries from a website form, email or partner webhook, plus approval, delivery and model-output samples. All examples are fictional; no real customer data enters this repository.
+
+## Process
+
+The pipeline is contract-validated intake, extraction and classification, deterministic scoring, human approval where required, test-mode delivery and CRM sync. IR-01 establishes the state contract, reusable validator, fixtures and generated n8n contract fragment only. Runtime services are not implemented yet.
+
+## Outputs
+
+- `01_contract/intake.state.json` canonical states, events, transitions, guards, field policy and limits.
+- `workflows/contract.fragment.json` generated full-contract block for the n8n workflow.
+- `src/contract.ts` validator used by tests.
+- Valid and invalid fixtures with real red/green transcripts in `docs/evidence/`.
+
+## Check
+
+Run `make verify` from the repository root. It is offline and requires Node 26 only.

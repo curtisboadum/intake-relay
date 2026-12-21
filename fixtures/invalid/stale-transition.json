@@ -1,0 +1,8 @@
+{
+  "transition": {
+    "from": "DELIVERY_UNKNOWN",
+    "to": "DELIVERY_QUEUED",
+    "event": "delivery.requested"
+  },
+  "expect_error": "stale_transition"
+}

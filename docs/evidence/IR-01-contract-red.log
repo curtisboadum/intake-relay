@@ -1,0 +1,84 @@
+✖ contract exists, parses and declares the canonical structure (271.09475ms)
+✖ transitions are safe and reference declared states and events (1.591416ms)
+✖ fixtures cover a valid enquiry and every required invalid case (0.365167ms)
+✖ valid fixtures pass and invalid fixtures fail for their intended reason (0.159709ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4193.305959
+
+✖ failing tests:
+
+test at tests/contract.test.ts:28:1
+✖ contract exists, parses and declares the canonical structure (271.09475ms)
+  AssertionError [ERR_ASSERTION]: 01_contract/intake.state.json must exist
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:29:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/contract.test.ts:42:1
+✖ transitions are safe and reference declared states and events (1.591416ms)
+  Error: ENOENT: no such file or directory, open '<repo>/01_contract/intake.state.json'
+      at readFileSync (node:fs:624:20)
+      at readJson (file://<repo>/tests/contract.test.ts:10:44)
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:43:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/01_contract/intake.state.json'
+  }
+
+test at tests/contract.test.ts:59:1
+✖ fixtures cover a valid enquiry and every required invalid case (0.365167ms)
+  AssertionError [ERR_ASSERTION]: at least one valid fixture required
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:60:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/contract.test.ts:90:1
+✖ valid fixtures pass and invalid fixtures fail for their intended reason (0.159709ms)
+  Error: ENOENT: no such file or directory, open '<repo>/01_contract/intake.state.json'
+      at readFileSync (node:fs:624:20)
+      at readJson (file://<repo>/tests/contract.test.ts:10:44)
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:91:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/01_contract/intake.state.json'
+  }

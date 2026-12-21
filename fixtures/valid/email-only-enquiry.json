@@ -1,0 +1,18 @@
+{
+  "event_id": "evt-20261221-0002",
+  "event_type": "intake.received",
+  "schema_version": "1.0",
+  "occurred_at": "2026-12-21T10:05:00Z",
+  "correlation_id": "corr-20261221-0002",
+  "idempotency_key": "email:jordan.miles@example.test:20261221",
+  "producer": "inbound_email",
+  "payload": {
+    "name": "Jordan Miles",
+    "email": "jordan.miles@example.test",
+    "phone": "",
+    "source": "email",
+    "service_type": "heating_support",
+    "message": "Hello, our heating is not working. Can you help? We are in Manchester.",
+    "consent": true
+  }
+}

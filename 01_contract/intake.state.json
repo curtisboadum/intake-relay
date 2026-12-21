@@ -1,0 +1,113 @@
+{
+  "contract": "intake-relay.state",
+  "version": "1.0",
+  "states": [
+    "RECEIVED",
+    "VALIDATED",
+    "DUPLICATE",
+    "EXTRACTED",
+    "CLASSIFIED",
+    "SCORED",
+    "AWAITING_APPROVAL",
+    "APPROVED",
+    "REJECTED",
+    "DELIVERY_QUEUED",
+    "DELIVERED_TEST",
+    "DELIVERY_UNKNOWN",
+    "RETRY_WAIT",
+    "DEAD_LETTER",
+    "BLOCKED"
+  ],
+  "events": [
+    "intake.received",
+    "validation.passed",
+    "validation.failed",
+    "duplicate.detected",
+    "extraction.completed",
+    "extraction.failed",
+    "classification.completed",
+    "scoring.completed",
+    "approval.requested",
+    "approval.approved",
+    "approval.rejected",
+    "delivery.requested",
+    "delivery.succeeded",
+    "delivery.unknown",
+    "retry.scheduled",
+    "dead_lettered",
+    "delivery.reconciled"
+  ],
+  "transitions": [
+    { "from": "RECEIVED", "to": "VALIDATED", "event": "validation.passed" },
+    { "from": "RECEIVED", "to": "BLOCKED", "event": "validation.failed", "reason_required": true },
+    { "from": "RECEIVED", "to": "DUPLICATE", "event": "duplicate.detected" },
+    { "from": "VALIDATED", "to": "DUPLICATE", "event": "duplicate.detected" },
+    { "from": "VALIDATED", "to": "EXTRACTED", "event": "extraction.completed" },
+    { "from": "VALIDATED", "to": "BLOCKED", "event": "extraction.failed", "reason_required": true },
+    { "from": "EXTRACTED", "to": "CLASSIFIED", "event": "classification.completed" },
+    { "from": "EXTRACTED", "to": "BLOCKED", "event": "extraction.failed", "reason_required": true },
+    { "from": "CLASSIFIED", "to": "SCORED", "event": "scoring.completed" },
+    { "from": "SCORED", "to": "AWAITING_APPROVAL", "event": "approval.requested", "guards": { "requires_approval": true } },
+    { "from": "SCORED", "to": "DELIVERY_QUEUED", "event": "delivery.requested", "guards": { "requires_approval": false } },
+    { "from": "AWAITING_APPROVAL", "to": "APPROVED", "event": "approval.approved" },
+    { "from": "AWAITING_APPROVAL", "to": "REJECTED", "event": "approval.rejected", "reason_required": true },
+    { "from": "APPROVED", "to": "DELIVERY_QUEUED", "event": "delivery.requested" },
+    { "from": "DELIVERY_QUEUED", "to": "DELIVERED_TEST", "event": "delivery.succeeded" },
+    { "from": "DELIVERY_QUEUED", "to": "DELIVERY_UNKNOWN", "event": "delivery.unknown" },
+    { "from": "DELIVERY_QUEUED", "to": "RETRY_WAIT", "event": "retry.scheduled", "reason_required": true },
+    { "from": "DELIVERY_QUEUED", "to": "DEAD_LETTER", "event": "dead_lettered", "reason_required": true },
+    { "from": "DELIVERY_UNKNOWN", "to": "RETRY_WAIT", "event": "delivery.reconciled", "requires_evidence": ["confirmed_not_delivered", "fresh"], "forbid_evidence": ["confirmed_delivered"] },
+    { "from": "DELIVERY_UNKNOWN", "to": "DELIVERED_TEST", "event": "delivery.succeeded", "requires_evidence": ["confirmed_delivered"] },
+    { "from": "RETRY_WAIT", "to": "DELIVERY_QUEUED", "event": "delivery.requested" },
+    { "from": "RETRY_WAIT", "to": "DEAD_LETTER", "event": "dead_lettered", "reason_required": true }
+  ],
+  "required_fields": {
+    "envelope": ["event_id", "event_type", "schema_version", "occurred_at", "correlation_id", "idempotency_key", "producer", "payload"],
+    "lead": ["name", "email", "phone", "source", "service_type", "message", "consent"],
+    "extraction": ["service_type", "urgency", "location", "summary", "confidence", "model_mode"],
+    "approval": ["approval_id", "intake_id", "decision", "expires_at", "token_hash"],
+    "delivery": ["intake_id", "attempt", "destination", "mode", "status"]
+  },
+  "optional_fields": {
+    "lead": ["company", "urgency"]
+  },
+  "nullable_fields": {
+    "extraction": ["location"]
+  },
+  "envelope_policy": {
+    "accepted_event_types": ["intake.received"],
+    "timestamp_pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{3})?Z$"
+  },
+  "allowed_sources": ["website_form", "email", "partner_webhook"],
+  "allowed_attachment_types": ["application/pdf", "text/plain"],
+  "model_modes": ["ollama", "rules", "fallback"],
+  "contact_policy": {
+    "require_any": ["email", "phone"],
+    "formats": {
+      "email": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+      "phone": "^\\+[1-9][0-9]{6,14}$"
+    },
+    "empty_allowed_when_other_present": true
+  },
+  "limits": {
+    "max_payload_bytes": 65536,
+    "max_message_chars": 5000,
+    "max_attachment_bytes": 10485760
+  },
+  "approval_policy": {
+    "token_hash_pattern": "^[a-f0-9]{64}$",
+    "single_use": true,
+    "decisions": ["pending", "approved", "rejected"]
+  },
+  "invariants": [
+    "no delivery transition without approval when requires_approval is true",
+    "unique idempotency_key per intake",
+    "normalised email or phone required",
+    "duplicate returns original intake id and state",
+    "rejected/blocked intake never enters delivery queue",
+    "approval token single-use and expires",
+    "dead-letter/rejected paths have reason_code",
+    "model extraction cannot change deterministic score thresholds",
+    "delivery timeout becomes DELIVERY_UNKNOWN, not automatic retry"
+  ]
+}

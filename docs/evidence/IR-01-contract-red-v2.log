@@ -1,0 +1,135 @@
+✖ contract exists, parses and declares the canonical structure (11.634708ms)
+✖ transitions are safe and reference declared states and events (3.100625ms)
+✖ fixtures cover a valid enquiry and every required invalid case (0.473083ms)
+✔ valid fixtures pass and invalid fixtures fail for their intended reason (0.436042ms)
+✖ contact policy accepts either email or phone and rejects malformed provided values (0.578291ms)
+✖ optional form fields come from the contract optional list only (0.164ms)
+✖ generated workflow contract fragment matches the canonical contract (0.103458ms)
+✖ payload and attachment sizes are bounded by the contract limits (0.109083ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1068.207333
+
+✖ failing tests:
+
+test at tests/contract.test.ts:41:1
+✖ contract exists, parses and declares the canonical structure (11.634708ms)
+  AssertionError [ERR_ASSERTION]: 01_contract/intake.state.json must exist
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:42:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/contract.test.ts:59:1
+✖ transitions are safe and reference declared states and events (3.100625ms)
+  Error: ENOENT: no such file or directory, open '<repo>/01_contract/intake.state.json'
+      at readFileSync (node:fs:624:20)
+      at readJson (file://<repo>/tests/contract.test.ts:14:44)
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:60:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/01_contract/intake.state.json'
+  }
+
+test at tests/contract.test.ts:82:1
+✖ fixtures cover a valid enquiry and every required invalid case (0.473083ms)
+  AssertionError [ERR_ASSERTION]: at least three valid fixtures required
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:84:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/contract.test.ts:104:1
+✖ contact policy accepts either email or phone and rejects malformed provided values (0.578291ms)
+  AssertionError [ERR_ASSERTION]: should accept {"email":"","phone":"+447700900101"}
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:107:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/contract.test.ts:114:1
+✖ optional form fields come from the contract optional list only (0.164ms)
+  AssertionError [ERR_ASSERTION]: company and urgency are optional
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:119:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/contract.test.ts:124:1
+✖ generated workflow contract fragment matches the canonical contract (0.103458ms)
+  Error: WORKFLOW_CONTRACT_NOT_IMPLEMENTED
+      at buildFragment (file://<repo>/scripts/generate_workflow_contract.mjs:5:9)
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:126:20)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/contract.test.ts:133:1
+✖ payload and attachment sizes are bounded by the contract limits (0.109083ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'max_message_chars')
+      at TestContext.<anonymous> (file://<repo>/tests/contract.test.ts:135:70)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

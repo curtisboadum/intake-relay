@@ -1,0 +1,11 @@
+{
+  "envelopes": [
+    {
+      "idempotency_key": "dup-0001"
+    },
+    {
+      "idempotency_key": "dup-0001"
+    }
+  ],
+  "expect_error": "duplicate_key"
+}

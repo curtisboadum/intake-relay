@@ -1,0 +1,8 @@
+{
+  "attachment": {
+    "filename": "water-heater-quote.pdf",
+    "content_type": "application/pdf",
+    "bytes": 10485761
+  },
+  "expect_error": "oversize_attachment"
+}

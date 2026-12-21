@@ -1,0 +1,36 @@
+bash scripts/verify.sh
+✔ negative: malformed envelope - empty email object (2.500083ms)
+✔ negative: malformed envelope - invalid phone type (0.370167ms)
+✔ negative: malformed envelope - empty urgency array (0.180625ms)
+✔ negative: malformed envelope - invalid company type (0.143542ms)
+✔ negative: malformed envelope - message with excessive whitespace (0.151042ms)
+✔ negative: unexpected envelope field (0.127667ms)
+✔ negative: wrong event type (0.125708ms)
+✔ negative: invalid occurred_at date format (0.109208ms)
+✔ negative: duplicate idempotency key (0.107ms)
+✔ negative: model output with wrong types (0.23ms)
+✔ negative: unsupported state transition - DELIVERY_UNKNOWN to RETRY_WAIT (0.195416ms)
+✔ negative: required approval bypass (0.117417ms)
+✔ negative: reject without reason provided (0.537791ms)
+✔ negative: invalid attachment filename path traversal (1.317375ms)
+✔ positive: valid envelope baseline (0.603416ms)
+✔ positive: supported non-retry transition RECEIVED to VALIDATED (0.255ms)
+✔ positive: valid attachment filename (0.143583ms)
+✔ contract exists, parses and declares the canonical structure (1.581542ms)
+✔ transitions are safe and reference declared states and events (0.358417ms)
+✔ fixtures cover a valid enquiry and every required invalid case (1.693667ms)
+✔ valid fixtures pass and invalid fixtures fail for their intended reason (3.296375ms)
+✔ contact policy accepts either email or phone and rejects malformed provided values (0.315042ms)
+✔ optional form fields come from the contract optional list only (0.173792ms)
+✔ generated workflow contract fragment matches the canonical contract (0.429542ms)
+✔ payload and attachment sizes are bounded by the contract limits (0.293333ms)
+✔ approval and reconciliation guards are explicit on both sides (0.640667ms)
+ℹ tests 26
+ℹ suites 0
+ℹ pass 26
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 282.981417
+contract fragment parity: ok

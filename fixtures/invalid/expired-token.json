@@ -1,0 +1,11 @@
+{
+  "approval": {
+    "approval_id": "apr-0001",
+    "intake_id": "int-0001",
+    "decision": "approved",
+    "expires_at": "2026-12-21T09:55:00Z",
+    "token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "now": "2026-12-21T10:00:00Z",
+  "expect_error": "expired_token"
+}

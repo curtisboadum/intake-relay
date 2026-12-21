@@ -1,0 +1,4 @@
+{
+  "model_output": "{ service_type: water_heater_quote",
+  "expect_error": "invalid_model_json"
+}

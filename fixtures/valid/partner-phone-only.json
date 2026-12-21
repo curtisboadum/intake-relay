@@ -1,0 +1,18 @@
+{
+  "event_id": "evt-20261221-0003",
+  "event_type": "intake.received",
+  "schema_version": "1.0",
+  "occurred_at": "2026-12-21T10:10:00Z",
+  "correlation_id": "corr-20261221-0003",
+  "idempotency_key": "partner:+447700900101:20261221",
+  "producer": "partner_webhook",
+  "payload": {
+    "name": "Jordan Miles",
+    "email": "",
+    "phone": "+447700900101",
+    "source": "partner_webhook",
+    "service_type": "plumbing_emergency",
+    "message": "Partner referral: urgent plumbing leak, customer asked for a callback.",
+    "consent": true
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "envelope": {
+    "event_id": "evt-20261221-0001",
+    "event_type": "intake.received",
+    "schema_version": "1.0",
+    "occurred_at": "2026-12-21T10:00:00Z",
+    "correlation_id": "corr-20261221-0001",
+    "idempotency_key": "website_form:jordan.miles@example.test:+447700900101:20261221",
+    "producer": "website_form",
+    "payload": {
+      "name": "Jordan Miles",
+      "email": "jordan.miles@example.test",
+      "phone": "+447700900101",
+      "company": "Alder & Pine Home Services",
+      "source": "website_form",
+      "service_type": "water_heater_quote",
+      "message": "Our water heater is leaking and we would like a quote for a replacement.",
+      "urgency": "high",
+      "consent": true,
+      "nickname": "JM"
+    }
+  },
+  "expect_error": "extra_field"
+}

@@ -1,0 +1,17 @@
+fixtures: 14
+fixtures/invalid/duplicate-key.json
+fixtures/invalid/expired-token.json
+fixtures/invalid/extra-field.json
+fixtures/invalid/invalid-email.json
+fixtures/invalid/invalid-model-json.json
+fixtures/invalid/invalid-phone.json
+fixtures/invalid/invalid-source.json
+fixtures/invalid/missing-consent.json
+fixtures/invalid/missing-contact.json
+fixtures/invalid/oversize-attachment.json
+fixtures/invalid/stale-transition.json
+fixtures/valid/email-only-enquiry.json
+fixtures/valid/partner-phone-only.json
+fixtures/valid/website-water-heater-quote.json
+
+contract tests: 26 passed (make verify, 2026-12-21)
