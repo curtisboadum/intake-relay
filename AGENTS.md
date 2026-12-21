@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Intake Relay is a local-first enquiry intake pipeline. This repository currently contains the IR-01 contract layer only; runtime services arrive in later tasks.
+Intake Relay is a local-first enquiry intake pipeline for one host in test mode. It contains the canonical state contract, the runtime relay, the n8n workflow pair, a loopback demo gateway, offline verification and operator documentation.
 
 ## Scope
 
@@ -12,17 +12,22 @@ Intake Relay is a local-first enquiry intake pipeline. This repository currently
 
 - `01_contract/` canonical state contract and its context.
 - `02_ingest/` `03_process/` `04_deliver/` `05_exceptions/` ICM stage contracts.
-- `src/contract.ts` reusable validator.
-- `fixtures/valid/` and `fixtures/invalid/` contract fixtures.
-- `workflows/contract.fragment.json` generated contract block for n8n.
-- `tests/` contract and adversarial contract tests.
-- `docs/evidence/` real test transcripts.
+- `src/contract.ts` reusable validator, `src/state.ts` relay state machine, `src/outbox.ts` delivery, `src/approval.ts` tokens, `src/extract.ts` extraction, `src/score.ts` scoring and `src/metrics.ts` aggregates.
+- `src/server.ts` loopback relay API, `src/gateway.ts` demo bridge and `src/adapters/` email, PDF, rules, Ollama, signed posts, delivery simulator and CRM sync.
+- `fixtures/` synthetic enquiries, emails, PDFs and invalid contract cases.
+- `workflows/intake-relay.json` and `workflows/intake-errors.json` importable n8n workflows. `workflows/contract.fragment.json` is generated.
+- `demo/` local form assets, `docs/` operator documentation and evidence, `tests/` the specification and `scripts/` verification, benchmark, n8n and demo tooling.
 
 ## Commands
 
-- `make verify` offline acceptance: both test files plus fragment parity.
+- `make verify` offline acceptance: test suites, workflow parity, mutation checks and metrics page check.
 - `make contract` contract tests only.
 - `make workflow-check` regenerate check for the workflow fragment.
+- `make demo` local demo on `http://127.0.0.1:15860/`.
+- `make smoke-n8n` local n8n smoke check after the pinned package is cached.
+- `make smoke-ollama` optional local model smoke check with `qwen3:4b`.
+- `make smoke-follow-up-desk` signed loopback CRM receiver checks.
+- `make benchmark` offline rules benchmark and `make benchmark-ollama` local model benchmark.
 
 ## Rules
 
