@@ -1,0 +1,41 @@
+✔ readTimeline and buildMetrics follow real receive, approve and deliver events (24.435458ms)
+✔ duplicates and forged or missing decisions do not fabricate timeline endpoints (2.873542ms)
+✔ pending SLA is strict, only for open states, and total SLA is strict at equality (3.921834ms)
+✔ nearest-rank percentiles use a sorted sample with an outlier (19.243041ms)
+✔ empty state has zero counts, null percentiles and null rates (1.185708ms)
+✔ invalid extraction records a fallback while rates stay fractional (1.975792ms)
+✔ dead letters are counted and unresolved (2.163667ms)
+✔ invalid SLA values are rejected (0.978959ms)
+✔ health is unauthenticated and reports test mode (15.899625ms)
+✔ signed intake reaches approval, delivery and dry-run CRM (20.6715ms)
+✔ rejection returns no delivery command and delivery stays guarded (8.217667ms)
+✔ duplicate intake returns the original id and no delivery command (11.791833ms)
+✔ concurrent duplicate intake is idempotent (13.790125ms)
+✔ tampered, malformed and wrongly keyed wrappers are rejected before mutation (34.117625ms)
+✔ expired and future-dated wrappers are rejected (9.268792ms)
+✔ replayed nonce is rejected and survives a server restart (25.637375ms)
+✔ real model stays off without explicit opt-in (16.549625ms)
+✔ host, origin, forwarded headers, method and path are enforced (6.175708ms)
+✔ command schemas are exact and bound to the path (16.973458ms)
+✔ internal summaries are authenticated and redacted (14.286542ms)
+✔ metrics count intakes, statuses, duplicates and dead letters (21.239416ms)
+✔ error trigger dead-letters and audits once (14.6315ms)
+✔ replay recovery rotates the lost approval, invalidates the old token and never delivers by itself (72.020208ms)
+✔ replay recovery rejects unsigned, forged, expired and malformed commands without mutation (9.2135ms)
+✔ replay recovery refuses a mismatched intake and a non-workflow dead letter (25.368542ms)
+✔ replay recovery fails closed without an operator callback and rolls back when it throws (55.198292ms)
+✔ smoke failure stores the intake, returns 500 and reports the receipt mapping (16.697291ms)
+✔ email accepts a signed detached body and persists provenance once (114.019083ms)
+✔ email rejects bad digest, bad signature and unsupported attachments before ingestion (11.992709ms)
+✔ oversized requests are bounded (6.641958ms)
+✔ approval and outbox are idempotent (9.745625ms)
+✔ deliver never bypasses state guards (5.986792ms)
+✔ concurrent nonce replay is rejected (8.683333ms)
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 858.196292

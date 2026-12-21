@@ -13,6 +13,7 @@ import { recordDeadLetter } from './dead_letter.ts';
 import { issueApproval } from './approval.ts';
 import { digest, insertAudit, nowIso, transaction } from './db.ts';
 import { loadContract } from './contract.ts';
+import { buildMetrics } from './metrics.ts';
 
 const LOOPBACK = '127.0.0.1';
 const MAX_BODY_BYTES = 16 * 1024 * 1024;
@@ -298,7 +299,14 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
         (relay.db.prepare("SELECT count(*) AS n FROM audit_log WHERE action = 'duplicate.detected'").get() as any).n,
       );
       const deadLetters = Number((relay.db.prepare('SELECT count(*) AS n FROM dead_letters').get() as any).n);
-      sendJson(res, 200, { mode: 'test', intakes, statuses, duplicates, dead_letters: deadLetters });
+      sendJson(res, 200, {
+        mode: 'test',
+        intakes,
+        statuses,
+        duplicates,
+        dead_letters: deadLetters,
+        ...buildMetrics(relay.db),
+      });
       return;
     }
 
