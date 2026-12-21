@@ -1,0 +1,25 @@
+$ make -s benchmark-ollama
+Output docs/benchmark.json
+9a5fd23e4bebe7c87e7206eac1c585d88c1c5b7d0169bc6e46cb844d326cb5ee  docs/benchmark.json
+rules replies 18 rule matches 18 model matches 0 of 0 fallbacks 0
+{'pipeline_ms': {'n': 18, 'p50': 0, 'p95': 7}, 'approval_wait_ms': {'n': 3, 'p50': 1, 'p95': 1}, 'total_ms': {'n': 18, 'p50': 1, 'p95': 11}, 'sla_breaches': 0, 'schema_valid_rate': 1}
+mismatch []
+ollama replies 18 rule matches 18 model matches 14 of 18 fallbacks 0
+{'pipeline_ms': {'n': 18, 'p50': 1621, 'p95': 2184}, 'approval_wait_ms': {'n': 3, 'p50': 2, 'p95': 4}, 'total_ms': {'n': 18, 'p50': 1625, 'p95': 2188}, 'sla_breaches': 0, 'schema_valid_rate': 1}
+mismatch [(7, 'OTHER', 'OTHER', 'NEW_ENQUIRY'), (11, 'INVOICE_QUERY', 'INVOICE_QUERY', 'SUPPORT'), (14, 'OTHER', 'OTHER', 'NEW_ENQUIRY'), (21, 'OTHER', 'OTHER', 'SUPPORT')]
+PASS independent sample, timestamp, percentile, validity, advisory, approval and SLA checks
+
+$ make -s benchmark-ollama
+Output docs/evidence/ir07-repeat.json
+294db642c3212213f781428ffd232e298daa287d3bc3123f0f0481f4b1aea64f  docs/evidence/ir07-repeat.json
+rules replies 18 rule matches 18 model matches 0 of 0 fallbacks 0
+{'pipeline_ms': {'n': 18, 'p50': 0, 'p95': 4}, 'approval_wait_ms': {'n': 3, 'p50': 0, 'p95': 3}, 'total_ms': {'n': 18, 'p50': 1, 'p95': 7}, 'sla_breaches': 0, 'schema_valid_rate': 1}
+mismatch []
+ollama replies 18 rule matches 18 model matches 14 of 18 fallbacks 0
+{'pipeline_ms': {'n': 18, 'p50': 1626, 'p95': 2029}, 'approval_wait_ms': {'n': 3, 'p50': 3, 'p95': 3}, 'total_ms': {'n': 18, 'p50': 1628, 'p95': 2032}, 'sla_breaches': 0, 'schema_valid_rate': 1}
+mismatch [(7, 'OTHER', 'OTHER', 'NEW_ENQUIRY'), (11, 'INVOICE_QUERY', 'INVOICE_QUERY', 'SUPPORT'), (14, 'OTHER', 'OTHER', 'NEW_ENQUIRY'), (21, 'OTHER', 'OTHER', 'SUPPORT')]
+PASS independent sample, timestamp, percentile, validity, advisory, approval and SLA checks
+
+Independent controlled clock test. This test does not use Ollama.
+100 ordered prefixes, 400 quantile checks and 100 SLA counts passed
+{"sla_ms":300000,"pipeline_ms":{"n":100,"p50":0,"p95":0},"approval_wait_ms":{"n":100,"p50":196000,"p95":376000},"total_ms":{"n":100,"p50":196025,"p95":376040},"sla_breaches":25,"pending_over_sla":0,"response_count":100,"clock_anomalies":0,"duplicates":0,"dead_letters":0,"unresolved_dead_letters":0,"extractions":100,"schema_valid":100,"schema_valid_rate":1,"fallbacks":0,"fallback_rate":0,"model_modes":{"rules":100}}

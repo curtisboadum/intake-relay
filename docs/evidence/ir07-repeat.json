@@ -1,0 +1,934 @@
+{
+  "recorded_at": "2026-12-21T22:27:01.743Z",
+  "command": "make -s benchmark-ollama",
+  "hardware": {
+    "cpu": "Apple M4 Pro",
+    "platform": "darwin",
+    "arch": "arm64",
+    "ram_gib": 24,
+    "node": "v26.13.1"
+  },
+  "sample_size": 21,
+  "synthetic": true,
+  "model": {
+    "name": "qwen3:4b",
+    "digest": "359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7"
+  },
+  "runs": {
+    "rules": {
+      "metrics": {
+        "sla_ms": 300000,
+        "pipeline_ms": {
+          "n": 18,
+          "p50": 0,
+          "p95": 4
+        },
+        "approval_wait_ms": {
+          "n": 3,
+          "p50": 0,
+          "p95": 3
+        },
+        "total_ms": {
+          "n": 18,
+          "p50": 1,
+          "p95": 7
+        },
+        "sla_breaches": 0,
+        "pending_over_sla": 0,
+        "response_count": 18,
+        "clock_anomalies": 0,
+        "duplicates": 1,
+        "dead_letters": 0,
+        "unresolved_dead_letters": 0,
+        "extractions": 18,
+        "schema_valid": 18,
+        "schema_valid_rate": 1,
+        "fallbacks": 0,
+        "fallback_rate": 0,
+        "model_modes": {
+          "rules": 18
+        }
+      },
+      "blocked": 3,
+      "deliveries": 18,
+      "rule_matches": 18,
+      "advisory_matches": 0,
+      "advisory_count": 0,
+      "rows": [
+        {
+          "index": 1,
+          "expected": "NEW_ENQUIRY",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "NEW_ENQUIRY",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.359Z",
+            "validated_at": "2026-12-21T22:26:32.359Z",
+            "extracted_at": "2026-12-21T22:26:32.363Z",
+            "drafted_at": "2026-12-21T22:26:32.363Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.366Z"
+          }
+        },
+        {
+          "index": 2,
+          "expected": "QUOTE_REQUEST",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "QUOTE_REQUEST",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.366Z",
+            "validated_at": "2026-12-21T22:26:32.366Z",
+            "extracted_at": "2026-12-21T22:26:32.366Z",
+            "drafted_at": "2026-12-21T22:26:32.366Z",
+            "approval_requested_at": "2026-12-21T22:26:32.366Z",
+            "approved_at": "2026-12-21T22:26:32.369Z",
+            "first_response_recorded_at": "2026-12-21T22:26:32.369Z"
+          }
+        },
+        {
+          "index": 3,
+          "expected": "SUPPORT",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "SUPPORT",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.369Z",
+            "validated_at": "2026-12-21T22:26:32.369Z",
+            "extracted_at": "2026-12-21T22:26:32.369Z",
+            "drafted_at": "2026-12-21T22:26:32.369Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.370Z"
+          }
+        },
+        {
+          "index": 4,
+          "expected": "INVOICE_QUERY",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "INVOICE_QUERY",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.370Z",
+            "validated_at": "2026-12-21T22:26:32.370Z",
+            "extracted_at": "2026-12-21T22:26:32.370Z",
+            "drafted_at": "2026-12-21T22:26:32.370Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.371Z"
+          }
+        },
+        {
+          "index": 5,
+          "expected": "PARTNER",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "PARTNER",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.371Z",
+            "validated_at": "2026-12-21T22:26:32.371Z",
+            "extracted_at": "2026-12-21T22:26:32.371Z",
+            "drafted_at": "2026-12-21T22:26:32.371Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.371Z"
+          }
+        },
+        {
+          "index": 6,
+          "expected": "SPAM",
+          "status": "BLOCKED",
+          "mode": null,
+          "rule": null,
+          "advisory": null,
+          "schema_ok": null,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.372Z",
+            "validated_at": null,
+            "extracted_at": null,
+            "drafted_at": null,
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": null
+          }
+        },
+        {
+          "index": 7,
+          "expected": "OTHER",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "OTHER",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.372Z",
+            "validated_at": "2026-12-21T22:26:32.372Z",
+            "extracted_at": "2026-12-21T22:26:32.372Z",
+            "drafted_at": "2026-12-21T22:26:32.372Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.373Z"
+          }
+        },
+        {
+          "index": 8,
+          "expected": "NEW_ENQUIRY",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "NEW_ENQUIRY",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.373Z",
+            "validated_at": "2026-12-21T22:26:32.373Z",
+            "extracted_at": "2026-12-21T22:26:32.373Z",
+            "drafted_at": "2026-12-21T22:26:32.373Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.373Z"
+          }
+        },
+        {
+          "index": 9,
+          "expected": "QUOTE_REQUEST",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "QUOTE_REQUEST",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.374Z",
+            "validated_at": "2026-12-21T22:26:32.374Z",
+            "extracted_at": "2026-12-21T22:26:32.374Z",
+            "drafted_at": "2026-12-21T22:26:32.374Z",
+            "approval_requested_at": "2026-12-21T22:26:32.374Z",
+            "approved_at": "2026-12-21T22:26:32.374Z",
+            "first_response_recorded_at": "2026-12-21T22:26:32.375Z"
+          }
+        },
+        {
+          "index": 10,
+          "expected": "SUPPORT",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "SUPPORT",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.376Z",
+            "validated_at": "2026-12-21T22:26:32.376Z",
+            "extracted_at": "2026-12-21T22:26:32.376Z",
+            "drafted_at": "2026-12-21T22:26:32.376Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.377Z"
+          }
+        },
+        {
+          "index": 11,
+          "expected": "INVOICE_QUERY",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "INVOICE_QUERY",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.377Z",
+            "validated_at": "2026-12-21T22:26:32.377Z",
+            "extracted_at": "2026-12-21T22:26:32.377Z",
+            "drafted_at": "2026-12-21T22:26:32.377Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.378Z"
+          }
+        },
+        {
+          "index": 12,
+          "expected": "PARTNER",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "PARTNER",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.378Z",
+            "validated_at": "2026-12-21T22:26:32.378Z",
+            "extracted_at": "2026-12-21T22:26:32.378Z",
+            "drafted_at": "2026-12-21T22:26:32.378Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.379Z"
+          }
+        },
+        {
+          "index": 13,
+          "expected": "SPAM",
+          "status": "BLOCKED",
+          "mode": null,
+          "rule": null,
+          "advisory": null,
+          "schema_ok": null,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.379Z",
+            "validated_at": null,
+            "extracted_at": null,
+            "drafted_at": null,
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": null
+          }
+        },
+        {
+          "index": 14,
+          "expected": "OTHER",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "OTHER",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.380Z",
+            "validated_at": "2026-12-21T22:26:32.380Z",
+            "extracted_at": "2026-12-21T22:26:32.380Z",
+            "drafted_at": "2026-12-21T22:26:32.380Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.380Z"
+          }
+        },
+        {
+          "index": 15,
+          "expected": "NEW_ENQUIRY",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "NEW_ENQUIRY",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.380Z",
+            "validated_at": "2026-12-21T22:26:32.380Z",
+            "extracted_at": "2026-12-21T22:26:32.381Z",
+            "drafted_at": "2026-12-21T22:26:32.381Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.381Z"
+          }
+        },
+        {
+          "index": 16,
+          "expected": "QUOTE_REQUEST",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "QUOTE_REQUEST",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.381Z",
+            "validated_at": "2026-12-21T22:26:32.381Z",
+            "extracted_at": "2026-12-21T22:26:32.382Z",
+            "drafted_at": "2026-12-21T22:26:32.382Z",
+            "approval_requested_at": "2026-12-21T22:26:32.382Z",
+            "approved_at": "2026-12-21T22:26:32.382Z",
+            "first_response_recorded_at": "2026-12-21T22:26:32.383Z"
+          }
+        },
+        {
+          "index": 17,
+          "expected": "SUPPORT",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "SUPPORT",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.384Z",
+            "validated_at": "2026-12-21T22:26:32.384Z",
+            "extracted_at": "2026-12-21T22:26:32.385Z",
+            "drafted_at": "2026-12-21T22:26:32.385Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.386Z"
+          }
+        },
+        {
+          "index": 18,
+          "expected": "INVOICE_QUERY",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "INVOICE_QUERY",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.386Z",
+            "validated_at": "2026-12-21T22:26:32.386Z",
+            "extracted_at": "2026-12-21T22:26:32.386Z",
+            "drafted_at": "2026-12-21T22:26:32.386Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.387Z"
+          }
+        },
+        {
+          "index": 19,
+          "expected": "PARTNER",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "PARTNER",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.390Z",
+            "validated_at": "2026-12-21T22:26:32.390Z",
+            "extracted_at": "2026-12-21T22:26:32.390Z",
+            "drafted_at": "2026-12-21T22:26:32.390Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.391Z"
+          }
+        },
+        {
+          "index": 20,
+          "expected": "SPAM",
+          "status": "BLOCKED",
+          "mode": null,
+          "rule": null,
+          "advisory": null,
+          "schema_ok": null,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.391Z",
+            "validated_at": null,
+            "extracted_at": null,
+            "drafted_at": null,
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": null
+          }
+        },
+        {
+          "index": 21,
+          "expected": "OTHER",
+          "status": "DELIVERED_TEST",
+          "mode": "rules",
+          "rule": "OTHER",
+          "advisory": null,
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.392Z",
+            "validated_at": "2026-12-21T22:26:32.392Z",
+            "extracted_at": "2026-12-21T22:26:32.392Z",
+            "drafted_at": "2026-12-21T22:26:32.392Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:32.393Z"
+          }
+        }
+      ]
+    },
+    "ollama": {
+      "metrics": {
+        "sla_ms": 300000,
+        "pipeline_ms": {
+          "n": 18,
+          "p50": 1626,
+          "p95": 2029
+        },
+        "approval_wait_ms": {
+          "n": 3,
+          "p50": 3,
+          "p95": 3
+        },
+        "total_ms": {
+          "n": 18,
+          "p50": 1628,
+          "p95": 2032
+        },
+        "sla_breaches": 0,
+        "pending_over_sla": 0,
+        "response_count": 18,
+        "clock_anomalies": 0,
+        "duplicates": 1,
+        "dead_letters": 0,
+        "unresolved_dead_letters": 0,
+        "extractions": 18,
+        "schema_valid": 18,
+        "schema_valid_rate": 1,
+        "fallbacks": 0,
+        "fallback_rate": 0,
+        "model_modes": {
+          "ollama": 18
+        }
+      },
+      "blocked": 3,
+      "deliveries": 18,
+      "rule_matches": 18,
+      "advisory_matches": 14,
+      "advisory_count": 18,
+      "rows": [
+        {
+          "index": 1,
+          "expected": "NEW_ENQUIRY",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "NEW_ENQUIRY",
+          "advisory": "NEW_ENQUIRY",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:32.399Z",
+            "validated_at": "2026-12-21T22:26:32.399Z",
+            "extracted_at": "2026-12-21T22:26:34.315Z",
+            "drafted_at": "2026-12-21T22:26:34.315Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:34.319Z"
+          }
+        },
+        {
+          "index": 2,
+          "expected": "QUOTE_REQUEST",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "QUOTE_REQUEST",
+          "advisory": "QUOTE_REQUEST",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:34.319Z",
+            "validated_at": "2026-12-21T22:26:34.319Z",
+            "extracted_at": "2026-12-21T22:26:36.348Z",
+            "drafted_at": "2026-12-21T22:26:36.348Z",
+            "approval_requested_at": "2026-12-21T22:26:36.348Z",
+            "approved_at": "2026-12-21T22:26:36.350Z",
+            "first_response_recorded_at": "2026-12-21T22:26:36.351Z"
+          }
+        },
+        {
+          "index": 3,
+          "expected": "SUPPORT",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "SUPPORT",
+          "advisory": "SUPPORT",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:36.351Z",
+            "validated_at": "2026-12-21T22:26:36.351Z",
+            "extracted_at": "2026-12-21T22:26:38.008Z",
+            "drafted_at": "2026-12-21T22:26:38.008Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:38.009Z"
+          }
+        },
+        {
+          "index": 4,
+          "expected": "INVOICE_QUERY",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "INVOICE_QUERY",
+          "advisory": "INVOICE_QUERY",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:38.010Z",
+            "validated_at": "2026-12-21T22:26:38.010Z",
+            "extracted_at": "2026-12-21T22:26:39.636Z",
+            "drafted_at": "2026-12-21T22:26:39.636Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:39.638Z"
+          }
+        },
+        {
+          "index": 5,
+          "expected": "PARTNER",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "PARTNER",
+          "advisory": "PARTNER",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:39.638Z",
+            "validated_at": "2026-12-21T22:26:39.638Z",
+            "extracted_at": "2026-12-21T22:26:41.215Z",
+            "drafted_at": "2026-12-21T22:26:41.215Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:41.217Z"
+          }
+        },
+        {
+          "index": 6,
+          "expected": "SPAM",
+          "status": "BLOCKED",
+          "mode": null,
+          "rule": null,
+          "advisory": null,
+          "schema_ok": null,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:41.218Z",
+            "validated_at": null,
+            "extracted_at": null,
+            "drafted_at": null,
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": null
+          }
+        },
+        {
+          "index": 7,
+          "expected": "OTHER",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "OTHER",
+          "advisory": "NEW_ENQUIRY",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:41.218Z",
+            "validated_at": "2026-12-21T22:26:41.218Z",
+            "extracted_at": "2026-12-21T22:26:42.765Z",
+            "drafted_at": "2026-12-21T22:26:42.765Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:42.766Z"
+          }
+        },
+        {
+          "index": 8,
+          "expected": "NEW_ENQUIRY",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "NEW_ENQUIRY",
+          "advisory": "NEW_ENQUIRY",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:42.767Z",
+            "validated_at": "2026-12-21T22:26:42.767Z",
+            "extracted_at": "2026-12-21T22:26:44.414Z",
+            "drafted_at": "2026-12-21T22:26:44.414Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:44.415Z"
+          }
+        },
+        {
+          "index": 9,
+          "expected": "QUOTE_REQUEST",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "QUOTE_REQUEST",
+          "advisory": "QUOTE_REQUEST",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:44.416Z",
+            "validated_at": "2026-12-21T22:26:44.416Z",
+            "extracted_at": "2026-12-21T22:26:45.772Z",
+            "drafted_at": "2026-12-21T22:26:45.772Z",
+            "approval_requested_at": "2026-12-21T22:26:45.772Z",
+            "approved_at": "2026-12-21T22:26:45.775Z",
+            "first_response_recorded_at": "2026-12-21T22:26:45.779Z"
+          }
+        },
+        {
+          "index": 10,
+          "expected": "SUPPORT",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "SUPPORT",
+          "advisory": "SUPPORT",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:45.783Z",
+            "validated_at": "2026-12-21T22:26:45.783Z",
+            "extracted_at": "2026-12-21T22:26:47.241Z",
+            "drafted_at": "2026-12-21T22:26:47.241Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:47.243Z"
+          }
+        },
+        {
+          "index": 11,
+          "expected": "INVOICE_QUERY",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "INVOICE_QUERY",
+          "advisory": "SUPPORT",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:47.244Z",
+            "validated_at": "2026-12-21T22:26:47.244Z",
+            "extracted_at": "2026-12-21T22:26:48.742Z",
+            "drafted_at": "2026-12-21T22:26:48.742Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:48.744Z"
+          }
+        },
+        {
+          "index": 12,
+          "expected": "PARTNER",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "PARTNER",
+          "advisory": "PARTNER",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:48.745Z",
+            "validated_at": "2026-12-21T22:26:48.745Z",
+            "extracted_at": "2026-12-21T22:26:50.378Z",
+            "drafted_at": "2026-12-21T22:26:50.378Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:50.380Z"
+          }
+        },
+        {
+          "index": 13,
+          "expected": "SPAM",
+          "status": "BLOCKED",
+          "mode": null,
+          "rule": null,
+          "advisory": null,
+          "schema_ok": null,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:50.380Z",
+            "validated_at": null,
+            "extracted_at": null,
+            "drafted_at": null,
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": null
+          }
+        },
+        {
+          "index": 14,
+          "expected": "OTHER",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "OTHER",
+          "advisory": "NEW_ENQUIRY",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:50.381Z",
+            "validated_at": "2026-12-21T22:26:50.381Z",
+            "extracted_at": "2026-12-21T22:26:52.021Z",
+            "drafted_at": "2026-12-21T22:26:52.021Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:52.023Z"
+          }
+        },
+        {
+          "index": 15,
+          "expected": "NEW_ENQUIRY",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "NEW_ENQUIRY",
+          "advisory": "NEW_ENQUIRY",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:52.024Z",
+            "validated_at": "2026-12-21T22:26:52.024Z",
+            "extracted_at": "2026-12-21T22:26:53.524Z",
+            "drafted_at": "2026-12-21T22:26:53.524Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:53.526Z"
+          }
+        },
+        {
+          "index": 16,
+          "expected": "QUOTE_REQUEST",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "QUOTE_REQUEST",
+          "advisory": "QUOTE_REQUEST",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:53.527Z",
+            "validated_at": "2026-12-21T22:26:53.527Z",
+            "extracted_at": "2026-12-21T22:26:55.069Z",
+            "drafted_at": "2026-12-21T22:26:55.069Z",
+            "approval_requested_at": "2026-12-21T22:26:55.069Z",
+            "approved_at": "2026-12-21T22:26:55.072Z",
+            "first_response_recorded_at": "2026-12-21T22:26:55.073Z"
+          }
+        },
+        {
+          "index": 17,
+          "expected": "SUPPORT",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "SUPPORT",
+          "advisory": "SUPPORT",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:55.074Z",
+            "validated_at": "2026-12-21T22:26:55.074Z",
+            "extracted_at": "2026-12-21T22:26:56.632Z",
+            "drafted_at": "2026-12-21T22:26:56.632Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:56.636Z"
+          }
+        },
+        {
+          "index": 18,
+          "expected": "INVOICE_QUERY",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "INVOICE_QUERY",
+          "advisory": "INVOICE_QUERY",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:56.637Z",
+            "validated_at": "2026-12-21T22:26:56.637Z",
+            "extracted_at": "2026-12-21T22:26:58.424Z",
+            "drafted_at": "2026-12-21T22:26:58.424Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:26:58.426Z"
+          }
+        },
+        {
+          "index": 19,
+          "expected": "PARTNER",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "PARTNER",
+          "advisory": "PARTNER",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:26:58.427Z",
+            "validated_at": "2026-12-21T22:26:58.427Z",
+            "extracted_at": "2026-12-21T22:27:00.058Z",
+            "drafted_at": "2026-12-21T22:27:00.058Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:27:00.060Z"
+          }
+        },
+        {
+          "index": 20,
+          "expected": "SPAM",
+          "status": "BLOCKED",
+          "mode": null,
+          "rule": null,
+          "advisory": null,
+          "schema_ok": null,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:27:00.061Z",
+            "validated_at": null,
+            "extracted_at": null,
+            "drafted_at": null,
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": null
+          }
+        },
+        {
+          "index": 21,
+          "expected": "OTHER",
+          "status": "DELIVERED_TEST",
+          "mode": "ollama",
+          "rule": "OTHER",
+          "advisory": "SUPPORT",
+          "schema_ok": true,
+          "fallback_reason": null,
+          "timeline": {
+            "received_at": "2026-12-21T22:27:00.063Z",
+            "validated_at": "2026-12-21T22:27:00.063Z",
+            "extracted_at": "2026-12-21T22:27:01.732Z",
+            "drafted_at": "2026-12-21T22:27:01.732Z",
+            "approval_requested_at": null,
+            "approved_at": null,
+            "first_response_recorded_at": "2026-12-21T22:27:01.735Z"
+          }
+        }
+      ]
+    }
+  },
+  "delay_scenario": {
+    "sla_ms": 300000,
+    "pipeline_ms": {
+      "n": 1,
+      "p50": 0,
+      "p95": 0
+    },
+    "approval_wait_ms": {
+      "n": 1,
+      "p50": 360000,
+      "p95": 360000
+    },
+    "total_ms": {
+      "n": 1,
+      "p50": 360000,
+      "p95": 360000
+    },
+    "sla_breaches": 1,
+    "pending_over_sla": 0,
+    "response_count": 1,
+    "clock_anomalies": 0,
+    "duplicates": 0,
+    "dead_letters": 0,
+    "unresolved_dead_letters": 0,
+    "extractions": 1,
+    "schema_valid": 1,
+    "schema_valid_rate": 1,
+    "fallbacks": 0,
+    "fallback_rate": 0,
+    "model_modes": {
+      "rules": 1
+    }
+  }
+}
