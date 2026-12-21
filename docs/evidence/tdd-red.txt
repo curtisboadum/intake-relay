@@ -1,0 +1,513 @@
+$ make verify
+bash scripts/verify.sh
+✖ receive issues a token and delivery waits for approval (9.0975ms)
+✖ forged and empty tokens are refused without consuming the valid token (0.469791ms)
+✖ expired token is refused (0.241417ms)
+✖ used token cannot be replayed (0.18825ms)
+✖ token from another intake is refused and not consumed (0.376459ms)
+✖ rejected intake stays undeliverable (0.30525ms)
+✖ malformed decisions are refused and leave the token unused (0.542833ms)
+✖ accepted quote audits context and protects rows from update/delete (2.203959ms)
+✔ negative: malformed envelope - empty email object (3.648291ms)
+✔ negative: malformed envelope - invalid phone type (0.674333ms)
+✔ negative: malformed envelope - empty urgency array (0.677292ms)
+✔ negative: malformed envelope - invalid company type (0.235125ms)
+✔ negative: malformed envelope - message with excessive whitespace (0.464375ms)
+✔ negative: unexpected envelope field (0.447375ms)
+✔ negative: wrong event type (0.329458ms)
+✔ negative: invalid occurred_at date format (0.23775ms)
+✔ negative: duplicate idempotency key (0.511917ms)
+✔ negative: model output with wrong types (1.042083ms)
+✔ negative: unsupported state transition - DELIVERY_UNKNOWN to RETRY_WAIT (0.188042ms)
+✔ negative: required approval bypass (0.095458ms)
+✔ negative: reject without reason provided (0.080375ms)
+✔ negative: invalid attachment filename path traversal (0.123833ms)
+✔ positive: valid envelope baseline (0.087583ms)
+✔ positive: supported non-retry transition RECEIVED to VALIDATED (0.0565ms)
+✔ positive: valid attachment filename (0.068208ms)
+✔ validateEnvelope rejects invalid Gregorian date (0.067792ms)
+✔ validateEnvelope accepts valid leap day date (0.056916ms)
+✔ validateEnvelope rejects massive metadata (0.230708ms)
+✔ validateEnvelope rejects malformed contact (0.212375ms)
+✔ validateTransition rejects contradictory evidence (0.094459ms)
+✔ validateTransition accepts positive control (0.062083ms)
+✔ validateApproval rejects extraneous field with bypass (0.14475ms)
+✔ validateApproval accepts without bypass (0.085416ms)
+✔ contract exists, parses and declares the canonical structure (1.537375ms)
+✔ transitions are safe and reference declared states and events (0.216875ms)
+✔ fixtures cover a valid enquiry and every required invalid case (5.990916ms)
+✔ valid fixtures pass and invalid fixtures fail for their intended reason (0.865208ms)
+✔ contact policy accepts either email or phone and rejects malformed provided values (0.175041ms)
+✔ optional form fields come from the contract optional list only (0.1225ms)
+✔ generated workflow contract fragment matches the canonical contract (0.485625ms)
+✔ payload and attachment sizes are bounded by the contract limits (0.112875ms)
+✔ approval and reconciliation guards are explicit on both sides (0.175084ms)
+✖ timeout stays DELIVERY_UNKNOWN with no repeat call (3.249834ms)
+✖ fresh confirmed delivery reconciles without a second transport (0.456917ms)
+✖ fresh not_delivered retries only after backoff (0.815417ms)
+✖ retryable failures back off exponentially then dead-letter at max attempts (0.243375ms)
+✖ fatal transport dead-letters immediately (0.285ms)
+✖ malformed extraction JSON falls back without storing the raw marker (2.829208ms)
+✖ extraction with approval and score fields falls back (2.528291ms)
+✖ same key and event with changed email casing is one intake (2.896917ms)
+✖ new event id and key with the same contact dedupe to the same intake (0.220584ms)
+✖ unrelated valid inputs stay separate (0.502875ms)
+✖ invalid contact is blocked (0.978417ms)
+✖ missing consent is blocked (0.16575ms)
+✖ extra payload fields are blocked before extraction (1.949042ms)
+ℹ tests 55
+ℹ suites 0
+ℹ pass 34
+ℹ fail 21
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.083125
+
+✖ failing tests:
+
+test at tests/approval.test.ts:31:1
+✖ receive issues a token and delivery waits for approval (9.0975ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(received.intake_id)
+  
+      at accepted (file://<home>/Code/intake-relay/tests/approval.test.ts:27:10)
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/approval.test.ts:32:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/approval.test.ts:46:1
+✖ forged and empty tokens are refused without consuming the valid token (0.469791ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(received.intake_id)
+  
+      at accepted (file://<home>/Code/intake-relay/tests/approval.test.ts:27:10)
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/approval.test.ts:47:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/approval.test.ts:57:1
+✖ expired token is refused (0.241417ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(received.intake_id)
+  
+      at accepted (file://<home>/Code/intake-relay/tests/approval.test.ts:27:10)
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/approval.test.ts:58:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/approval.test.ts:64:1
+✖ used token cannot be replayed (0.18825ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(received.intake_id)
+  
+      at accepted (file://<home>/Code/intake-relay/tests/approval.test.ts:27:10)
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/approval.test.ts:65:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/approval.test.ts:71:1
+✖ token from another intake is refused and not consumed (0.376459ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(received.intake_id)
+  
+      at accepted (file://<home>/Code/intake-relay/tests/approval.test.ts:27:10)
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/approval.test.ts:72:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/approval.test.ts:88:1
+✖ rejected intake stays undeliverable (0.30525ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(received.intake_id)
+  
+      at accepted (file://<home>/Code/intake-relay/tests/approval.test.ts:27:10)
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/approval.test.ts:89:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/approval.test.ts:99:1
+✖ malformed decisions are refused and leave the token unused (0.542833ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(received.intake_id)
+  
+      at accepted (file://<home>/Code/intake-relay/tests/approval.test.ts:27:10)
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/approval.test.ts:100:13)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/audit.test.ts:11:1
+✖ accepted quote audits context and protects rows from update/delete (2.203959ms)
+  AssertionError [ERR_ASSERTION]: accepted quote should create an intake id
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/audit.test.ts:16:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/delivery.test.ts:38:1
+✖ timeout stays DELIVERY_UNKNOWN with no repeat call (3.249834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'DELIVERY_UNKNOWN'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/delivery.test.ts:42:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'DELIVERY_UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery.test.ts:64:1
+✖ fresh confirmed delivery reconciles without a second transport (0.456917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'DELIVERY_UNKNOWN'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/delivery.test.ts:67:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'DELIVERY_UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery.test.ts:81:1
+✖ fresh not_delivered retries only after backoff (0.815417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'DELIVERY_UNKNOWN'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/delivery.test.ts:84:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'DELIVERY_UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery.test.ts:109:1
+✖ retryable failures back off exponentially then dead-letter at max attempts (0.243375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'RETRY_WAIT'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/delivery.test.ts:113:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'RETRY_WAIT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery.test.ts:139:1
+✖ fatal transport dead-letters immediately (0.285ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'DEAD_LETTER'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/delivery.test.ts:143:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'DEAD_LETTER',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/extraction.test.ts:22:1
+✖ malformed extraction JSON falls back without storing the raw marker (2.829208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'fallback'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/extraction.test.ts:31:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'fallback',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/extraction.test.ts:46:1
+✖ extraction with approval and score fields falls back (2.528291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'fallback'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/extraction.test.ts:61:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'fallback',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/idempotency.test.ts:14:1
+✖ same key and event with changed email casing is one intake (2.896917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/idempotency.test.ts:23:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/idempotency.test.ts:43:1
+✖ new event id and key with the same contact dedupe to the same intake (0.220584ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/idempotency.test.ts:54:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/idempotency.test.ts:65:1
+✖ unrelated valid inputs stay separate (0.502875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + ''
+  - 'AWAITING_APPROVAL'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/idempotency.test.ts:79:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/state.test.ts:11:1
+✖ invalid contact is blocked (0.978417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'BLOCKED'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/state.test.ts:18:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/state.test.ts:26:1
+✖ missing consent is blocked (0.16575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'BLOCKED'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/state.test.ts:32:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/state.test.ts:40:1
+✖ extra payload fields are blocked before extraction (1.949042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '' !== 'BLOCKED'
+  
+      at TestContext.<anonymous> (file://<home>/Code/intake-relay/tests/state.test.ts:52:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+make: *** [verify] Error 1
