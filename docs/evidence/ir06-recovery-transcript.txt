@@ -1,0 +1,30 @@
+Local n8n 2.50.17 on a disposable copy with extra supervisor assertions after checkFailure.
+Recovery used a second signed loopback core over the same ephemeral database.
+A test operator approved workflow recovery, then approved the draft separately.
+PASS: approval, Wait, one test delivery, dry-run CRM, duplicate blocked
+PASS: forced workflow failure, one dead letter and one audit record
+PASS: two concurrent signed replay approvals on actual n8n Error Trigger row rotated one token and created zero replies
+PASS: distinct draft approval, one simulated delivery, reused signed command rejected, CRM dry run and one resolved dead letter
+
+$ node --test tests/delivery.test.ts tests/delivery_recovery.test.ts
+✔ timeout stays DELIVERY_UNKNOWN with no repeat call (26.760583ms)
+✔ fresh confirmed delivery reconciles without a second transport (9.778583ms)
+✔ fresh not_delivered retries only after backoff (4.824416ms)
+✔ retryable failures back off exponentially then dead-letter at max attempts (3.533458ms)
+✔ fatal transport dead-letters immediately (11.623875ms)
+✔ overlapping success keeps the receipt and adds no duplicate attempt (34.406125ms)
+✔ overlapping uncertain delivery stays unknown with one attempt until fresh evidence (16.890375ms)
+✔ a crashed worker is recovered to DELIVERY_UNKNOWN without a second send (229.809167ms)
+✔ a legacy in-flight attempt without an owner is treated as unknown (11.21225ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 589.800958
+
+Mutation checker negative controls in a disposable copy
+FAIL: mutation 1: mutant survived 'receive issues a token and delivery waits for approval' (approval gate forced false)
+FAIL: mutation 1: mutant survived 'receive issues a token and delivery waits for approval' (approval gate forced false)

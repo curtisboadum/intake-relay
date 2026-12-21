@@ -31,13 +31,12 @@ A timeout alone is never proof that a send did not happen. Recovery to
 
 ## Stale pid reuse
 
-A pid can be recycled by an unrelated process, so a liveness check cannot prove
-which process owns a claim. If the old pid now belongs to something else, the
-claim looks alive and stays `IN_FLIGHT`; if the owner is gone, the pid is gone
-and recovery proceeds. Neither case proves delivery. When a claim appears
-stuck, an operator reconciles manually with the attempt number, the observed
-outcome and a fresh observation time. Do not delete the attempt or force a
-resend.
+A recycled PID may keep the claim `IN_FLIGHT` while an unrelated process
+occupies that ID. Operators must never kill unrelated processes or overwrite
+records to resolve this state. Reconciliation is only possible after owner
+exit is confirmed and the next `deliver` call makes `DELIVERY_UNKNOWN`. Until
+then operators must hold and investigate by verifying receipt with the
+provider.
 
 ## Reconciliation
 
