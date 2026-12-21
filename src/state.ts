@@ -132,8 +132,12 @@ function sanitizeEnvelopeForStorage(envelope: unknown, source: string, correlati
 // Quote, estimate, draft and now cost/pricing wording all require a human.
 // Service type alone is enough: a PDF may name water_heater_quote with no body.
 function requiresApproval(lead: Record<string, any>, inferredService = ''): boolean {
+  const rules = extractWithRules(lead);
+  // Billing history routes to billing. It never enters the quote approval gate
+  // or produces a quote proposal; the quote gate itself is unchanged.
+  if (rules.classification === 'INVOICE_QUERY') return false;
   const text = `${asString(lead.service_type)} ${inferredService} ${asString(lead.message)}`;
-  return /quote|quotation|estimate|draft|cost|pricing|price/i.test(text) || extractWithRules(lead).classification === 'QUOTE_REQUEST';
+  return /quote|quotation|estimate|draft|cost|pricing|price/i.test(text) || rules.classification === 'QUOTE_REQUEST';
 }
 
 export function defaultExtract(payload: Record<string, any>): string {

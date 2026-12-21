@@ -87,6 +87,9 @@ const SPAM_POLICIES: ReadonlyArray<RegExp> = [
 ];
 
 const INVOICE_WORDING = /\b(invoice|billing|bill|payment|receipt|charges?|refund|overcharg\w*)\b/i;
+// Past-invoice context outranks price cues. Bare "charge" is deliberately
+// absent: "what would you charge to fit this?" is new work, not billing.
+const BILLING_CONTEXT = /\b(invoice|billing|bill|receipt|payment|refund|overcharg\w*|statement)\b/i;
 const QUOTE_WORDING = /\b(quote|quotation|estimate|pricing?|cost|price|fees?)\b/i;
 const SUPPORT_WORDING = /\b(broken|leak(?:ing)?|urgent|emergency|help|repair|fix|not working|stopped working|fault|issue|problem)\b/i;
 const PARTNER_WORDING = /\b(partner(?:ship)?|collaborat\w*|reseller|affiliate|referral)\b/i;
@@ -107,6 +110,12 @@ function isSpam(text: string): boolean {
 // Historical card/bill disputes are billing queries, not price questions.
 function isBillingHistory(message: string): boolean {
   return /\b(?:charged|billed|debited)\s+(?:twice|double|again|incorrectly|wrongly)\b|\b(?:charged|billed|debited)\b.{0,30}\b(?:twice|double|duplicate)\b|\b(?:double|duplicate)\s+(?:charge\w*|debit|billing|payment|invoice)\b|\b(?:paid\s+twice|statement\s+error)\b/i.test(message);
+}
+
+// Any question about an invoice, bill, receipt, payment or refund is about
+// money already owed or paid, so it is billing even when it asks for a price.
+function isBillingContext(message: string): boolean {
+  return isBillingHistory(message) || BILLING_CONTEXT.test(message);
 }
 
 // Transparent classes of direct and indirect price questions.
@@ -141,7 +150,7 @@ export function classifyEnquiry(payload: Record<string, any>): Classification {
   const message = asString(payload.message);
   const text = `${asString(payload.service_type)} ${message}`;
   if (isSpam(text)) return 'SPAM';
-  if (isBillingHistory(message)) return 'INVOICE_QUERY';
+  if (isBillingContext(message)) return 'INVOICE_QUERY';
   if (asksForPrice(message)) return 'QUOTE_REQUEST';
   for (const [label, pattern] of DIRECT_RULES) if (pattern.test(text)) return label;
   // An explicit quote service with an attachment reference is a quote even

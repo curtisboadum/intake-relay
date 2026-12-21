@@ -1,0 +1,36 @@
+✖ past-invoice price questions are billing, never quote proposals (9.56675ms)
+✔ a real new-work price question still awaits human approval before a quote event (2.967875ms)
+✔ spam still outranks billing and price wording (0.983208ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 2
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.91575
+
+✖ failing tests:
+
+test at tests/billing-context.test.ts:49:1
+✖ past-invoice price questions are billing, never quote proposals (9.56675ms)
+  AssertionError [ERR_ASSERTION]: I queried the cost listed on my last invoice.
+  + actual - expected
+  
+  + 'QUOTE_REQUEST'
+  - 'INVOICE_QUERY'
+  
+      at TestContext.<anonymous> (file://<repo>/tests/billing-context.test.ts:59:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'QUOTE_REQUEST',
+    expected: 'INVOICE_QUERY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+exit_status=1
