@@ -167,6 +167,22 @@ function migrate(db: DatabaseSync): void {
       FOREIGN KEY(intake_id) REFERENCES intake_events(intake_id)
     );
 
+    CREATE TABLE IF NOT EXISTS drafts (
+      intake_id TEXT PRIMARY KEY,
+      template TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY(intake_id) REFERENCES intake_events(intake_id)
+    );
+
+    CREATE TABLE IF NOT EXISTS staff_notifications (
+      notification_id TEXT PRIMARY KEY,
+      intake_id TEXT NOT NULL UNIQUE,
+      queue TEXT NOT NULL,
+      reason TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      FOREIGN KEY(intake_id) REFERENCES intake_events(intake_id)
+    );
+
     CREATE TABLE IF NOT EXISTS dead_letters (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       intake_id TEXT NOT NULL,
@@ -212,6 +228,10 @@ function migrate(db: DatabaseSync): void {
       SELECT RAISE(ABORT, 'audit_log is append-only');
     END;
   `);
+  const extractionColumns = db.prepare('PRAGMA table_info(extractions)').all() as Array<{ name: string }>;
+  if (!extractionColumns.some((column) => column.name === 'classification')) {
+    db.exec('ALTER TABLE extractions ADD COLUMN classification TEXT');
+  }
 }
 
 export interface AuditInput {

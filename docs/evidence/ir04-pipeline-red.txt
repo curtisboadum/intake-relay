@@ -1,0 +1,207 @@
+✖ state re-exports the canonical deterministic score (0.958834ms)
+✖ quote is gated with a persisted draft and no outbox leak (14.635542ms)
+✖ approval queues the exact persisted draft and the real simulator replays it (1.953125ms)
+✖ simple non-quote acknowledgement queues and delivers normally (1.3965ms)
+✖ spam never sends, even with a quote service type (1.6295ms)
+✖ cost and pricing wording still require approval (1.86025ms)
+✔ water heater quote from an attachment is gated without quote words in the body (1.419416ms)
+✖ routing writes one task and one staff notification with contact-free audit (1.156834ms)
+✖ async rules path keeps the sync public API working (0.530958ms)
+✖ async model failure is retained as fallback with latency and schema_ok (0.537625ms)
+✖ model disagreement is audited while rules protect score and gates (0.523541ms)
+✖ async dedupe does not duplicate drafts, tasks or notifications (0.466167ms)
+✖ async invalid envelope is blocked before extraction runs (0.44225ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 1
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 232.433542
+
+✖ failing tests:
+
+test at tests/pipeline.test.ts:51:1
+✖ state re-exports the canonical deterministic score (0.958834ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be reference-equal to "expected":
+  + actual - expected
+  
+  + [Function: scoreIntake]
+  - [Function: scoreIntake]
+  
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:52:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pipeline.test.ts:55:1
+✖ quote is gated with a persisted draft and no outbox leak (14.635542ms)
+  Error: no such table: drafts
+      at draftFor (file://<repo>/tests/pipeline.test.ts:38:13)
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:67:19)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }
+
+test at tests/pipeline.test.ts:83:1
+✖ approval queues the exact persisted draft and the real simulator replays it (1.953125ms)
+  Error: no such table: drafts
+      at draftFor (file://<repo>/tests/pipeline.test.ts:38:13)
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:87:19)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }
+
+test at tests/pipeline.test.ts:109:1
+✖ simple non-quote acknowledgement queues and delivers normally (1.3965ms)
+  Error: no such table: drafts
+      at draftFor (file://<repo>/tests/pipeline.test.ts:38:13)
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:115:19)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }
+
+test at tests/pipeline.test.ts:127:1
+✖ spam never sends, even with a quote service type (1.6295ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'AWAITING_APPROVAL'
+  - 'BLOCKED'
+  
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:131:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'AWAITING_APPROVAL',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pipeline.test.ts:144:1
+✖ cost and pricing wording still require approval (1.86025ms)
+  AssertionError [ERR_ASSERTION]: cost
+  + actual - expected
+  
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+  
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:154:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pipeline.test.ts:179:1
+✖ routing writes one task and one staff notification with contact-free audit (1.156834ms)
+  Error: no such table: staff_notifications
+      at count (file://<repo>/tests/pipeline.test.ts:35:13)
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:184:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }
+
+test at tests/pipeline.test.ts:204:1
+✖ async rules path keeps the sync public API working (0.530958ms)
+  TypeError [Error]: relay.receiveAsync is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:207:34)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/pipeline.test.ts:220:1
+✖ async model failure is retained as fallback with latency and schema_ok (0.537625ms)
+  TypeError [Error]: relay.receiveAsync is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:225:34)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/pipeline.test.ts:240:1
+✖ model disagreement is audited while rules protect score and gates (0.523541ms)
+  TypeError [Error]: relay.receiveAsync is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:253:34)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/pipeline.test.ts:274:1
+✖ async dedupe does not duplicate drafts, tasks or notifications (0.466167ms)
+  TypeError [Error]: relay.receiveAsync is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:277:31)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/pipeline.test.ts:293:1
+✖ async invalid envelope is blocked before extraction runs (0.44225ms)
+  TypeError [Error]: relay.receiveAsync is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline.test.ts:307:34)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
