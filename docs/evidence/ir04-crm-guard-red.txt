@@ -93,7 +93,7 @@ test at tests/crm-sync.test.ts:536:1
   +   correlation_id: 'corr_int_invoice',
   +   event_id: 'evt_d9d88188869c6d14a4c2bad9ec290b11',
   +   event_type: 'quote.requested',
-  +   idempotency_key: 'idem_05dd63a9f06e8fdc48a4171d653ec6b5',
+  +   idempotency_key: '[synthetic idempotency key redacted]',
   +   occurred_at: '2026-12-21T10:00:00.000Z',
   +   payload: {
   +     company: 'Alder & Pine Home Services',
@@ -121,7 +121,7 @@ test at tests/crm-sync.test.ts:536:1
       at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
     generatedMessage: true,
     code: 'ERR_ASSERTION',
-    actual: { event_id: 'evt_d9d88188869c6d14a4c2bad9ec290b11', event_type: 'quote.requested', schema_version: '1.0', occurred_at: '2026-12-21T10:00:00.000Z', correlation_id: 'corr_int_invoice', idempotency_key: 'idem_05dd63a9f06e8fdc48a4171d653ec6b5', producer: 'intake-relay', payload: { lead_id: 'lead_13e9fd58c194723f', name: 'Jordan Miles', email: 'jordan.miles@example.test', phone: '+447700900101', company: 'Alder & Pine Home Services', source: 'website_form', service_type: 'boiler_repair', score: 72, label: 'hot' } },
+    actual: { event_id: 'evt_d9d88188869c6d14a4c2bad9ec290b11', event_type: 'quote.requested', schema_version: '1.0', occurred_at: '2026-12-21T10:00:00.000Z', correlation_id: 'corr_int_invoice', idempotency_key: '[synthetic idempotency key redacted]', producer: 'intake-relay', payload: { lead_id: 'lead_13e9fd58c194723f', name: 'Jordan Miles', email: 'jordan.miles@example.test', phone: '+447700900101', company: 'Alder & Pine Home Services', source: 'website_form', service_type: 'boiler_repair', score: 72, label: 'hot' } },
     expected: null,
     operator: 'strictEqual',
     diff: 'simple'

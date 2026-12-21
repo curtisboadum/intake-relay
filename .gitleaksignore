@@ -1,0 +1,4 @@
+# Two copies of a reproducible synthetic event identifier in an old failure report.
+# SHA-256 of crm:idempotency:quote.requested:int_invoice, first 32 hex digits with an idem_ prefix.
+821bca00f0003860b0ef73d0d50a10f6bf0ea652:docs/evidence/ir04-crm-guard-red.txt:generic-api-key:96
+821bca00f0003860b0ef73d0d50a10f6bf0ea652:docs/evidence/ir04-crm-guard-red.txt:generic-api-key:124
