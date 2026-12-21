@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intake Relay | Response times</title>
+<style>@font-face {
+  font-family: 'Fraunces';
+  src: url('media/fonts/fraunces.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'Public Sans';
+  src: url('media/fonts/public-sans.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: #f3f0e8;
+  color: #123e35;
+  font-family:
+    'Public Sans',
+    system-ui,
+    -apple-system,
+    sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 1120px;
+  margin-left: auto;
+  margin-right: auto;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header,
+footer {
+  flex: 0 0 auto;
+  border-bottom: 1px solid #123e35;
+  padding: 1rem 0;
+  margin-bottom: 2rem;
+}
+
+footer {
+  border-bottom: none;
+  border-top: 1px solid #123e35;
+  margin-top: auto;
+}
+
+header,
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.brand {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  text-decoration: none;
+  color: #123e35;
+  font-size: 1.25rem;
+}
+
+.brand:hover {
+  text-decoration: underline;
+}
+
+main {
+  flex: 1 1 auto;
+  padding: 0 1rem 2rem 1rem;
+}
+
+.kicker {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 0.875rem;
+  margin-bottom: 0.5rem;
+}
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  line-height: 1.1;
+  margin: 0 0 1rem 0;
+  font-size: clamp(38px, 5vw + 2rem, 72px);
+}
+
+.intro {
+  max-width: 68ch;
+  margin-bottom: 2rem;
+  font-size: 1.125rem;
+}
+
+section {
+  margin-bottom: 3rem;
+}
+
+h2 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  font-size: 1.75rem;
+  margin-top: 0;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid #123e35;
+  padding-bottom: 0.5rem;
+}
+
+.comparison {
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 600px;
+}
+
+caption {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+th,
+td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  border-bottom: 1px solid #123e35;
+}
+
+th:first-child,
+td:first-child {
+  text-align: left;
+  font-family: 'Public Sans', sans-serif;
+  font-weight: 400;
+}
+
+th:not(:first-child),
+td:not(:first-child) {
+  text-align: right;
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+}
+
+.scenario {
+  border: 1px solid #123e35;
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  background-color: #f3f0e8;
+  position: relative;
+}
+
+.scenario::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  background-color: #983c1b;
+}
+
+select,
+input[type='text'],
+input[type='number'] {
+  font-family: 'Public Sans', sans-serif;
+  font-size: 1rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #123e35;
+  background-color: #f3f0e8;
+  color: #123e35;
+
+  border-radius: 2px;
+}
+
+select:focus,
+input[type='text']:focus,
+input[type='number']:focus {
+  border-color: #983c1b;
+  box-shadow: 0 0 0 3px rgba(152, 60, 27, 0.2);
+}
+
+a {
+  color: #123e35;
+  text-decoration: underline;
+}
+
+a:hover {
+  color: #983c1b;
+}
+
+small {
+  font-size: 0.875rem;
+}
+
+code {
+  font-family: 'Public Sans', monospace;
+  background-color: rgba(152, 60, 27, 0.1);
+  padding: 0.1rem 0.3rem;
+  border-radius: 2px;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  padding: 0 clamp(16px, 4vw, 40px);
+}
+main {
+  min-width: 0;
+}
+:focus-visible {
+  outline: 3px solid #983c1b;
+  outline-offset: 4px;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin: 2rem 0;
+  padding: 1.25rem 0;
+  border-block: 1px solid #b2beb5;
+}
+.summary div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.summary dt {
+  font-size: 1rem;
+  margin-top: 0.25rem;
+}
+.summary dd {
+  font:
+    600 clamp(2rem, 5vw, 3.25rem) / 1 'Fraunces',
+    serif;
+  margin: 0;
+}
+.plot {
+  margin: 1rem 0 3rem;
+}
+.line {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) 3fr 6rem;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #c4cdc4;
+}
+.line strong {
+  text-align: right;
+}
+td,
+.line strong {
+  font-variant-numeric: tabular-nums;
+}
+meter {
+  width: 100%;
+  height: 20px;
+}
+meter::-webkit-meter-bar {
+  background: #dce4da;
+  border: none;
+  border-radius: 2px;
+}
+meter::-webkit-meter-optimum-value {
+  background: #123e35;
+}
+meter::-moz-meter-bar {
+  background: #123e35;
+}
+@media (max-width: 640px) {
+  .line {
+    grid-template-columns: 1fr auto;
+    gap: 0.35rem;
+  }
+  .line meter {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+  .summary {
+    gap: 12px;
+  }
+  .summary dt {
+    font-size: 0.88rem;
+    overflow-wrap: anywhere;
+  }
+  table {
+    min-width: 490px;
+  }
+}
+@media print {
+  body {
+    padding: 0;
+    background: white;
+  }
+  section,
+  tr,
+  .line {
+    break-inside: avoid;
+  }
+  .comparison {
+    overflow: visible;
+  }
+}
+@media (max-width: 700px) {
+  main {
+    padding-inline: 0;
+  }
+  .kicker {
+    overflow-wrap: anywhere;
+    letter-spacing: 0.02em;
+  }
+  table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 0;
+    font-size: 0.88rem;
+  }
+  th,
+  td {
+    padding: 0.7rem 0.22rem;
+    overflow-wrap: anywhere;
+  }
+  th:first-child,
+  td:first-child {
+    width: 36%;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 15%;
+  }
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 21%;
+  }
+  th:last-child,
+  td:last-child {
+    width: 28%;
+  }
+  td:not(:first-child) {
+    white-space: nowrap;
+  }
+  caption {
+    text-align: left;
+  }
+  .comparison {
+    padding-bottom: 0.4rem;
+  }
+  .scenario {
+    padding: 1rem;
+  }
+  h3 {
+    margin-top: 0;
+  }
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">Intake Relay</div>
+<a href="benchmark.json">Run data (JSON)</a>
+</header>
+
+<main>
+<section class="kicker">Alder & Pine · Synthetic local benchmark · 2026-12-21T22:26:19.571Z</section>
+
+<h1>Time to first reply</h1>
+<p class="intro">We ran the same 21 synthetic enquiries twice on an Apple M4 Pro, once with rules alone and once with local AI. A script approved the drafts immediately. Delivery was simulated.</p>
+
+<dl class="summary"><div><dt>Test replies</dt><dd>18</dd></div><div><dt>Spam blocked</dt><dd>3</dd></div><div><dt>Duplicate stopped</dt><dd>1</dd></div></dl>
+
+<h2>Compare processing times</h2>
+<div class="comparison" tabindex="0" role="region" aria-label="Compare processing times">
+<table>
+<caption>Milliseconds · nearest-rank percentiles</caption>
+<thead>
+<tr>
+<th scope="col">Stage</th>
+<th scope="col">Cases</th>
+<th scope="col">Median</th>
+<th scope="col">95th percentile</th>
+</tr>
+</thead>
+<tbody>
+<tr><th scope="row">Rules · To draft</th><td>18</td><td>0</td><td>7</td></tr>
+<tr><th scope="row">Rules · Approval wait</th><td>3</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">Rules · Total</th><td>18</td><td>1</td><td>11</td></tr>
+<tr><th scope="row">Local model · To draft</th><td>18</td><td>1,621</td><td>2,184</td></tr>
+<tr><th scope="row">Local model · Approval wait</th><td>3</td><td>2</td><td>4</td></tr>
+<tr><th scope="row">Local model · Total</th><td>18</td><td>1,625</td><td>2,188</td></tr>
+</tbody>
+</table>
+<div class="notes">
+<p>The median is the middle time. At least 95% of replies took no longer than the last column shows. Total time includes approval and delivery.</p>
+</div>
+</div>
+
+<h2>Local model checks</h2>
+<p>The local model (qwen3:4b) produced 18 valid records from 18 enquiries. Fallbacks to rules · 0. The model matched the expected category in 14 of 18 cases. Rules chose the route every time.</p>
+
+<p>Replies over five minutes · 0. Dead letters · 0.</p>
+
+<section class="scenario">
+<h3>What if approval takes six minutes?</h3>
+<p>We advanced a test clock by six minutes before approving one draft. Its response time was 360,000 ms. That added 1 breach of the five-minute target in this separate test.</p>
+</section>
+
+<h2>Individual replies</h2>
+<p>Each bar shows time to first reply relative to the slowest reply in the selected run.</p>
+<label for="mode">Show replies from</label> <select id="mode"><option value="ollama">Local model</option><option value="rules">Rules only</option></select><div id="plot" class="plot" aria-live="polite"></div>
+</main>
+
+<footer>
+<p>These are local measurements on known examples. No customer received a message.</p>
+</footer>
+
+<script>const runs = {"rules":[{"index":1,"expected":"NEW_ENQUIRY","ms":11},{"index":2,"expected":"QUOTE_REQUEST","ms":2},{"index":3,"expected":"SUPPORT","ms":1},{"index":4,"expected":"INVOICE_QUERY","ms":1},{"index":5,"expected":"PARTNER","ms":1},{"index":7,"expected":"OTHER","ms":2},{"index":8,"expected":"NEW_ENQUIRY","ms":1},{"index":9,"expected":"QUOTE_REQUEST","ms":1},{"index":10,"expected":"SUPPORT","ms":1},{"index":11,"expected":"INVOICE_QUERY","ms":1},{"index":12,"expected":"PARTNER","ms":1},{"index":14,"expected":"OTHER","ms":1},{"index":15,"expected":"NEW_ENQUIRY","ms":1},{"index":16,"expected":"QUOTE_REQUEST","ms":2},{"index":17,"expected":"SUPPORT","ms":1},{"index":18,"expected":"INVOICE_QUERY","ms":1},{"index":19,"expected":"PARTNER","ms":1},{"index":21,"expected":"OTHER","ms":1}],"ollama":[{"index":1,"expected":"NEW_ENQUIRY","ms":2009},{"index":2,"expected":"QUOTE_REQUEST","ms":2188},{"index":3,"expected":"SUPPORT","ms":1723},{"index":4,"expected":"INVOICE_QUERY","ms":1768},{"index":5,"expected":"PARTNER","ms":1709},{"index":7,"expected":"OTHER","ms":1548},{"index":8,"expected":"NEW_ENQUIRY","ms":1639},{"index":9,"expected":"QUOTE_REQUEST","ms":1419},{"index":10,"expected":"SUPPORT","ms":1574},{"index":11,"expected":"INVOICE_QUERY","ms":1449},{"index":12,"expected":"PARTNER","ms":1625},{"index":14,"expected":"OTHER","ms":1840},{"index":15,"expected":"NEW_ENQUIRY","ms":1592},{"index":16,"expected":"QUOTE_REQUEST","ms":1623},{"index":17,"expected":"SUPPORT","ms":1599},{"index":18,"expected":"INVOICE_QUERY","ms":1659},{"index":19,"expected":"PARTNER","ms":1642},{"index":21,"expected":"OTHER","ms":1508}]};
+const select = document.getElementById('mode');
+const plot = document.getElementById('plot');
+function render() {
+  const mode = select.value;
+  const data = runs[mode];
+  const maxMs = Math.max(...data.map(r => r.ms), 1);
+  const sorted = [...data].sort((a, b) => (b.ms - a.ms) || (a.index - b.index));
+  plot.replaceChildren();
+  sorted.forEach(row => {
+    const div = document.createElement('div');
+    div.className = 'line';
+    const span = document.createElement('span');
+    span.textContent = '#' + String(row.index).padStart(2,'0') + ' · ' + row.expected.charAt(0) + row.expected.slice(1).toLowerCase().replaceAll('_',' ');
+    const meter = document.createElement('meter');
+    meter.min = 0;
+    meter.max = maxMs;
+    meter.value = row.ms;
+    meter.ariaLabel = `${span.textContent} time`;
+    const strong = document.createElement('strong');
+    strong.textContent = row.ms.toLocaleString('en-GB') + ' ms';
+    div.appendChild(span);
+    div.appendChild(meter);
+    div.appendChild(strong);
+    plot.appendChild(div);
+  });
+}
+render();
+select.addEventListener('change', render);
+</script>
+
+</body>
+</html>

@@ -17,7 +17,7 @@
 <section class="kicker">Alder & Pine · Synthetic local benchmark · @@DATE@@</section>
 
 <h1>Time to first reply</h1>
-<p class="intro">Each run used the same @@SAMPLE@@ synthetic enquiries on an @@CPU@@. A script approved drafts immediately. The delivery simulator recorded each reply.</p>
+<p class="intro">We ran the same @@SAMPLE@@ synthetic enquiries twice on an @@CPU@@, once with rules alone and once with local AI. A script approved the drafts immediately. Delivery was simulated.</p>
 
 <dl class="summary"><div><dt>Test replies</dt><dd>@@DELIVERED@@</dd></div><div><dt>Spam blocked</dt><dd>@@BLOCKED@@</dd></div><div><dt>Duplicate stopped</dt><dd>@@DUPLICATES@@</dd></div></dl>
 
@@ -43,13 +43,13 @@
 </div>
 
 <h2>Local model checks</h2>
-<p>With @@MODEL@@, @@VALID@@ of @@EXTRACTED@@ extraction records passed validation without fallback. The rules supplied @@FALLBACKS@@ fallbacks. The model matched the expected category in @@MATCHES@@ of @@ADVISORY@@ outputs. Rules controlled routing throughout.</p>
+<p>The local model (@@MODEL@@) produced @@VALID@@ valid records from @@EXTRACTED@@ enquiries. Fallbacks to rules · @@FALLBACKS@@. The model matched the expected category in @@MATCHES@@ of @@ADVISORY@@ cases. Rules chose the route every time.</p>
 
 <p>Replies over five minutes · @@SLA_BREACHES@@. Dead letters · @@DEAD@@.</p>
 
 <section class="scenario">
 <h3>What if approval takes six minutes?</h3>
-<p>A separate test advanced the clock by six minutes before approval. The simulator recorded a reply after @@DELAY_MS@@ ms, which caused @@DELAY_BREACHES@@ breach of the five-minute target. This test is outside the timings above.</p>
+<p>We advanced a test clock by six minutes before approving one draft. Its response time was @@DELAY_MS@@ ms. That added @@DELAY_BREACHES@@ breach of the five-minute target in this separate test.</p>
 </section>
 
 <h2>Individual replies</h2>

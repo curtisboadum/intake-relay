@@ -306,3 +306,54 @@ meter::-moz-meter-bar {
     overflow: visible;
   }
 }
+@media (max-width: 700px) {
+  main {
+    padding-inline: 0;
+  }
+  .kicker {
+    overflow-wrap: anywhere;
+    letter-spacing: 0.02em;
+  }
+  table {
+    table-layout: fixed;
+    width: 100%;
+    min-width: 0;
+    font-size: 0.88rem;
+  }
+  th,
+  td {
+    padding: 0.7rem 0.22rem;
+    overflow-wrap: anywhere;
+  }
+  th:first-child,
+  td:first-child {
+    width: 36%;
+  }
+  th:nth-child(2),
+  td:nth-child(2) {
+    width: 15%;
+  }
+  th:nth-child(3),
+  td:nth-child(3) {
+    width: 21%;
+  }
+  th:last-child,
+  td:last-child {
+    width: 28%;
+  }
+  td:not(:first-child) {
+    white-space: nowrap;
+  }
+  caption {
+    text-align: left;
+  }
+  .comparison {
+    padding-bottom: 0.4rem;
+  }
+  .scenario {
+    padding: 1rem;
+  }
+  h3 {
+    margin-top: 0;
+  }
+}
