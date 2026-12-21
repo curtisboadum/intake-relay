@@ -1,0 +1,23 @@
+✔ a valid tiny fixture has no findings (5.128833ms)
+✔ markdown links with encoding and traversal never resolve outside (7.595125ms)
+✔ markdown code spans, fences, anchors and http links are ignored (0.851917ms)
+✔ html local references are checked for href src and poster (1.538709ms)
+✔ suspicious url schemes are rejected in markdown and html (0.762792ms)
+✔ split fake secrets are detected and never echoed (1.372291ms)
+✔ real env files are flagged but examples are not (1.133042ms)
+✔ embedded private filesystem paths are flagged (1.158709ms)
+✔ binary files are skipped (0.786333ms)
+✔ git metadata is ignored (0.722416ms)
+✔ the checker and this test file do not flag themselves (0.313834ms)
+✔ the cli fails closed when tracked files cannot be listed (119.187875ms)
+✔ the cli accepts a clean staged mini repository (191.450584ms)
+✔ the cli requires the documentation set (222.328833ms)
+✔ the cli reports only paths and check names (275.834708ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 989.465833

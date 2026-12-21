@@ -1,5 +1,5 @@
 SHELL := /bin/bash
-.PHONY: verify contract workflow-check smoke-ollama
+.PHONY: verify contract workflow-check smoke-ollama smoke-follow-up-desk
 
 verify:
 	bash scripts/verify.sh
@@ -12,6 +12,10 @@ workflow-check:
 
 smoke-ollama:
 	DEVELOPER_DIR=/Library/Developer/CommandLineTools ALLOW_REAL_MODEL=1 node scripts/smoke_ollama.ts
+
+smoke-follow-up-desk:
+	@echo "follow-up desk smoke: signed loopback contract receiver only (no vendor or sibling deployment), 16 checks"
+	DEVELOPER_DIR=/Library/Developer/CommandLineTools node --test tests/crm-sync.test.ts
 
 .PHONY: benchmark benchmark-ollama
 benchmark:
