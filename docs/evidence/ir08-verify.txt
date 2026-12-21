@@ -1,0 +1,44 @@
+Intake Relay. Clean local clone of 892fabc. Node v26.13.1. 21 December 2026 UTC.
+End of each offline verification transcript. No remote Actions run implied.
+
+make verify
+ℹ tests 287
+ℹ suites 1
+ℹ pass 287
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1641.310209
+contract fragment parity: ok
+n8n workflows parity: ok
+repository_check: ok
+mutation 1 baseline: ok - receive issues a token and delivery waits for approval
+mutation 1 killed: not ok (ERR_ASSERTION) - receive issues a token and delivery waits for approval
+mutation 2 baseline: ok - new event id and key with the same contact dedupe to the same intake
+mutation 2 killed: not ok (ERR_ASSERTION) - new event id and key with the same contact dedupe to the same intake
+mutation 3 baseline: ok - fatal transport dead-letters immediately
+mutation 3 killed: not ok (ERR_ASSERTION) - fatal transport dead-letters immediately
+mutation check passed: 3/3 mutants killed
+Exit 0
+
+CI=true make verify
+ℹ tests 287
+ℹ suites 1
+ℹ pass 287
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1606.172208
+contract fragment parity: ok
+n8n workflows parity: ok
+repository_check: ok
+mutation 1 baseline: ok - receive issues a token and delivery waits for approval
+mutation 1 killed: not ok (ERR_ASSERTION) - receive issues a token and delivery waits for approval
+mutation 2 baseline: ok - new event id and key with the same contact dedupe to the same intake
+mutation 2 killed: not ok (ERR_ASSERTION) - new event id and key with the same contact dedupe to the same intake
+mutation 3 baseline: ok - fatal transport dead-letters immediately
+mutation 3 killed: not ok (ERR_ASSERTION) - fatal transport dead-letters immediately
+mutation check passed: 3/3 mutants killed
+Exit 0

@@ -1,6 +1,6 @@
 # Intake Relay evidence
 
-These tests used synthetic enquiries. A script approved drafts immediately. Delivery and CRM writes were simulated. No human usability study took place.
+These tests used synthetic enquiries. In the benchmark, a script approved drafts immediately. The recorded walkthrough deliberately waited before approval. Delivery and CRM writes were simulated. No human usability study took place.
 
 Open the [timing dashboard](docs/metrics.html), [first run](docs/benchmark.json) or [repeat](docs/evidence/ir07-repeat.json). Run `make -s benchmark-ollama` for both modes or `make -s benchmark` for offline rules.
 

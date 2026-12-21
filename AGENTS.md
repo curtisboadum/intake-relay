@@ -20,7 +20,7 @@ Intake Relay is a local-first enquiry intake pipeline for one host in test mode.
 
 ## Commands
 
-- `make verify` offline acceptance: test suites, workflow parity, mutation checks and metrics page check.
+- `make verify` runs tests, parity, mutations, metrics, local link and secret checks offline.
 - `make contract` contract tests only.
 - `make workflow-check` regenerate check for the workflow fragment.
 - `make demo` local demo on `http://127.0.0.1:15860/`.

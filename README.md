@@ -1,36 +1,30 @@
 # Intake Relay
 
-Local-first enquiry intake for small service businesses. An enquiry should be validated, acknowledged quickly, deduplicated, qualified, routed and synced to a follow-up CRM without being missed or sent twice.
-
-All examples are synthetic. Every service binds to loopback and runs in test mode.
-
 ## The 90-second path
 
-0-76. Watch the [silent video](docs/media/demo.mp4), 76 seconds with no audio, or open the [interactive recorded replay](docs/index.html) locally. The replay is a recording of one walkthrough, not a live session.
+Jordan Miles submits two identical synthetic requests for a water heater quote to Alder & Pine Home Services. The operator sees one draft to approve. The simulator records one reply.
 
-76-90. Read the [benchmark record](docs/benchmark.json) and the [timing dashboard](docs/metrics.html), then the [capture log](docs/evidence/ir08-capture.txt) for duplicate and delivery evidence.
+**0–76 seconds** [Watch the video](docs/media/demo.mp4) or open [the recorded replay](docs/index.html) locally to see what happens on the second submission.
+
+**76–90 seconds** Compare the approval wait below with the [timing dashboard](docs/metrics.html). The [capture log](docs/evidence/ir08-capture.txt) shows the duplicate and the later contact conflict.
 
 ![Timing panel from the recorded walkthrough](docs/media/screenshots/06-timing.png)
 
-The screenshot is a real capture from the 76-second run. It shows 1167 ms to draft, 22803 ms waiting for scripted approval and 23997 ms first response. These are one walkthrough, not benchmark percentiles.
+In this run, the relay took 1,167 ms to draft the reply. Scripted approval took 22,803 ms. The first response took 23,997 ms including simulated delivery.
 
-## Problem and service owner
+## At the service desk
 
-Service owner: the operator of a small service business, illustrated here by Alder & Pine Home Services, a fictional UK plumbing and heating company.
+Alder & Pine is a fictional UK plumbing and heating company. The operator checks requests from the website, email and partner forms. A missed enquiry can sit unanswered. A second submission can prompt two replies.
 
-Problem: website, email and partner enquiries arrive through different channels. A lead can be missed, answered twice or filed in the wrong queue, and a quote reply needs a human decision before it leaves.
+Intake Relay checks consent and contact details before it creates a task. Local rules classify, score and route the request. An optional Qwen3 model suggests a category. The rules determine what the operator must approve.
 
-## Answer
-
-The relay treats every enquiry as untrusted input. It validates the envelope and consent, normalises contacts, removes duplicates, extracts a service intent with deterministic rules, optionally asks a local model for an advisory label, scores and routes, persists a draft, waits for approval on quote replies, delivers once through a durable outbox and syncs the CRM in dry run.
-
-The model never decides score, approval, routing or permissions.
+For a quote request the operator reviews an acknowledgement with no price in it. After approval the relay records a test reply and updates a local CRM. An uncertain result stops further sends until the operator checks the evidence.
 
 ## Proof map
 
 | Claim | Proof command | Repository evidence |
 | --- | --- | --- |
-| Offline acceptance | `make verify` | [scripts/verify.sh](scripts/verify.sh), [IR-01 verify log](docs/evidence/IR-01-verify.log) |
+| Offline acceptance | `make verify` | [scripts/verify.sh](scripts/verify.sh), [287-test verification](docs/evidence/ir08-verify.txt) |
 | Contract and states | `make contract` | [01_contract/intake.state.json](01_contract/intake.state.json), [src/contract.ts](src/contract.ts) |
 | Workflow fragment parity | `make workflow-check` | [workflows/contract.fragment.json](workflows/contract.fragment.json) |
 | Delivery, uncertainty and recovery | `node --test tests/delivery.test.ts tests/delivery_recovery.test.ts` | [src/outbox.ts](src/outbox.ts), [delivery tests](tests/delivery.test.ts) |
@@ -45,6 +39,7 @@ The model never decides score, approval, routing or permissions.
 | Capability | Label | Basis |
 | --- | --- | --- |
 | Intake validation, consent, deduplication | Real local | Contract and pipeline tests, SQLite state |
+| Synthetic email and text PDF intake | Real local parsing, simulated mailbox | [Mail adapter](02_ingest/email.md), [PDF tests](tests/pdf.test.ts) |
 | Rules extraction, scoring, routing, drafting | Real local | Deterministic extractor and six scoring factors |
 | Local Qwen3 advisory classification | Real local, development fixtures only | 14/18 advisory agreement in each measured run, never authoritative |
 | Human approval gate | Real local | Scripted operator decisions in tests and benchmark |
@@ -56,7 +51,7 @@ The model never decides score, approval, routing or permissions.
 | Production or hosted deployment | Unverified, not included | Single host, loopback only |
 | Human usability, cold read, cross-language accuracy | Unverified, not measured | No study was run |
 
-## Run
+## Run from a clean clone
 
 Requires Node 26 and Poppler `pdftotext` for PDF fixtures.
 
@@ -64,7 +59,7 @@ Requires Node 26 and Poppler `pdftotext` for PDF fixtures.
 make verify
 ```
 
-This is offline. It runs the test suites, workflow parity, mutation checks and the metrics page check.
+This is offline. It runs the test suites, workflow parity, mutation checks, metrics parity and checks for broken local links and possible secrets.
 
 The n8n package is pinned. Cache it once with network access.
 
@@ -79,7 +74,7 @@ make smoke-n8n
 make demo
 ```
 
-Open `http://127.0.0.1:15860/` in one browser tab.
+Open `http://127.0.0.1:15860/` in one browser tab. Follow the [eight steps](docs/demo.md). Stop the demo with `Ctrl+C` before running another instance.
 
 Optional local model checks need Ollama with `qwen3:4b`.
 
@@ -87,7 +82,7 @@ Optional local model checks need Ollama with `qwen3:4b`.
 make smoke-ollama
 ```
 
-The follow-up desk smoke uses a signed loopback receiver only. There is no deployed sheet.
+The Follow-up Desk check sends signed synthetic events to a loopback test receiver. It runs without Google Sheets.
 
 ```bash
 make smoke-follow-up-desk
@@ -108,8 +103,8 @@ make smoke-follow-up-desk
 
 ## Data
 
-The canonical example is Jordan Miles at Alder & Pine Home Services, a fictional UK plumbing and heating business, at `jordan.miles@example.test` and `+447700900101`. Use reserved test contacts only. There is no live domain or customer send path.
+Use synthetic contacts such as `jordan.miles@example.test` and `+447700900101`. The local database stores the submitted text and contact fields. Keep real customer data out of it.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+The [MIT licence](LICENSE) covers the original code and workflow JSON. The n8n runtime and fonts have separate terms. See the [third-party notices](docs/security.md).
