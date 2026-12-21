@@ -1,0 +1,50 @@
+21 December 2026 UTC. Synthetic website quote request. One Chrome tab. Scripted approval.
+make demo ALLOW_REAL_MODEL=1 with local n8n 2.50.17 and qwen3:4b.
+Browser marks in seconds from the start of the untrimmed recording.
+Measured columns are pipeline, approval wait and first response in milliseconds.
+make demo ready on loopback
+01-enquiry 2.004
+02-validation 9.005
+03-score 20.006
+04-draft 30.005
+Measured 1167 22803 23997 ms
+05-delivered 41.005
+06-timing 47.034
+Measured 1167 22803 23997 ms
+07-duplicate 60.003
+08-conflict 71.003
+Browser PASS. Test form, consent, operator approval, one test delivery path, dry run and duplicate replay.
+{
+  submits: 3,
+  decisions: 1,
+  views: 4,
+  localModelObserved: true,
+  extraneousRequests: 0,
+  secretLeak: false
+}
+Browser API routes: /api/enquiries 200 | /api/status 200 | /api/decision 200 | /api/status 200 | /api/status 200 | /api/enquiries 200 | /api/status 200 | /api/enquiries 409
+Raw contact, credential or home path pattern in launcher output: False
+Shutdown message observed: True
+Listeners remaining: []
+
+The first take stopped on a case-sensitive label check. This take passed all browser assertions.
+The final file rename failed after Chrome closed. The original WebM had already been saved.
+All 1924 source frames decoded. Original WebM SHA-256 follows.
+81805e081bcb3bf3916adc0499599f0436b8e2a89475727738bebc0084258a75  take.webm
+
+Final MP4. The left panel is the original run starting at 0.60 s. The right panel adds captions.
+stream|codec_name=h264|width=1760|height=990|avg_frame_rate=25/1|nb_frames=1900
+format|duration=76.000000
+1900 frames matched, 0.000–75.960s, 40ms each. Last frame ends at 76s. RGB image hashes identical.
+091bf4f08b3e221142ba05d19574429449fc7bbc0b622953f6e6e8edbc2e7fc5  demo.mp4
+No audio stream. Ten native-resolution frames checked visually, including both endpoints and one per chapter.
+Frame indices 0, 25, 209, 485, 735, 1010, 1160, 1490, 1760, 1899. No continuous human viewing.
+For SQLite delivery and CRM counts, see scripts/n8n_demo.ts and docs/evidence/ir05-smoke-n8n.txt.
+2c2f17c2ce7583153539d7e9efdf6c9ece4878f882048166fc034ab335092f40  docs/media/screenshots/01-enquiry.png
+2a6aad29a8182ab81cd9e593cad86b2c99b6e6c86fffbd301eb41763f2698e36  docs/media/screenshots/02-validation.png
+d9c060ef348b0807578a6fff958e5c6964eaefe40734d7cf95d74657c20b58eb  docs/media/screenshots/03-score.png
+4fbd387a9d4ab07b406415a5ce0b3de4bb1670bc762eca64a0055329a094641a  docs/media/screenshots/04-draft.png
+4784bf04f3ef2eaadbba0794863f30507b1346e8139d48298ec6713dc152d68f  docs/media/screenshots/05-delivered.png
+490af597ba262f92cd62468abca125bb982965473b45e7f6ff075fcd75a863c4  docs/media/screenshots/06-timing.png
+0892e15dc67db91aedbf955d895467d23a900c9aee1b90408b84191f8fa34d84  docs/media/screenshots/07-duplicate.png
+1ae6ed12679bf7331f8da5c6c2b52b572cf21e5ce541cd6ff06e443795e815ce  docs/media/screenshots/08-conflict.png

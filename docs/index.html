@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Intake Relay · Recorded replay</title>
+    <style>
+      @font-face {
+        font-family: 'Fraunces';
+        src: url('media/fonts/fraunces.woff2') format('woff2');
+        font-style: normal;
+        font-weight: 400 900;
+      }
+
+      @font-face {
+        font-family: 'Public Sans';
+        src: url('media/fonts/public-sans.woff2') format('woff2');
+        font-style: normal;
+        font-weight: 300 900;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: #f4f1e9;
+        color: #113d34;
+        font-family: 'Public Sans', sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        min-width: 0;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      button {
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      header {
+        background-color: #113d34;
+        color: #ffffff;
+        padding: 0.75rem 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      header .logo {
+        font-family: 'Fraunces', serif;
+        font-weight: 700;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      header svg {
+        fill: #ffffff;
+        height: 24px;
+        width: 24px;
+      }
+
+      nav {
+        display: flex;
+        gap: 1.5rem;
+        font-family: 'Public Sans', sans-serif;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      nav a:hover,
+      nav a:focus-visible {
+        color: #ffcc80;
+        outline-offset: 2px;
+      }
+
+      main {
+        max-width: 1180px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+      }
+
+      .intro .eyebrow {
+        font-family: 'Public Sans', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #8a4b38;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: block;
+      }
+
+      h1 {
+        font-family: 'Fraunces', serif;
+        font-weight: 700;
+        line-height: 1.1;
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        margin-bottom: 1rem;
+      }
+
+      .dek {
+        font-family: 'Public Sans', sans-serif;
+        font-weight: 400;
+        color: #113d34;
+        max-width: 60ch;
+        margin-bottom: 2rem;
+      }
+
+      article.viewer {
+        display: flex;
+        gap: 0;
+        align-items: stretch;
+      }
+
+      #full {
+        position: relative;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4/3;
+        background-color: #e0e0e0;
+        overflow: hidden;
+      }
+
+      #shot {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .rail {
+        flex: 0 0 320px;
+        background-color: #e8f1ea;
+        padding: 2rem;
+        border-left: 1px solid rgba(17, 61, 52, 0.1);
+      }
+
+      .rail h2 {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #113d34;
+      }
+
+      #title {
+        font-family: 'Fraunces', serif;
+        font-weight: 700;
+      }
+
+      #body {
+        margin-bottom: 2rem;
+      }
+
+      .counter {
+        font-family: 'Public Sans', sans-serif;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.85rem;
+        color: #113d34;
+        margin-bottom: 1rem;
+        display: block;
+      }
+
+      #count {
+        font-weight: 700;
+        color: #113d34;
+      }
+
+      #steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .step-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 1;
+        border-radius: 4px;
+        font-family: 'Public Sans', sans-serif;
+        font-weight: 600;
+        font-size: 0.8rem;
+        color: #113d34;
+        background-color: rgba(17, 61, 52, 0.05);
+        transition: none;
+      }
+
+      .step-btn:hover,
+      .step-btn:focus-visible {
+        background-color: #ffcc80;
+        color: #113d34;
+        outline-offset: 2px;
+      }
+
+      [aria-current='step'] {
+        background-color: #113d34;
+        color: #ffffff;
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+      }
+
+      #prev,
+      #next {
+        font-family: 'Fraunces', serif;
+        font-weight: 700;
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        background-color: rgba(17, 61, 52, 0.1);
+        color: #113d34;
+      }
+
+      #prev:hover,
+      #next:hover {
+        background-color: rgba(17, 61, 52, 0.2);
+      }
+
+      #prev:focus-visible,
+      #next:focus-visible {
+        outline-offset: 2px;
+        box-shadow: 0 0 0 3px rgba(17, 61, 52, 0.2);
+      }
+
+      .hint {
+        font-size: 0.8rem;
+        color: #555;
+      }
+
+      details {
+        width: 100%;
+        margin-top: 2rem;
+        border-top: 1px solid rgba(17, 61, 52, 0.1);
+        padding-top: 1rem;
+      }
+
+      summary {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        cursor: pointer;
+        outline-offset: 2px;
+      }
+
+      video {
+        width: 100%;
+        margin-top: 1rem;
+        border-radius: 4px;
+      }
+
+      footer {
+        max-width: 1180px;
+        margin: 4rem auto 2rem;
+        padding: 2rem 1.5rem;
+        background-color: #113d34;
+        color: #ffffff;
+        text-align: center;
+      }
+
+      footer a {
+        color: #ffcc80;
+        font-weight: 600;
+        margin: 0 0.5rem;
+      }
+
+      footer svg {
+        fill: #ffcc80;
+        height: 16px;
+        width: 16px;
+        vertical-align: middle;
+      }
+
+      @media (max-width: 860px) {
+        article.viewer {
+          flex-direction: column;
+        }
+
+        .rail {
+          flex: 0 0 auto;
+          width: 100%;
+          border-left: none;
+          border-top: 1px solid rgba(17, 61, 52, 0.1);
+          padding: 1.5rem;
+        }
+
+        #full {
+          height: auto;
+          aspect-ratio: auto;
+        }
+
+        nav {
+          gap: 1rem;
+          font-size: 0.8rem;
+        }
+
+        header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .logo {
+          margin-bottom: 0.5rem;
+        }
+      }
+      header {
+        padding: 1rem max(1.2rem, (100% - 1132px)/2);
+        border-bottom: 3px solid #f0c879;
+      }
+      nav,
+      .controls,
+      footer {
+        flex-wrap: wrap;
+      }
+      header .logo {
+        margin: 0;
+      }
+      #full {
+        display: block;
+        min-width: 0;
+        overflow: visible;
+        align-self: center;
+        background-color: #f4f1e9;
+        cursor: zoom-in;
+      }
+      #shot {
+        height: auto;
+      }
+      article.viewer {
+        border: 1px solid #cdd6cc;
+        background: #f4f1e9;
+      }
+      .rail {
+        background: #e0e8df;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0;
+      }
+      .rail h2 {
+        font-size: 1.85rem;
+        line-height: 1.2;
+      }
+      .step-btn {
+        aspect-ratio: auto;
+        min-height: 42px;
+      }
+      .controls {
+        margin: 0;
+        gap: 0.25rem;
+      }
+      #body {
+        min-height: 8em;
+        margin-bottom: 1rem;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.58;
+      }
+      #next:enabled {
+        background: #113d34;
+        color: white;
+      }
+      #next:enabled:hover {
+        background: #225a47;
+      }
+      :is(a, button, summary):focus-visible {
+        outline: 3px solid #bf582c;
+        outline-offset: 2px;
+      }
+      nav a:focus-visible,
+      footer a:focus-visible {
+        outline-color: #f0c879;
+      }
+      footer a,
+      details a {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      footer {
+        margin: 2rem auto 0;
+        max-width: none;
+      }
+      details {
+        padding: 1.2rem 0;
+      }
+      summary {
+        cursor: pointer;
+      }
+      .hint {
+        display: block;
+        font-size: 0.8rem;
+        margin-top: 1rem;
+      }
+      @media (max-width: 860px) {
+        header {
+          gap: 0.55rem;
+        }
+        main {
+          padding: 0 1rem;
+          margin: 1.4rem auto;
+        }
+        #body {
+          min-height: 0;
+        }
+        .rail {
+          padding: 1.25rem;
+        }
+        #steps {
+          margin-bottom: 1.25rem;
+        }
+        #full {
+          width: 100%;
+        }
+        nav {
+          font-size: 0.72rem;
+        }
+        .dek {
+          margin-bottom: 1.2rem;
+        }
+        #prev,
+        #next {
+          padding: 0.55rem 0.65rem;
+        }
+        footer a {
+          display: inline-block;
+          padding: 0.2rem 0;
+        }
+      }
+      @media (max-width: 410px) {
+        .rail h2 {
+          font-size: 1.5rem;
+        }
+        .hint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="logo"
+        ><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <path fill="#f0c879" d="M4,6 L10,12 L4,18 Z M12,6 L18,12 L12,18 Z M20,6 L26,12 L20,18 Z" /></svg
+        ><strong>Intake Relay</strong></span
+      >
+      <nav>
+        <a href="metrics.html">Timing report</a>
+        <a href="demo.md">Demo script</a>
+        <a href="media/demo.mp4">Video</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Alder &amp; Pine Home Services · Synthetic data</div>
+        <h1>One enquiry, one reply.</h1>
+        <p class="dek">
+          Recorded replay of a synthetic enquiry. This session has no live backend and no customer was
+          contacted.
+        </p>
+      </section>
+      <article class="viewer">
+        <a id="full" href="media/screenshots/01-enquiry.png" title="Open full-size screenshot">
+          <img
+            width="1320"
+            height="990"
+            id="shot"
+            src="media/screenshots/01-enquiry.png"
+            alt="Website form for a water heater quote. Urgency is high and consent is unticked."
+          />
+        </a>
+
+        <section class="rail">
+          <div class="counter" aria-live="polite" id="count">01 / 08</div>
+          <h2 id="title" aria-live="polite">A leaking heater?</h2>
+          <p id="body">Jordan's water heater is leaking. The website enquiry asks for a replacement quote.</p>
+          <div id="steps" role="group" aria-label="Choose a step"></div>
+          <div class="controls">
+            <button id="prev" aria-label="Previous step">&larr; Previous</button>
+            <button id="next" aria-label="Next step">Next &rarr;</button>
+          </div>
+          <small class="hint">Use the left and right arrow keys to change steps.</small>
+        </section>
+      </article>
+      <details>
+        <summary>Watch the recorded run</summary>
+        <div class="video-container">
+          <video controls preload="none" poster="media/screenshots/03-score.png">
+            <source src="media/demo.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <p><a href="media/transcript.txt">Read transcript</a></p>
+      </details>
+    </main>
+    <footer>
+      <a href="media/transcript.txt">Transcript</a>
+      <a href="case-study.md">Case study</a>
+      <a href="limits.md">Limits</a>
+    </footer>
+    <script>
+      const steps = [
+        {
+          name: '01-enquiry',
+          title: 'A leaking heater?',
+          body: "Jordan's water heater is leaking. The website enquiry asks for a replacement quote.",
+          alt: 'Website form for a water heater quote. Urgency is high and consent is unticked.',
+        },
+        {
+          name: '02-validation',
+          title: 'Consent comes first.',
+          body: 'The form needs consent. Once Jordan ticks the box, a signed request goes to local n8n.',
+          alt: 'A submission stops at the unchecked consent box.',
+        },
+        {
+          name: '03-score',
+          title: 'Why 90 points?',
+          body: 'Local Qwen3 suggests a category. Fixed rules give the enquiry 90 points, including 20 for urgency.',
+          alt: 'A quote request awaits approval. Service 35, urgency 20, contacts 15, source 5, consent 15.',
+        },
+        {
+          name: '04-draft',
+          title: 'Review the reply.',
+          body: 'The reply confirms receipt without quoting a price. A script plays the operator and approves this draft.',
+          alt: 'The operator can approve the test reply or reject the draft.',
+        },
+        {
+          name: '05-delivered',
+          title: 'One test delivery.',
+          body: 'The simulator records one reply. The CRM runs a dry check without writing to a live account.',
+          alt: 'The record shows Delivered Test and CRM Dry run.',
+        },
+        {
+          name: '06-timing',
+          title: 'Read the clock.',
+          body: 'Time to draft excludes the wait for approval. First response includes both, plus the simulated delivery.',
+          alt: 'The draft took 1,167 ms. Scripted approval took 22,803 ms. The first response took 23,997 ms.',
+        },
+        {
+          name: '07-duplicate',
+          title: 'Same request again.',
+          body: 'Send the same enquiry again and the original record returns. The delivery count stays at one.',
+          alt: 'Duplicate blocked. One duplicate appears on the existing record.',
+        },
+        {
+          name: '08-conflict',
+          title: 'A different number.',
+          body: 'A new phone number conflicts with the email on file. The desk stops for review and leaves the record unchanged.',
+          alt: 'Contact details need review. The form asks the operator to check the email and phone.',
+        },
+      ];
+      const el = (id) => document.getElementById(id);
+      let current = 0;
+      function show(i) {
+        const clamped = Math.max(0, Math.min(i, 7));
+        current = clamped;
+
+        el('shot').src = 'media/screenshots/' + steps[current].name + '.png';
+        el('full').href = 'media/screenshots/' + steps[current].name + '.png';
+        el('shot').alt = steps[current].alt;
+
+        el('title').textContent = steps[current].title;
+        el('body').textContent = steps[current].body;
+        el('count').textContent = (current + 1).toString().padStart(2, '0') + ' / 08';
+
+        buttons.forEach((btn, idx) => {
+          if (idx === current) {
+            btn.setAttribute('aria-current', 'step');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        el('prev').disabled = current === 0;
+        el('next').disabled = current === 7;
+      }
+      const buttons = steps.map((step, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'step-btn';
+        btn.textContent = (i + 1).toString().padStart(2, '0');
+        btn.setAttribute('aria-label', `Step ${i + 1}, ${step.title}`);
+        btn.onclick = () => show(i);
+        el('steps').appendChild(btn);
+        return btn;
+      });
+
+      el('prev').onclick = () => show(current - 1);
+      el('next').onclick = () => show(current + 1);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+          const target = document.activeElement;
+          if (target.tagName !== 'VIDEO') {
+            e.preventDefault();
+            show(e.key === 'ArrowLeft' ? current - 1 : current + 1);
+          }
+        }
+      });
+
+      show(0);
+    </script>
+  </body>
+</html>

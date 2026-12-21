@@ -1,0 +1,34 @@
+Intake Relay · Recorded walkthrough
+Synthetic data · Local test mode · Scripted operator · Silent screen recording
+
+00:00   A leaking heater?
+Jordan's water heater is leaking. The website enquiry asks for a replacement quote.
+On screen — Website form for a water heater quote. Urgency is high and consent is unticked.
+
+00:06   Consent comes first.
+The form needs consent. Once Jordan ticks the box, a signed request goes to local n8n.
+On screen — A submission stops at the unchecked consent box.
+
+00:14   Why 90 points?
+Local Qwen3 suggests a category. Fixed rules give the enquiry 90 points, including 20 for urgency.
+On screen — A quote request awaits approval. Service 35, urgency 20, contacts 15, source 5, consent 15.
+
+00:24   Review the reply.
+The reply confirms receipt without quoting a price. A script plays the operator and approves this draft.
+On screen — The operator can approve the test reply or reject the draft.
+
+00:36   One test delivery.
+The simulator records one reply. The CRM runs a dry check without writing to a live account.
+On screen — The record shows Delivered Test and CRM Dry run.
+
+00:45   Read the clock.
+Time to draft excludes the wait for approval. First response includes both, plus the simulated delivery.
+On screen — The draft took 1,167 ms. Scripted approval took 22,803 ms. The first response took 23,997 ms.
+
+00:54   Same request again.
+Send the same enquiry again and the original record returns. The delivery count stays at one.
+On screen — Duplicate blocked. One duplicate appears on the existing record.
+
+01:04   A different number.
+A new phone number conflicts with the email on file. The desk stops for review and leaves the record unchanged.
+On screen — Contact details need review. The form asks the operator to check the email and phone.

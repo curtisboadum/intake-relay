@@ -29,6 +29,7 @@ Both runs used Node v26.13.1 on an Apple M4 Pro with 24 GiB of memory (darwin ar
 | Mutation checks | [Three mutations](docs/evidence/ir06-mutations.txt) | Each of three changes broke the intended assertion. The checks caught missing approval, idempotency and dead-letter writes. | 2026-12-21 | Three safeguards tested. |
 | Workflow recovery | [Recovery log](docs/evidence/ir06-recovery-transcript.txt) | Two simultaneous signed recovery requests on a local n8n 2.50.17 error restored one approval. A separate approval produced one simulated reply. | 2026-12-21 | Pending workflow reviews only, never an uncertain delivery. |
 | Form to CRM dry run | [Browser run](docs/evidence/ir07-ui.txt) | The local Qwen3 form passed approval and dry-run CRM checks. A duplicate was blocked. Conflicting details returned HTTP 409. | 2026-12-21 | One local Chrome tab, no vendor CRM. |
+| Website quote walkthrough | [Replay](docs/index.html) · [Capture log](docs/evidence/ir08-capture.txt) | 1167 ms draft, 22803 ms waiting for scripted approval, 23997 ms total | 2026-12-21 | One local run, scripted decision, simulated delivery |
 | Clock reversal | [Regression test](docs/evidence/ir07-clock.txt) | One reversed clock sequence retained its delivery count and was excluded from latency summaries. | 2026-12-21 | Does not diagnose the system clock. |
 
 ## Earlier contract checks

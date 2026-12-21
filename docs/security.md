@@ -133,3 +133,11 @@ The signed localhost connector treats HTTP 409 as `CONFLICT` and does not send t
 - [02_ingest/validation.md](../02_ingest/validation.md) for the HTTP surface.
 - [05_exceptions/retry_policy.md](../05_exceptions/retry_policy.md) for recovery policy.
 - [05_exceptions/dead_letter.md](../05_exceptions/dead_letter.md) for replay.
+
+## Audit integrity
+
+The SQLite connection enables recursive triggers so attempts to change an `audit_log` row with `UPDATE`, `DELETE` or `INSERT OR REPLACE` abort. Someone with direct control of the database file could remove these triggers. See the [database setup](../src/db.ts), [audit tests](../tests/audit.test.ts) and [integrity checks](../tests/integrity.test.ts).
+
+## Distribution
+
+The [MIT licence](../LICENSE) applies to original code and authored workflow JSON. The n8n runtime is separate and has its own Sustainable Use License. The bundled fonts use the SIL Open Font License. See the notices for [Fraunces](media/fonts/fraunces-OFL.txt) and [Public Sans](media/fonts/public-sans-OFL.txt).
