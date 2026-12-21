@@ -104,3 +104,13 @@ test('malformed decisions are refused and leave the token unused', (t) => {
   }
   assert.equal(s.relay.decide(s.id, s.token, 'approved').ok, true);
 });
+
+test('direct delivery cannot bypass a pending quote', (t) => {
+  const relay = createRelay();
+  t.after(() => relay.close());
+  const received = relay.receive(fixture());
+  const delivery = relay.deliver(received.intake_id);
+  assert.equal(delivery.status, 'AWAITING_APPROVAL');
+  assert.equal(delivery.ok, false);
+  assert.equal(delivery.attempts, 0);
+});
