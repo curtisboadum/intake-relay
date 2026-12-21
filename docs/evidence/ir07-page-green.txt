@@ -1,0 +1,19 @@
+$ node --test tests/metrics_page.test.ts
+✔ render substitutes counts, times and the UTC date (3.523ms)
+✔ the comparison table has the six labelled rows with n, p50 and p95 (0.937958ms)
+✔ the mode switch and the delivered-row plot data are present (0.734708ms)
+✔ render rejects reports that are not a real-model, synthetic run (0.740625ms)
+✔ render rejects counts that disagree with the rows (0.540709ms)
+✔ render rejects missing, invalid and negative row times (0.216583ms)
+✔ render rejects invalid row labels (0.249416ms)
+✔ render escapes report text instead of emitting markup (0.588084ms)
+✔ importing the module has no side effects (103.470167ms)
+✔ CLI generates the page, checks it byte for byte and rejects other arguments (664.576375ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 938.12825
