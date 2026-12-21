@@ -1,0 +1,61 @@
+$ node --test tests/signed-post.test.ts
+✔ signPost returns correct structure and nonce uniqueness (0.484833ms)
+✖ verifyPost validates body and signature strictly (0.610834ms)
+✖ verifyPost accepts timestamp delta within 5 minutes (0.114291ms)
+✔ verifyPost rejects timestamp delta outside 5 minutes (0.093541ms)
+✔ verifyPost rejects malformed inputs (0.073917ms)
+✔ signPost throws on invalid key or body size (0.193125ms)
+✔ verifyPost with wrong key returns false (0.074166ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 190.916125
+
+✖ failing tests:
+
+test at tests/signed-post.test.ts:21:1
+✖ verifyPost validates body and signature strictly (0.610834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/signed-post.test.ts:24:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/signed-post.test.ts:27:1
+✖ verifyPost accepts timestamp delta within 5 minutes (0.114291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/signed-post.test.ts:29:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

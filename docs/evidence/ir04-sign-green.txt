@@ -1,0 +1,18 @@
+$ node --test tests/signed-post.test.ts
+✔ signPost returns correct structure and nonce uniqueness (0.796334ms)
+✔ verifyPost validates body and signature strictly (0.304416ms)
+✔ verifyPost accepts timestamp delta within 5 minutes (0.104ms)
+✔ verifyPost rejects timestamp delta outside 5 minutes (0.108958ms)
+✔ verifyPost rejects malformed inputs (0.079333ms)
+✔ signPost throws on invalid key or body size (0.233875ms)
+✔ verifyPost with wrong key returns false (0.08225ms)
+✔ invalid clock, key and body types fail closed (0.099542ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.589959
+exit=0
