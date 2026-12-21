@@ -17,11 +17,11 @@ These limits describe the repository as tested. There is no live or production d
 
 ## Data and measurement
 
-- Synthetic development fixtures only. The 21-enquiry benchmark is not a held-out set.
+- Synthetic development fixtures only. The 21 benchmark enquiries were used during development.
 - No measured cross-language accuracy.
-- Approval wait is reported separately from pipeline time. It is not part of the draft clock.
-- The recorded walkthrough used a scripted decision. Its 1167, 22803 and 23997 ms values are one run, not benchmark percentiles.
-- No human usability study and no human cold read took place. AI reviewers are separate and do not count as a human cold read.
+- The draft clock stops when the relay saves the draft. The approval clock measures the wait for a decision.
+- The recorded walkthrough used a scripted decision. Its 1167, 22803 and 23997 ms readings describe that one run.
+- No human reviewer has tried the instructions or completed a usability study.
 - A gateway restart loses the n8n Wait path and other in-memory mappings. SQLite retains consumed nonces across restarts using the same file. `make demo` removes the temporary database on normal shutdown.
 - Benchmarks come from one machine, one Node version and one model digest. With 18 replies the nearest-rank p95 is the slowest observation.
 - The local model is advisory. It does not decide score, approval, routing or permissions.
@@ -29,5 +29,5 @@ These limits describe the repository as tested. There is no live or production d
 ## Operator decisions
 
 - Approval is a human gate in design but was scripted in the benchmark and the capture.
-- Replay is available in the test suite but not in the demo gateway, which returns `REPLAY_UNAVAILABLE`.
+- Tests exercise workflow recovery. The demo gateway lacks the private callback and returns `REPLAY_UNAVAILABLE` for that command.
 - An uncertain delivery requires fresh reconciliation evidence. A timeout is not proof that nothing was sent.

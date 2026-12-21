@@ -4,12 +4,12 @@ Intake Relay runs on one host and binds every listener to `127.0.0.1`. The demo 
 
 ```mermaid
 flowchart LR
-  Browser["Browser form"] --> Gateway["Gateway 15860"]
-  Gateway -->|request ID and 9-field payload| N8n["n8n 15862"]
+  Browser["Browser form"] -->|request ID and 9-field payload| Gateway["Gateway 15860"]
+  Gateway -->|signed intake envelope| N8n["n8n 15862"]
   N8n --> Runners["Runners broker 15863"]
   N8n -->|signed command| Core["Relay core 15861"]
   Gateway -->|decisions and status| Core
-  Errors["Error workflow"] --> Gateway
+  Errors["Error workflow"] -->|execution ID and bridge credential| Gateway
   Core --> Sqlite[("SQLite state, outbox, audit")]
   Core --> Sim["Delivery simulator"]
   Core --> Crm["Local CRM SQLite dry run"]

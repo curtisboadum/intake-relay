@@ -22,14 +22,14 @@ Open `http://127.0.0.1:15860/` in one tab. Ports 15860 to 15863 must be free. St
 | 4 | 00:24 | Approve or reject the test reply | Read the draft, which confirms receipt without a price, then select **Approve test reply** |
 | 5 | 00:36 | Delivered Test, CRM Dry run | Observe one simulated delivery and the dry-run CRM check |
 | 6 | 00:45 | Draft 1167 ms, scripted approval 22803 ms, first response 23997 ms | Read the three clocks |
-| 7 | 00:54 | Duplicate blocked, one duplicate on the existing record | Submit the same request again, choose **Replay same request** and look for **Duplicate blocked** with a duplicate count of one |
+| 7 | 00:54 | Duplicate blocked, one duplicate on the existing record | Choose **Replay same request** and look for **Duplicate blocked** with a duplicate count of one |
 | 8 | 01:04 | Contact details need review | Change just the phone to `+447700900997`, submit and look for **Contact details need review** |
 
-The recording makes the step 4 approval with a script. A person following the demo selects **Approve test reply** after reading the draft.
+A script clicked **Approve test reply** in the recording. In the local demo, you make that decision at step 4.
 
 The conflict in step 8 is an identity conflict. The email matches an existing contact but the phone differs. The desk asks the operator to check both values and does not overwrite the record.
 
-The 409 response appears in the [capture log](evidence/ir08-capture.txt) and no delivery counter appears on screen. A separate automated smoke checks SQLite for a single delivery attempt on replay.
+The 409 response appears in the [capture log](evidence/ir08-capture.txt) and no delivery counter appears on screen. The [n8n smoke test](../scripts/n8n_demo.ts) checks SQLite for a single delivery attempt after replay.
 
 ## Capture and metrics
 

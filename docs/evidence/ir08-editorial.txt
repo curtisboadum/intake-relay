@@ -1,0 +1,14 @@
+Documentation check, 21 December 2026 UTC
+
+The opening walkthrough is for an operator. The proof table, contracts and recovery instructions are for engineering review.
+
+Verified
+The 76-second walkthrough uses scripted approval. All eight PNG digests and the MP4 digest match the capture log. The recording timings come from one form submission. The four percentile rows in the case study match the two JSON reports, with three scripted approvals and 18 test replies per mode per run. The manual step count is illustrative.
+
+Both Mermaid diagrams parsed and rendered locally. Corrections distinguish the signed webhook from the browser request, and the bridge header from the signed error command. The listed forwarding headers match the relay source. Four named recovery commands selected seven tests. The repository links and two font attribution URLs resolved.
+
+Editorial judgement
+Reviewed wording, repeated openings, hidden characters, ordering, protected commands and changed numerical facts. Checked substantive changes to the diagrams against the workflow JSON and gateway, and the revised walkthrough against the screenshots. Reproducing the demo requires an operator to choose a decision.
+
+Not established
+No human usability study, production response rate or customer outcome was measured.

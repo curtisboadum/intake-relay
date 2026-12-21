@@ -19,7 +19,7 @@ flowchart TD
   I -- no --> K
 ```
 
-The intake path accepts a signed webhook, calls the core and returns a receipt. It waits when a fresh approval is required. The gateway keeps the n8n Wait URL in memory and the form holds the approval token. After an operator decision the gateway submits it with a signed POST to `/intake/:id/approval`. Only if the core accepts the decision does the gateway resume the stored Wait URL. A resumed or already queued delivery is sent to the test core once. A CRM command then runs the dry-run sync. Every other branch stops without a delivery route. The workflow also contains a contract guard note, which is documentation rather than a route.
+The intake path accepts a signed webhook, calls the core and returns a receipt. It waits when a fresh approval is required. The gateway keeps the n8n Wait URL in memory and the form holds the approval token. After an operator decision the gateway submits it with a signed POST to `/intake/:id/approval`. Only if the core accepts the decision does the gateway resume the stored Wait URL. A resumed or already queued delivery is sent to the test core once. A CRM command then runs the dry-run sync. Every other branch stops without a delivery route. The contract note in the workflow documents the rules. The core enforces them.
 
 The gateway calls the core directly for decisions and status. Initial intake goes through n8n.
 

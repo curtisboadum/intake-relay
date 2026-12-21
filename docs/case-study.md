@@ -8,7 +8,7 @@ Jordan sends a website enquiry about a leaking water heater and asks for a repla
 
 ## Manual baseline, counted illustration
 
-The manual comparison is an illustration, not a measured baseline. It counts eight steps and five handoffs. A handoff is an operator transferring information to or from a tool. Reading the enquiry and internal automated steps are not handoffs. It makes no time or money claim.
+This illustrative manual process has eight steps and five handoffs. A handoff is an operator transferring information to or from a tool. Reading the enquiry and internal automated steps are not handoffs. The comparison covers steps only.
 
 | Step | Manual action | Handoff |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ The manual comparison is an illustration, not a measured baseline. It counts eig
 | 7 | Outbox claims one attempt and the test simulator records one delivery | [src/outbox.ts](../src/outbox.ts), [tests/delivery.test.ts](../tests/delivery.test.ts) |
 | 8 | CRM dry run writes to local SQLite | [src/adapters/crm_sync.ts](../src/adapters/crm_sync.ts), [tests/crm-sync.test.ts](../tests/crm-sync.test.ts) |
 
-The automated path has eight steps and one operator operation, counting review and decision together.
+The automated path has eight steps and one operator handoff. Review and approval count as one operation. A conflict would require a separate check.
 
 ## Cases exercised
 
@@ -42,7 +42,7 @@ The automated path has eight steps and one operator operation, counting review a
 | --- | --- | --- |
 | Duplicate with mixed email case | The same key and event with changed casing returns the original intake | [tests/idempotency.test.ts](../tests/idempotency.test.ts) |
 | Missing phone | Accepted when a valid email is present, while a malformed supplied value is rejected | [tests/contract.test.ts](../tests/contract.test.ts) |
-| Quote against a support mail | Support keeps `priority_inbox`. New quote work waits for `quote_approval`. Past-invoice questions stay billing | [tests/billing-context.test.ts](../tests/billing-context.test.ts), [tests/pipeline-guard.test.ts](../tests/pipeline-guard.test.ts) |
+| Quote request, support email or invoice query | Support keeps `priority_inbox`. New quote work waits for `quote_approval`. Past-invoice questions stay billing | [tests/billing-context.test.ts](../tests/billing-context.test.ts), [tests/pipeline-guard.test.ts](../tests/pipeline-guard.test.ts) |
 | Malformed model output | Falls back to rules without storing or echoing the raw output | [tests/extraction.test.ts](../tests/extraction.test.ts), [tests/extractors.test.ts](../tests/extractors.test.ts) |
 | Expired approval | Refused with no state change | [tests/approval.test.ts](../tests/approval.test.ts) |
 | Uncertain delivery | Timeout stays unknown with no repeat send until fresh evidence is reconciled | [tests/delivery.test.ts](../tests/delivery.test.ts), [tests/delivery_recovery.test.ts](../tests/delivery_recovery.test.ts) |
@@ -78,6 +78,6 @@ The first runs for each mode used Node v26.13.1 on an Apple M4 Pro with 24 GiB o
 
 The repeat rows are verified in [docs/evidence/ir07-repeat.json](evidence/ir07-repeat.json).
 
-Limits. These are development fixtures, not a held-out set. With 18 replies the nearest-rank p95 is the slowest observation. Timings cover the core only and exclude n8n and the browser. A script made three reviews among the 18 responses for each mode and run. One replay per mode tested duplicate prevention. One machine and one model digest were used. No human usability study and no cross-language accuracy measurement took place. A simulated six-minute approval wait produced one breach and was excluded from the measured percentiles.
+These are the same development fixtures in both runs. With 18 replies the nearest-rank p95 is the slowest observation. Timings cover the core only and exclude n8n and the browser. A script approved three of the 18 responses in each mode on each run. One replay per mode tested duplicate prevention. One machine and one model digest were used. No human usability study and no cross-language accuracy measurement took place. A simulated six-minute approval wait produced one breach and was excluded from the measured percentiles.
 
 The records are [docs/benchmark.json](benchmark.json), [the timing dashboard](metrics.html) and [the repeat run](evidence/ir07-repeat.json).
