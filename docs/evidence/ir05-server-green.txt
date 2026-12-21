@@ -1,0 +1,29 @@
+✔ health is unauthenticated and reports test mode (95.822583ms)
+✔ signed intake reaches approval, delivery and dry-run CRM (31.733167ms)
+✔ rejection returns no delivery command and delivery stays guarded (8.591167ms)
+✔ duplicate intake returns the original id and no delivery command (105.547458ms)
+✔ concurrent duplicate intake is idempotent (12.180375ms)
+✔ tampered, malformed and wrongly keyed wrappers are rejected before mutation (6.82625ms)
+✔ expired and future-dated wrappers are rejected (52.039958ms)
+✔ replayed nonce is rejected and survives a server restart (24.104208ms)
+✔ real model stays off without explicit opt-in (9.761875ms)
+✔ host, origin, forwarded headers, method and path are enforced (98.278459ms)
+✔ command schemas are exact and bound to the path (35.912541ms)
+✔ internal summaries are authenticated and redacted (7.988584ms)
+✔ metrics count intakes, statuses, duplicates and dead letters (7.137875ms)
+✔ error trigger dead-letters and audits once (5.077083ms)
+✔ smoke failure stores the intake, returns 500 and reports the receipt mapping (5.556583ms)
+✔ email accepts a signed detached body and persists provenance once (130.905708ms)
+✔ email rejects bad digest, bad signature and unsupported attachments before ingestion (12.977959ms)
+✔ oversized requests are bounded (6.737542ms)
+✔ approval and outbox are idempotent (8.602209ms)
+✔ deliver never bypasses state guards (9.655709ms)
+✔ concurrent nonce replay is rejected (7.179334ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1355.71125

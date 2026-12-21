@@ -1,0 +1,399 @@
+✖ health is unauthenticated and reports test mode (25.261667ms)
+✖ signed intake reaches approval, delivery and dry-run CRM (6.582292ms)
+✖ rejection returns no delivery command and delivery stays guarded (2.152584ms)
+✖ duplicate intake returns the original id and no delivery command (1.822334ms)
+✖ concurrent duplicate intake is idempotent (3.454375ms)
+✖ tampered, malformed and wrongly keyed wrappers are rejected before mutation (1.78525ms)
+✖ expired and future-dated wrappers are rejected (46.829333ms)
+✖ replayed nonce is rejected and survives a server restart (43.5125ms)
+✖ real model stays off without explicit opt-in (2.135916ms)
+✖ host, origin, forwarded headers, method and path are enforced (1.740542ms)
+✖ command schemas are exact and bound to the path (2.429959ms)
+✖ internal summaries are authenticated and redacted (2.604167ms)
+✖ metrics count intakes, statuses, duplicates and dead letters (3.2135ms)
+✖ error trigger dead-letters and audits once (2.587542ms)
+✖ smoke failure stores the intake, returns 500 and reports the receipt mapping (2.17125ms)
+✖ email accepts a signed detached body and persists provenance once (1.873417ms)
+✖ email rejects bad digest, bad signature and unsupported attachments before ingestion (1.455458ms)
+✖ oversized requests are bounded (1.569417ms)
+✖ approval and outbox are idempotent (1.393834ms)
+✖ deliver never bypasses state guards (2.1315ms)
+✖ concurrent nonce replay is rejected (3.367334ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 0
+ℹ fail 21
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 572.212334
+
+✖ failing tests:
+
+test at tests/server.test.ts:102:1
+✖ health is unauthenticated and reports test mode (25.261667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:105:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:109:1
+✖ signed intake reaches approval, delivery and dry-run CRM (6.582292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:114:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:159:1
+✖ rejection returns no delivery command and delivery stays guarded (2.152584ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'token')
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:167:68)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/server.test.ts:180:1
+✖ duplicate intake returns the original id and no delivery command (1.822334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'DELIVERY_QUEUED'
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:184:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'DELIVERY_QUEUED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:208:1
+✖ concurrent duplicate intake is idempotent (3.454375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:214:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:221:1
+✖ tampered, malformed and wrongly keyed wrappers are rejected before mutation (1.78525ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 401
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:228:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:238:1
+✖ expired and future-dated wrappers are rejected (46.829333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 401
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:247:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:257:1
+✖ replayed nonce is rejected and survives a server restart (43.5125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:264:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:274:1
+✖ real model stays off without explicit opt-in (2.135916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'rules'
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:277:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'rules',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:291:1
+✖ host, origin, forwarded headers, method and path are enforced (1.740542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:293:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:324:1
+✖ command schemas are exact and bound to the path (2.429959ms)
+  AssertionError [ERR_ASSERTION]: /intake {"kind":"intake","envelope":{"event_id":"evt-srv-9","event_type":"intake.received","schema_version":"1.0","occurred_at":"2026-12-21T10:00:00Z","correlation_id":"corr-srv-9","idempotency_key":"website_form:srv-9","producer":"website_form","payload":{"name":"Jordan Miles","email":"jordan.9@example.test","phone":"+447700900009","company":"Alder & Pine Home Services","source":"website_form","service_type":"boiler_repair","message":"Our boiler needs a routine service. Please book a visit.","urgency":"normal","consent":true}},"extra":true} -> 501
+
+  501 !== 400
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:340:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:356:1
+✖ internal summaries are authenticated and redacted (2.604167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 401
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:363:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:391:1
+✖ metrics count intakes, statuses, duplicates and dead letters (3.2135ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 401
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:403:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:413:1
+✖ error trigger dead-letters and audits once (2.587542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:418:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:431:1
+✖ smoke failure stores the intake, returns 500 and reports the receipt mapping (2.17125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 500
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:444:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 500,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:465:1
+✖ email accepts a signed detached body and persists provenance once (1.873417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:470:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:492:1
+✖ email rejects bad digest, bad signature and unsupported attachments before ingestion (1.455458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 400
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:502:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:525:1
+✖ oversized requests are bounded (1.569417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 400
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:533:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:545:1
+✖ approval and outbox are idempotent (1.393834ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'token')
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:553:68)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/server.test.ts:568:1
+✖ deliver never bypasses state guards (2.1315ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  501 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:573:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 501,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:583:1
+✖ concurrent nonce replay is rejected (3.367334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   501,
+  +   501
+  -   200,
+  -   401
+    ]
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:590:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 501, 501 ],
+    expected: [ 200, 401 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
