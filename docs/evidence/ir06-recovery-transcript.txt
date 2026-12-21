@@ -25,6 +25,8 @@ $ node --test tests/delivery.test.ts tests/delivery_recovery.test.ts
 ℹ todo 0
 ℹ duration_ms 589.800958
 
-Mutation checker negative controls in a disposable copy
+Mutation checker negative controls in disposable copies. Both exit codes must be 1.
+No behaviour change · exit 1 (expected)
 FAIL: mutation 1: mutant survived 'receive issues a token and delivery waits for approval' (approval gate forced false)
-FAIL: mutation 1: mutant survived 'receive issues a token and delivery waits for approval' (approval gate forced false)
+Broken TypeScript · exit 1 (expected)
+FAIL: mutation 1: mutant survived 'receive issues a token and delivery waits for approval' (approval gate forced false) (# SyntaxError [ERR_INVALID_TYPESCRIPT_SYNTAX]: Expected ';', '}' or <eof>)
