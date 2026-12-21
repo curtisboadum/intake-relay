@@ -1,0 +1,18 @@
+✔ dry_run persists stable events, qualifies the lead and never uses the network (7.578458ms)
+✔ blocked, unknown, unapproved and unconsented intakes never issue events (1.634708ms)
+✔ a shared contact with different identity is a persisted conflict, not an overwrite (2.829708ms)
+✔ signed_webhook posts exact signed events once and memoizes success (24.4345ms)
+✔ signed_webhook requires explicit opt-in, a buffer secret and the exact loopback URL (2.773208ms)
+✔ a 409 stores conflict and stops before the second event (6.825875ms)
+✔ a stale acknowledgement is unknown and is never resent (2.952042ms)
+✔ a timeout is unknown and blocks re-entry sends (43.772292ms)
+✔ idempotent events survive reopening the database (6.88575ms)
+✔ quote.requested is built only from a human approval, never from extracted intent (0.972791ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 272.316292

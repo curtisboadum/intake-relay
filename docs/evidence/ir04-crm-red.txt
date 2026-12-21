@@ -1,0 +1,212 @@
+✖ dry_run persists stable events, qualifies the lead and never uses the network (9.78225ms)
+✖ blocked, unknown, unapproved and unconsented intakes never issue events (1.218084ms)
+✖ a shared contact with different identity is a persisted conflict, not an overwrite (0.80925ms)
+✖ signed_webhook posts exact signed events once and memoizes success (1.457125ms)
+✖ signed_webhook requires explicit opt-in, a buffer secret and the exact loopback URL (0.833041ms)
+✖ a 409 stores conflict and stops before the second event (1.019709ms)
+✖ a stale acknowledgement is unknown and is never resent (0.901625ms)
+✖ a timeout is unknown and blocks re-entry sends (13.086208ms)
+✖ idempotent events survive reopening the database (5.999167ms)
+✖ quote.requested is built only from a human approval, never from extracted intent (1.162833ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 252.762375
+
+✖ failing tests:
+
+test at tests/crm-sync.test.ts:126:1
+✖ dry_run persists stable events, qualifies the lead and never uses the network (9.78225ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:136:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:157:1
+✖ blocked, unknown, unapproved and unconsented intakes never issue events (1.218084ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NOT_IMPLEMENTED'
+  - 'BLOCKED'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:166:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:180:1
+✖ a shared contact with different identity is a persisted conflict, not an overwrite (0.80925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NOT_IMPLEMENTED'
+  - 'DRY_RUN'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:191:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'DRY_RUN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:210:1
+✖ signed_webhook posts exact signed events once and memoizes success (1.457125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:226:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:244:1
+✖ signed_webhook requires explicit opt-in, a buffer secret and the exact loopback URL (0.833041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NOT_IMPLEMENTED'
+  - 'BLOCKED'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:269:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:279:1
+✖ a 409 stores conflict and stops before the second event (1.019709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NOT_IMPLEMENTED'
+  - 'CONFLICT'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:296:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'CONFLICT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:309:1
+✖ a stale acknowledgement is unknown and is never resent (0.901625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NOT_IMPLEMENTED'
+  - 'UNKNOWN'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:326:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:339:1
+✖ a timeout is unknown and blocks re-entry sends (13.086208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NOT_IMPLEMENTED'
+  - 'UNKNOWN'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:354:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:365:1
+✖ idempotent events survive reopening the database (5.999167ms)
+  Error: no such table: crm_events
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:376:29)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }
+
+test at tests/crm-sync.test.ts:384:1
+✖ quote.requested is built only from a human approval, never from extracted intent (1.162833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'quote.requested'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:401:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'quote.requested',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
