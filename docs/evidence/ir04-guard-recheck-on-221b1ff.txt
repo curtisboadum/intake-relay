@@ -1,0 +1,125 @@
+$ node --test tests/pipeline-guard.test.ts
+✖ async transport sees no committed partial state while pending (18.306583ms)
+✖ interrupted async transport leaves no orphan and replay completes once on disk (162.656875ms)
+✔ concurrent async calls still create one task and one notification (3.797292ms)
+✖ conflicting model class cannot change deterministic routing (3.41825ms)
+✔ support, partner and quote keep their priority routes (5.207ms)
+✖ prototype names never leak into the draft template (1.880625ms)
+✖ explicit water heater service classifies as a quote even without quote words (4.277458ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 2
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 399.658375
+
+✖ failing tests:
+
+test at tests/pipeline-guard.test.ts:54:1
+✖ async transport sees no committed partial state while pending (18.306583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline-guard.test.ts:68:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pipeline-guard.test.ts:77:1
+✖ interrupted async transport leaves no orphan and replay completes once on disk (162.656875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline-guard.test.ts:107:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pipeline-guard.test.ts:136:1
+✖ conflicting model class cannot change deterministic routing (3.41825ms)
+  AssertionError [ERR_ASSERTION]: invoice async
+  + actual - expected
+
+  + 'partners'
+  - 'billing'
+
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline-guard.test.ts:165:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'partners',
+    expected: 'billing',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pipeline-guard.test.ts:210:1
+✖ prototype names never leak into the draft template (1.880625ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /plumbing and heating/. Input:
+
+  'Dear Jordan,\n' +
+    '\n' +
+    'Thank you for contacting Alder & Pine Home Services about your [object Object] enquiry.\n' +
+    'Our team will review your enquiry and contact you to discuss the next steps.\n' +
+    '\n' +
+    'Kind regards,\n' +
+    'Alder & Pine Home Services'
+
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline-guard.test.ts:218:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'Dear Jordan,\n\nThank you for contacting Alder & Pine Home Services about your [object Object] enquiry.\nOur team will review your enquiry and contact you to discuss the next steps.\n\nKind regards,\nAlder & Pine Home Services',
+    expected: /plumbing and heating/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/pipeline-guard.test.ts:228:1
+✖ explicit water heater service classifies as a quote even without quote words (4.277458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'OTHER'
+  - 'QUOTE_REQUEST'
+
+      at TestContext.<anonymous> (file://<repo>/tests/pipeline-guard.test.ts:239:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OTHER',
+    expected: 'QUOTE_REQUEST',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
