@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intake Relay | Response times</title>
+<style>@@CSS@@</style>
+</head>
+<body>
+
+<header>
+<div class="brand">Intake Relay</div>
+<a href="benchmark.json">Run data (JSON)</a>
+</header>
+
+<main>
+<section class="kicker">Alder & Pine · Synthetic local benchmark · @@DATE@@</section>
+
+<h1>Time to first reply</h1>
+<p class="intro">Each run used the same @@SAMPLE@@ synthetic enquiries on an @@CPU@@. A script approved drafts immediately. The delivery simulator recorded each reply.</p>
+
+<dl class="summary"><div><dt>Test replies</dt><dd>@@DELIVERED@@</dd></div><div><dt>Spam blocked</dt><dd>@@BLOCKED@@</dd></div><div><dt>Duplicate stopped</dt><dd>@@DUPLICATES@@</dd></div></dl>
+
+<h2>Compare processing times</h2>
+<div class="comparison" tabindex="0" role="region" aria-label="Compare processing times">
+<table>
+<caption>Milliseconds · nearest-rank percentiles</caption>
+<thead>
+<tr>
+<th scope="col">Stage</th>
+<th scope="col">Cases</th>
+<th scope="col">Median</th>
+<th scope="col">95th percentile</th>
+</tr>
+</thead>
+<tbody>
+@@TABLE@@
+</tbody>
+</table>
+<div class="notes">
+<p>The median is the middle time. At least 95% of replies took no longer than the last column shows. Total time includes approval and delivery.</p>
+</div>
+</div>
+
+<h2>Local model checks</h2>
+<p>With @@MODEL@@, @@VALID@@ of @@EXTRACTED@@ extraction records passed validation without fallback. The rules supplied @@FALLBACKS@@ fallbacks. The model matched the expected category in @@MATCHES@@ of @@ADVISORY@@ outputs. Rules controlled routing throughout.</p>
+
+<p>Replies over five minutes · @@SLA_BREACHES@@. Dead letters · @@DEAD@@.</p>
+
+<section class="scenario">
+<h3>What if approval takes six minutes?</h3>
+<p>A separate test advanced the clock by six minutes before approval. The simulator recorded a reply after @@DELAY_MS@@ ms, which caused @@DELAY_BREACHES@@ breach of the five-minute target. This test is outside the timings above.</p>
+</section>
+
+<h2>Individual replies</h2>
+<p>Each bar shows time to first reply relative to the slowest reply in the selected run.</p>
+<label for="mode">Show replies from</label> <select id="mode"><option value="ollama">Local model</option><option value="rules">Rules only</option></select><div id="plot" class="plot" aria-live="polite"></div>
+</main>
+
+<footer>
+<p>These are local measurements on known examples. No customer received a message.</p>
+</footer>
+
+<script>@@PLOT@@</script>
+
+</body>
+</html>
