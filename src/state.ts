@@ -133,10 +133,27 @@ function sanitizeEnvelopeForStorage(envelope: unknown, source: string, correlati
 // Service type alone is enough: a PDF may name water_heater_quote with no body.
 function requiresApproval(lead: Record<string, any>, inferredService = ''): boolean {
   const rules = extractWithRules(lead);
-  // Billing history routes to billing. It never enters the quote approval gate
-  // or produces a quote proposal; the quote gate itself is unchanged.
+  const message = asString(lead.message);
+  const text = `${asString(lead.service_type)} ${inferredService} ${message}`;
+
+  // Risk is separate from routing. A forward-looking request for work, a
+  // draft or a price keeps human review even when the same message mentions
+  // an invoice, bill, receipt or payment.
+  const workRequest =
+    /\b(quote|quotation|estimate|draft)\b/i.test(text) || /\bwater_heater_quote\b/i.test(text);
+  const futurePrice =
+    (/\bhow\s+much\b/i.test(message) && !/\b(?:did|was|were|have|had|paid)\b/i.test(message)) ||
+    /\bhow\s+dear\b/i.test(message) ||
+    /\bwhat\b.{0,30}\b(?:would|do|will|does|can)\b.{0,20}\b(?:charge|cost)\b/i.test(message) ||
+    /\b(?:going|current|typical|standard|hourly|daily)\s+rate\b/i.test(message) ||
+    /\byour\s+(?:rates?|pricing|prices?|fees?)\b/i.test(message) ||
+    /\b(?:ballpark|rough\s+(?:idea|estimate|figure|number|guide))\b/i.test(message) ||
+    /\b(?:fees?|pricing)\b/i.test(message);
+  if (workRequest || futurePrice) return true;
+
+  // A pure billing question is a routine acknowledgement: billing queue, no
+  // quote proposal and no approval.
   if (rules.classification === 'INVOICE_QUERY') return false;
-  const text = `${asString(lead.service_type)} ${inferredService} ${asString(lead.message)}`;
   return /quote|quotation|estimate|draft|cost|pricing|price/i.test(text) || rules.classification === 'QUOTE_REQUEST';
 }
 

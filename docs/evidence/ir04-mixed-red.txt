@@ -1,0 +1,56 @@
+✖ risky mixed intents stay gated before delivery (sync) (8.006208ms)
+✔ pure retrospective billing stays routine (sync) (7.738584ms)
+✖ risky mixed intents stay gated before delivery (async) (1.452125ms)
+✔ pure retrospective billing stays routine (async) (6.4045ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 2
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 183.148333
+
+✖ failing tests:
+
+test at tests/mixed-approval.test.ts:98:3
+✖ risky mixed intents stay gated before delivery (sync) (8.006208ms)
+  AssertionError [ERR_ASSERTION]: direct quote plus payment question
+  + actual - expected
+  
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+  
+      at TestContext.<anonymous> (file://<repo>/tests/mixed-approval.test.ts:112:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/mixed-approval.test.ts:98:3
+✖ risky mixed intents stay gated before delivery (async) (1.452125ms)
+  AssertionError [ERR_ASSERTION]: direct quote plus payment question
+  + actual - expected
+  
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+  
+      at TestContext.<anonymous> (file://<repo>/tests/mixed-approval.test.ts:112:16)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+exit_status=1

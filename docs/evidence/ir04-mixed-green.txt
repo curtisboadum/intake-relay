@@ -1,0 +1,14 @@
+✔ risky mixed intents stay gated before delivery (sync) (28.15175ms)
+✔ pure retrospective billing stays routine (sync) (5.428084ms)
+✔ risky mixed intents stay gated before delivery (async) (17.930209ms)
+✔ pure retrospective billing stays routine (async) (5.041042ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 216.819334
+
+exit_status=0
