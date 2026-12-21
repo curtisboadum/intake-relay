@@ -1,0 +1,50 @@
+$ node --test --test-name-pattern="clock rollback" tests/metrics.test.ts
+✖ clock rollback excludes the affected timeline but preserves verified delivery counts (158.493417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1032.196375
+
+✖ failing tests:
+
+test at tests/metrics.test.ts:231:1
+✖ clock rollback excludes the affected timeline but preserves verified delivery counts (158.493417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/metrics.test.ts:236:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+$ node --test tests/metrics.test.ts
+✔ readTimeline and buildMetrics follow real receive, approve and deliver events (108.902041ms)
+✔ duplicates and forged or missing decisions do not fabricate timeline endpoints (3.148458ms)
+✔ pending SLA is strict, only for open states, and total SLA is strict at equality (9.514875ms)
+✔ nearest-rank percentiles use a sorted sample with an outlier (12.263209ms)
+✔ empty state has zero counts, null percentiles and null rates (1.268209ms)
+✔ invalid extraction records a fallback while rates stay fractional (3.405084ms)
+✔ dead letters are counted and unresolved (2.831708ms)
+✔ invalid SLA values are rejected (1.046167ms)
+✔ clock rollback excludes the affected timeline but preserves verified delivery counts (6.687041ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 539.617792

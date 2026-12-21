@@ -178,6 +178,7 @@ test('empty state has zero counts, null percentiles and null rates', (t) => {
     sla_breaches: 0,
     pending_over_sla: 0,
     response_count: 0,
+    clock_anomalies: 0,
     duplicates: 0,
     dead_letters: 0,
     unresolved_dead_letters: 0,
@@ -226,4 +227,17 @@ test('invalid SLA values are rejected', (t) => {
   for (const value of [0, -1, Number.NaN, Number.POSITIVE_INFINITY, '300000']) {
     assert.throws(() => buildMetrics(relay.db, value as number), RangeError);
   }
+});
+
+test('clock rollback excludes the affected timeline but preserves verified delivery counts', (t) => {
+  const { relay, clock } = setup(t);
+  acceptAt(relay, clock, 101, BASE, BASE - 60000, BASE - 59000);
+  acceptAt(relay, clock, 102, BASE + 100000, BASE + 103000, BASE + 105000);
+  const m = buildMetrics(relay.db, 300000, clock.t);
+  assert.equal(m.clock_anomalies, 1);
+  assert.equal(m.response_count, 2);
+  assert.deepEqual(m.total_ms, { n: 1, p50: 5000, p95: 5000 });
+  assert.deepEqual(m.approval_wait_ms, { n: 1, p50: 3000, p95: 3000 });
+  assert.equal(m.pipeline_ms.n, 1);
+  assert.equal(m.sla_breaches, 0);
 });

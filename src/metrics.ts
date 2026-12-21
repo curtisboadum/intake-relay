@@ -27,6 +27,7 @@ export interface Metrics {
   sla_breaches: number;
   pending_over_sla: number;
   response_count: number;
+  clock_anomalies: number;
   duplicates: number;
   dead_letters: number;
   unresolved_dead_letters: number;
@@ -112,7 +113,24 @@ export function buildMetrics(db: DatabaseSync, sla_ms = 300_000, nowMs = Date.no
   const total: number[] = [];
   const responded = new Set<string>();
 
+  let clockAnomalies = 0;
   for (const row of timeline) {
+    if (row.first_response_recorded_at !== null) responded.add(row.intake_id);
+    const times = [
+      row.received_at,
+      row.validated_at,
+      row.extracted_at,
+      row.drafted_at,
+      row.approval_requested_at,
+      row.approved_at,
+      row.first_response_recorded_at,
+    ]
+      .filter((value): value is string => value !== null)
+      .map((value) => Date.parse(value));
+    if (times.some((time, index) => index > 0 && time < times[index - 1])) {
+      clockAnomalies += 1;
+      continue;
+    }
     const pipelineMs = millisBetween(row.received_at, row.drafted_at);
     if (pipelineMs !== null) pipeline.push(pipelineMs);
 
@@ -122,14 +140,13 @@ export function buildMetrics(db: DatabaseSync, sla_ms = 300_000, nowMs = Date.no
     const totalMs = millisBetween(row.received_at, row.first_response_recorded_at);
     if (totalMs !== null) {
       total.push(totalMs);
-      responded.add(row.intake_id);
     }
   }
 
   const placeholders = CLOSED_STATES.map(() => '?').join(', ');
-  const openRows = db.prepare(
-    `SELECT intake_id, received_at FROM intake_events WHERE status NOT IN (${placeholders})`,
-  ).all(...CLOSED_STATES) as Array<{ intake_id: string; received_at: string }>;
+  const openRows = db
+    .prepare(`SELECT intake_id, received_at FROM intake_events WHERE status NOT IN (${placeholders})`)
+    .all(...CLOSED_STATES) as Array<{ intake_id: string; received_at: string }>;
   let pendingOverSla = 0;
   for (const row of openRows) {
     if (responded.has(String(row.intake_id))) continue;
@@ -139,23 +156,24 @@ export function buildMetrics(db: DatabaseSync, sla_ms = 300_000, nowMs = Date.no
 
   const duplicates = count(db, "SELECT count(*) AS n FROM audit_log WHERE action = 'duplicate.detected'");
   const deadLetters = count(db, 'SELECT count(*) AS n FROM dead_letters');
-  const unresolvedDeadLetters = count(
-    db,
-    'SELECT count(*) AS n FROM dead_letters WHERE resolved_at IS NULL',
-  );
-  const extractionCounts = db.prepare(`
+  const unresolvedDeadLetters = count(db, 'SELECT count(*) AS n FROM dead_letters WHERE resolved_at IS NULL');
+  const extractionCounts = db
+    .prepare(
+      `
     SELECT
       count(*) AS n,
       coalesce(sum(CASE WHEN schema_ok = 1 THEN 1 ELSE 0 END), 0) AS schema_valid,
       coalesce(sum(CASE WHEN fallback_reason IS NOT NULL THEN 1 ELSE 0 END), 0) AS fallbacks
     FROM extractions
-  `).get() as { n: unknown; schema_valid: unknown; fallbacks: unknown };
+  `,
+    )
+    .get() as { n: unknown; schema_valid: unknown; fallbacks: unknown };
   const extractions = Number(extractionCounts.n);
   const schemaValid = Number(extractionCounts.schema_valid);
   const fallbacks = Number(extractionCounts.fallbacks);
-  const modelRows = db.prepare(
-    'SELECT model_mode, count(*) AS n FROM extractions GROUP BY model_mode ORDER BY model_mode',
-  ).all() as Array<{ model_mode: string; n: unknown }>;
+  const modelRows = db
+    .prepare('SELECT model_mode, count(*) AS n FROM extractions GROUP BY model_mode ORDER BY model_mode')
+    .all() as Array<{ model_mode: string; n: unknown }>;
 
   return {
     sla_ms,
@@ -164,7 +182,8 @@ export function buildMetrics(db: DatabaseSync, sla_ms = 300_000, nowMs = Date.no
     total_ms: summary(total),
     sla_breaches: total.filter((value) => value > sla_ms).length,
     pending_over_sla: pendingOverSla,
-    response_count: total.length,
+    response_count: responded.size,
+    clock_anomalies: clockAnomalies,
     duplicates,
     dead_letters: deadLetters,
     unresolved_dead_letters: unresolvedDeadLetters,
