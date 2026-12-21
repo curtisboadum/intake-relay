@@ -1,0 +1,12 @@
+✔ default benchmark is deterministic, offline and reports one measured rules run (1748.493875ms)
+✔ --ollama under CI is explicitly disabled, never silently substituted (2424.240792ms)
+✔ --ollama without the environment opt-in fails before any model call (1783.288292ms)
+✔ unknown arguments fail without emitting JSON (1826.814167ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8831.860958

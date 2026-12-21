@@ -13,6 +13,12 @@ workflow-check:
 smoke-ollama:
 	DEVELOPER_DIR=/Library/Developer/CommandLineTools ALLOW_REAL_MODEL=1 node scripts/smoke_ollama.ts
 
+.PHONY: benchmark benchmark-ollama
+benchmark:
+	DEVELOPER_DIR=/Library/Developer/CommandLineTools node scripts/benchmark.ts
+benchmark-ollama:
+	DEVELOPER_DIR=/Library/Developer/CommandLineTools ALLOW_REAL_MODEL=1 node scripts/benchmark.ts --ollama
+
 .PHONY: demo smoke-n8n
 demo:
 	node scripts/n8n_demo.ts demo

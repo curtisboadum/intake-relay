@@ -1,0 +1,168 @@
+✖ default benchmark is deterministic, offline and reports one measured rules run (564.449209ms)
+✖ --ollama under CI is explicitly disabled, never silently substituted (584.057333ms)
+✖ --ollama without the environment opt-in fails before any model call (809.860333ms)
+✖ unknown arguments fail without emitting JSON (730.1875ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3444.791667
+
+✖ failing tests:
+
+test at tests/benchmark.test.ts:50:1
+✖ default benchmark is deterministic, offline and reports one measured rules run (564.449209ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+
+  Error: Cannot find module '<repo>/scripts/benchmark.ts'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+
+  Node.js v26.13.1
+
+
+  1 !== 0
+
+      at runJson (file://<repo>/tests/benchmark.test.ts:23:10)
+      at TestContext.<anonymous> (file://<repo>/tests/benchmark.test.ts:51:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/benchmark.test.ts:127:1
+✖ --ollama under CI is explicitly disabled, never silently substituted (584.057333ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+
+  Error: Cannot find module '<repo>/scripts/benchmark.ts'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+
+  Node.js v26.13.1
+
+
+  1 !== 0
+
+      at runJson (file://<repo>/tests/benchmark.test.ts:23:10)
+      at TestContext.<anonymous> (file://<repo>/tests/benchmark.test.ts:128:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/benchmark.test.ts:148:1
+✖ --ollama without the environment opt-in fails before any model call (809.860333ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /ALLOW_REAL_MODEL/. Input:
+
+  'node:internal/modules/cjs/loader:1607\n' +
+    '  throw err;\n' +
+    '  ^\n' +
+    '\n' +
+    "Error: Cannot find module '<repo>/scripts/benchmark.ts'\n" +
+    '    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n' +
+    '    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n' +
+    '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n' +
+    '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n' +
+    '    at Module._load (node:internal/modules/cjs/loader:1370:5)\n' +
+    '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n' +
+    '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n' +
+    '    at node:internal/main/run_main_module:33:47 {\n' +
+    "  code: 'MODULE_NOT_FOUND',\n" +
+    '  requireStack: []\n' +
+    '}\n' +
+    '\n' +
+    'Node.js v26.13.1\n'
+
+      at TestContext.<anonymous> (file://<repo>/tests/benchmark.test.ts:152:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '<repo>/scripts/benchmark.ts'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.13.1\n",
+    expected: /ALLOW_REAL_MODEL/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at tests/benchmark.test.ts:155:1
+✖ unknown arguments fail without emitting JSON (730.1875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /unknown argument/. Input:
+
+  'node:internal/modules/cjs/loader:1607\n' +
+    '  throw err;\n' +
+    '  ^\n' +
+    '\n' +
+    "Error: Cannot find module '<repo>/scripts/benchmark.ts'\n" +
+    '    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n' +
+    '    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n' +
+    '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n' +
+    '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n' +
+    '    at Module._load (node:internal/modules/cjs/loader:1370:5)\n' +
+    '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n' +
+    '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n' +
+    '    at node:internal/main/run_main_module:33:47 {\n' +
+    "  code: 'MODULE_NOT_FOUND',\n" +
+    '  requireStack: []\n' +
+    '}\n' +
+    '\n' +
+    'Node.js v26.13.1\n'
+
+      at TestContext.<anonymous> (file://<repo>/tests/benchmark.test.ts:159:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "node:internal/modules/cjs/loader:1607\n  throw err;\n  ^\n\nError: Cannot find module '<repo>/scripts/benchmark.ts'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)\n    at Module._load (node:internal/modules/cjs/loader:1370:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v26.13.1\n",
+    expected: /unknown argument/,
+    operator: 'match',
+    diff: 'simple'
+  }
