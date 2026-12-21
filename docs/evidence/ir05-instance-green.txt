@@ -1,0 +1,14 @@
+✔ refuses an occupied loopback port without disturbing the listener (6.5795ms)
+✔ starts a private instance, wires the fixed CLI flow, and closes idempotently (34.579291ms)
+✔ stops and removes private data when a CLI command fails (17.624208ms)
+✔ fails closed when the n8n child exits before readiness (22.40425ms)
+✔ times out readiness and escalates from SIGTERM to SIGKILL (35.7795ms)
+✔ SIGTERM during startup cleans up and re-raises the signal (98.740459ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 397.008625
