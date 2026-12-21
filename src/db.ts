@@ -33,6 +33,9 @@ export function openDatabase(filename = ':memory:'): DatabaseSync {
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA foreign_keys = ON;');
   db.exec('PRAGMA busy_timeout = 5000;');
+  // REPLACE deletes the conflicting row; without recursive triggers that
+  // delete bypasses the append-only audit trigger.
+  db.exec('PRAGMA recursive_triggers = ON;');
   migrate(db);
   return db;
 }

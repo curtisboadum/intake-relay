@@ -370,13 +370,17 @@ export function reconcileOutbox(rt: OutboxRuntime, intakeId: string, evidence: E
     ).get(outbox.outbox_id) as any;
     if (!latest) return { ok: false, status: 'DELIVERY_UNKNOWN', attempts, reason_code: 'NO_ATTEMPT' };
 
-    const valid =
+    const plain =
       typeof evidence === 'object' &&
       evidence !== null &&
+      !Array.isArray(evidence) &&
+      (Object.getPrototypeOf(evidence) === Object.prototype || Object.getPrototypeOf(evidence) === null) &&
+      Object.keys(evidence).sort().join(',') === 'attempt,observed_at,outcome';
+    const valid =
+      plain &&
       Number.isInteger(evidence.attempt) &&
       (evidence.outcome === 'delivered' || evidence.outcome === 'not_delivered') &&
-      typeof evidence.observed_at === 'number' &&
-      Number.isFinite(evidence.observed_at);
+      Number.isInteger(evidence.observed_at);
     if (!valid) return { ok: false, status: 'DELIVERY_UNKNOWN', attempts, reason_code: 'INVALID_EVIDENCE' };
     if (evidence.attempt !== Number(latest.attempt_number) || evidence.attempt !== attempts) {
       return { ok: false, status: 'DELIVERY_UNKNOWN', attempts, reason_code: 'EVIDENCE_ATTEMPT_MISMATCH' };

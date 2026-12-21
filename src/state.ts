@@ -75,6 +75,52 @@ function normalizePhone(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
+const MAX_STORED_TEXT = 256;
+const SAFE_CORRELATION = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+
+function boundedText(value: unknown): string {
+  const text = asString(value);
+  const capped = text.length > MAX_STORED_TEXT ? `${text.slice(0, MAX_STORED_TEXT)}...` : text;
+  return capped.replace(EMAIL_PATTERN, '[redacted-email]');
+}
+
+function digestToken(scope: string, value: unknown): string {
+  const text = asString(value);
+  return text ? `${scope}:${hashHex(`${scope}:${text}`).slice(0, 16)}` : '';
+}
+
+function sanitizeCorrelation(value: unknown): string {
+  const text = asString(value);
+  if (!text) return '';
+  return SAFE_CORRELATION.test(text) ? text : `corr_${hashHex(text).slice(0, 16)}`;
+}
+
+function sanitizeEnvelopeForStorage(envelope: unknown, source: string, correlationId: string): string {
+  const env = isObject(envelope) ? envelope : {};
+  const payload = isObject(env.payload) ? env.payload : {};
+  return safeJson({
+    event_id: boundedText(env.event_id),
+    event_type: boundedText(env.event_type),
+    schema_version: boundedText(env.schema_version),
+    occurred_at: boundedText(env.occurred_at),
+    correlation_id: correlationId,
+    idempotency_key: digestToken('idempotency_key', env.idempotency_key),
+    producer: boundedText(env.producer),
+    payload: {
+      name: boundedText(payload.name),
+      email: digestToken('email', normalizeEmail(payload.email)),
+      phone: digestToken('phone', normalizePhone(payload.phone)),
+      company: boundedText(payload.company),
+      source,
+      service_type: boundedText(payload.service_type),
+      message: boundedText(payload.message),
+      urgency: boundedText(payload.urgency),
+      consent: payload.consent === true,
+    },
+  });
+}
+
 function requiresApproval(lead: Record<string, any>): boolean {
   // Policy is derived from the validated enquiry, never from caller flags.
   const text = `${asString(lead.service_type)} ${asString(lead.message)}`;
@@ -229,12 +275,15 @@ export function createRelay(options: RelayOptions = {}): Relay {
     Number.isInteger(options.maxAttempts) && (options.maxAttempts as number) > 0 ? (options.maxAttempts as number) : 3;
   const runtime: OutboxRuntime = { db, now, transport, maxAttempts };
 
-  function blockInvalid(envelope: unknown, rawJson: string, rawHash: string, nowMs: number): ReceiveResult {
+  function blockInvalid(envelope: unknown, rawHash: string, nowMs: number): ReceiveResult {
     const env = isObject(envelope) ? envelope : {};
     const payload = isObject(env.payload) ? env.payload : {};
     const intakeId = `int_${randomUUID()}`;
     const at = nowIso(nowMs);
-    const correlationId = asString(env.correlation_id);
+    const rawSource = asString(payload.source);
+    const source = loadContract().allowed_sources.includes(rawSource) ? rawSource : 'invalid';
+    const correlationId = sanitizeCorrelation(env.correlation_id);
+    const storedJson = sanitizeEnvelopeForStorage(envelope, source, correlationId);
     const rawIdemKey = asString(env.idempotency_key);
     const storedIdemKey = rawIdemKey ? hashHex(`idempotency_key:${rawIdemKey}`) : '';
     transaction(db, () => {
@@ -245,13 +294,13 @@ export function createRelay(options: RelayOptions = {}): Relay {
          VALUES (?, ?, ?, ?, ?, ?, ?, 'RECEIVED', ?, ?, 1, NULL, ?)`,
       ).run(
         intakeId,
-        asString(env.event_id),
+        boundedText(env.event_id),
         storedIdemKey,
         at,
-        asString(payload.source),
-        rawJson,
+        source,
+        storedJson,
         rawHash,
-        asString(env.schema_version) || loadContract().version,
+        /^[0-9A-Za-z.]{1,32}$/.test(asString(env.schema_version)) ? asString(env.schema_version) : loadContract().version,
         correlationId,
         at,
       );
@@ -261,7 +310,7 @@ export function createRelay(options: RelayOptions = {}): Relay {
         action: 'intake.received',
         beforeHash: digest({ intake_id: intakeId, status: 'NONE' }),
         afterHash: digest({ intake_id: intakeId, status: 'RECEIVED', at }),
-        details: { source: asString(payload.source) },
+        details: { source, reason_code: 'VALIDATION_FAILED', raw_hash: rawHash.slice(0, 16) },
         nowMs,
       });
       transition(db, intakeId, {
@@ -291,7 +340,7 @@ export function createRelay(options: RelayOptions = {}): Relay {
         validation = { ok: false, errors: [{ code: 'invalid_input', path: '$' }] };
       }
       if (!validation.ok) {
-        return blockInvalid(envelope, rawJson, rawHash, nowMs);
+        return blockInvalid(envelope, rawHash, nowMs);
       }
 
       const env = envelope as Record<string, any>;
@@ -319,14 +368,43 @@ export function createRelay(options: RelayOptions = {}): Relay {
         }
         if (matched.size === 1) {
           const originalId = [...matched][0];
-          const original = db.prepare('SELECT status, correlation_id FROM intake_events WHERE intake_id = ?')
+          const original = db.prepare('SELECT status, correlation_id, raw_json FROM intake_events WHERE intake_id = ?')
             .get(originalId) as any;
           if (!original) {
             return { intake_id: '', status: 'BLOCKED', duplicate: false, reason_code: 'IDENTITY_CONFLICT' };
           }
+          let originalLead: Record<string, any> = {};
+          try { originalLead = JSON.parse(original.raw_json ?? '{}')?.payload ?? {}; } catch { originalLead = {}; }
+          const supplied = [
+            { scope: 'email', value: email, original: normalizeEmail(originalLead.email) },
+            { scope: 'phone', value: phone, original: normalizePhone(originalLead.phone) },
+          ].filter((c) => c.value !== '');
+          const conflicts = supplied.filter((c) => c.original && c.value !== c.original).map((c) => c.scope);
+          if (conflicts.length > 0) {
+            insertAudit(db, {
+              intakeId: originalId,
+              actor: 'system:ingest',
+              action: 'identity.conflict',
+              beforeHash: digest({ intake_id: originalId, status: original.status }),
+              afterHash: digest({ intake_id: originalId, status: original.status, conflict: true }),
+              details: { reason_code: 'IDENTITY_CONFLICT', conflicting_scopes: conflicts },
+              nowMs,
+            });
+            return { intake_id: '', status: 'BLOCKED', duplicate: false, reason_code: 'IDENTITY_CONFLICT' };
+          }
+          const positiveContact = supplied.some((c) => c.original && c.value === c.original);
           for (const id of identifiers) {
+            const existing = db.prepare('SELECT intake_id FROM idempotency_keys WHERE scope = ? AND key = ?')
+              .get(id.scope, id.key) as any;
+            if (existing) continue;
+            if (id.scope === 'email' || id.scope === 'phone') {
+              const contact = supplied.find((c) => c.scope === id.scope);
+              if (!contact?.original || contact.value !== contact.original) continue;
+            } else if (!positiveContact) {
+              continue;
+            }
             db.prepare(
-              'INSERT OR IGNORE INTO idempotency_keys (key, scope, intake_id, created_at) VALUES (?, ?, ?, ?)',
+              'INSERT INTO idempotency_keys (key, scope, intake_id, created_at) VALUES (?, ?, ?, ?)',
             ).run(id.key, id.scope, originalId, at);
           }
           insertAudit(db, {
@@ -360,7 +438,7 @@ export function createRelay(options: RelayOptions = {}): Relay {
           rawJson,
           rawHash,
           asString(env.schema_version) || loadContract().version,
-          asString(env.correlation_id),
+          sanitizeCorrelation(env.correlation_id),
           needsApproval ? 1 : 0,
           at,
         );
