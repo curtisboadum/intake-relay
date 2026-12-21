@@ -133,7 +133,7 @@ function sanitizeEnvelopeForStorage(envelope: unknown, source: string, correlati
 // Service type alone is enough: a PDF may name water_heater_quote with no body.
 function requiresApproval(lead: Record<string, any>, inferredService = ''): boolean {
   const text = `${asString(lead.service_type)} ${inferredService} ${asString(lead.message)}`;
-  return /quote|quotation|estimate|draft|cost|pricing|price/i.test(text);
+  return /quote|quotation|estimate|draft|cost|pricing|price/i.test(text) || extractWithRules(lead).classification === 'QUOTE_REQUEST';
 }
 
 export function defaultExtract(payload: Record<string, any>): string {
@@ -735,6 +735,14 @@ export function createRelay(options: RelayOptions = {}): Relay {
       const rules = extractWithRules(lead);
       const needsApproval = requiresApproval(lead, rules.extraction.service_type);
 
+      if (rules.classification === 'SPAM') {
+        const rejected = await transaction(db, () => {
+          const result = ingestValidated(snapshot, lead, receivedAt, true);
+          if (!result.result) throw new Error('spam_state_missing');
+          return result.result;
+        });
+        return rejected;
+      }
       const extracted = await extractEnquiry(lead, extractOptions);
       const extraction = normalizeAsyncExtraction(extracted, rules);
       const completedAt = now();

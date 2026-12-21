@@ -1,0 +1,173 @@
+$ node --test tests/paraphrases.test.ts
+✖ NEW_ENQUIRY (7.44225ms)
+✖ QUOTE_REQUEST (1.864708ms)
+✖ SUPPORT (1.836416ms)
+✖ INVOICE_QUERY (1.339792ms)
+✖ PARTNER (1.311625ms)
+✖ SPAM (1.19325ms)
+✔ OTHER (1.185875ms)
+✖ blocked spam does not reach any model (1.760834ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 1
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 157.887667
+
+✖ failing tests:
+
+test at tests/paraphrases.test.ts:8:3
+✖ NEW_ENQUIRY (7.44225ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'OTHER'
+  - 'NEW_ENQUIRY'
+
+      at TestContext.<anonymous> (file://<repo>/tests/paraphrases.test.ts:29:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OTHER',
+    expected: 'NEW_ENQUIRY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/paraphrases.test.ts:8:3
+✖ QUOTE_REQUEST (1.864708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'OTHER'
+  - 'QUOTE_REQUEST'
+
+      at TestContext.<anonymous> (file://<repo>/tests/paraphrases.test.ts:29:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OTHER',
+    expected: 'QUOTE_REQUEST',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/paraphrases.test.ts:8:3
+✖ SUPPORT (1.836416ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NEW_ENQUIRY'
+  - 'SUPPORT'
+
+      at TestContext.<anonymous> (file://<repo>/tests/paraphrases.test.ts:29:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NEW_ENQUIRY',
+    expected: 'SUPPORT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/paraphrases.test.ts:8:3
+✖ INVOICE_QUERY (1.339792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'OTHER'
+  - 'INVOICE_QUERY'
+
+      at TestContext.<anonymous> (file://<repo>/tests/paraphrases.test.ts:29:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OTHER',
+    expected: 'INVOICE_QUERY',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/paraphrases.test.ts:8:3
+✖ PARTNER (1.311625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'OTHER' !== 'PARTNER'
+
+      at TestContext.<anonymous> (file://<repo>/tests/paraphrases.test.ts:29:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'OTHER',
+    expected: 'PARTNER',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/paraphrases.test.ts:8:3
+✖ SPAM (1.19325ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'BLOCKED'
+
+      at TestContext.<anonymous> (file://<repo>/tests/paraphrases.test.ts:20:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/paraphrases.test.ts:41:1
+✖ blocked spam does not reach any model (1.760834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'BLOCKED'
+
+      at TestContext.<anonymous> (file://<repo>/tests/paraphrases.test.ts:56:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

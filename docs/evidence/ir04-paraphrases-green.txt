@@ -1,0 +1,47 @@
+$ node --test tests/paraphrases.test.ts tests/extractors.test.ts tests/pipeline-guard.test.ts tests/pipeline.test.ts
+✔ classifies all seven intents with the exact contract labels (1.813292ms)
+✔ rules extraction is deterministic, contract-valid and keeps provenance (1.750083ms)
+✔ valid structured model output is accepted and the request is fixed and minimal (0.677791ms)
+✔ malformed, schema-breaking or incomplete model output falls back without echoing it (0.487042ms)
+✔ timeouts, including a transport that never resolves, are bounded and retried at most twice (22.614833ms)
+✔ low-confidence output falls back instead of being trusted (0.289041ms)
+✔ prompt injection cannot add score, approval or routing fields (0.163375ms)
+✔ dry run and rules mode never call the transport and CI blocks real access (797.519625ms)
+✔ failed model responses retry at most twice and never surface the failure body (0.22475ms)
+✔ NEW_ENQUIRY (7.713833ms)
+✔ QUOTE_REQUEST (3.401166ms)
+✔ SUPPORT (1.887292ms)
+✔ INVOICE_QUERY (1.367041ms)
+✔ PARTNER (1.300833ms)
+✔ SPAM (0.83375ms)
+✔ OTHER (2.185959ms)
+✔ blocked spam does not reach any model (1.514167ms)
+✔ async transport sees no committed partial state while pending (12.592459ms)
+✔ interrupted async transport leaves no orphan and replay completes once on disk (263.603459ms)
+✔ concurrent async calls still create one task and one notification (2.034625ms)
+✔ conflicting model class cannot change deterministic routing (8.676958ms)
+✔ support, partner and quote keep their priority routes (3.733042ms)
+✔ prototype names never leak into the draft template (3.518ms)
+✔ explicit water heater service classifies as a quote even without quote words (1.364ms)
+✔ state re-exports the canonical deterministic score (0.549709ms)
+✔ quote is gated with a persisted draft and no outbox leak (7.894458ms)
+✔ approval queues the exact persisted draft and the real simulator replays it (4.164916ms)
+✔ simple non-quote acknowledgement queues and delivers normally (3.301667ms)
+✔ spam never sends, even with a quote service type (2.764292ms)
+✔ cost and pricing wording still require approval (24.644917ms)
+✔ water heater quote from an attachment is gated without quote words in the body (2.289292ms)
+✔ routing writes one task and one staff notification with contact-free audit (3.718542ms)
+✔ async rules path keeps the sync public API working (1.854125ms)
+✔ async model failure is retained as fallback with latency and schema_ok (1.700958ms)
+✔ model disagreement is audited while rules protect score and gates (1.644875ms)
+✔ async dedupe does not duplicate drafts, tasks or notifications (12.763917ms)
+✔ async invalid envelope is blocked before extraction runs (1.213708ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1028.819583
+exit=0

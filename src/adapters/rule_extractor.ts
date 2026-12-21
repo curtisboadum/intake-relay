@@ -87,9 +87,23 @@ const INTENT_RULES: ReadonlyArray<readonly [Classification, RegExp]> = [
 
 const ENQUIRY_HINT = /\b(plumber|plumbing|boiler|heating|water|radiator|install|fit|service|appointment|slot|available|visit|maintenance|enquir\w*|inquiry|question)\b/i;
 
+function indirectIntent(text: string): Classification | undefined {
+    const lower = text.toLowerCase();
+    if (/token\s+sale|quick\s+riches|guaranteed\s+profits/i.test(lower)) return 'SPAM';
+    if (/double\s+debit|paid\s+twice|statement\s+error|duplicate\s+payment/i.test(lower)) return 'INVOICE_QUERY';
+    if (/how\s+much|how\s+dear|what\s+do\s+you\s+charge|rough\s+figure|ballpark/i.test(lower)) return 'QUOTE_REQUEST';
+    if (/still\s+dripping|dripping\s+again|needs\s+another\s+visit|still\s+faulty|stopped\s+again/i.test(lower)) return 'SUPPORT';
+    if (/work\s+together|exchange\s+referrals|team\s+up/i.test(lower)) return 'PARTNER';
+    if (/do\s+you\s+cover|new\s+customers|taking\s+on\s+new\s+clients|services\s+available/i.test(lower)) return 'NEW_ENQUIRY';
+    return undefined;
+}
+
 export function classifyEnquiry(payload: Record<string, any>): Classification {
   const message = asString(payload.message);
   const text = `${asString(payload.service_type)} ${message}`;
+  if (INTENT_RULES[0][1].test(text)) return 'SPAM';
+  const cue = indirectIntent(message);
+  if (cue === 'SPAM' || cue === 'INVOICE_QUERY' || cue === 'QUOTE_REQUEST') return cue;
   for (const [label, pattern] of INTENT_RULES) if (pattern.test(text)) return label;
   // An explicit quote service with an attachment reference is a quote even
   // when the body has no quote wording. SPAM above always wins.
@@ -97,6 +111,7 @@ export function classifyEnquiry(payload: Record<string, any>): Classification {
   if (/\b(attach(?:ed|ment)?|document|pdf)\b/i.test(message) && /quote|quotation|estimate/i.test(inferred)) {
     return 'QUOTE_REQUEST';
   }
+  if (cue !== undefined) return cue;
   return ENQUIRY_HINT.test(text) ? 'NEW_ENQUIRY' : 'OTHER';
 }
 
