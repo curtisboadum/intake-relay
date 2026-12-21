@@ -1,0 +1,68 @@
+$ make verify
+bash scripts/verify.sh
+✔ receive issues a token and delivery waits for approval (18.391ms)
+✔ forged and empty tokens are refused without consuming the valid token (2.017916ms)
+✔ expired token is refused (1.262958ms)
+✔ used token cannot be replayed (1.346583ms)
+✔ token from another intake is refused and not consumed (3.127ms)
+✔ rejected intake stays undeliverable (1.382917ms)
+✔ malformed decisions are refused and leave the token unused (1.578ms)
+✔ direct delivery cannot bypass a pending quote (0.980875ms)
+✔ accepted quote audits context and protects rows from update/delete (28.6175ms)
+✔ negative: malformed envelope - empty email object (3.163334ms)
+✔ negative: malformed envelope - invalid phone type (0.581959ms)
+✔ negative: malformed envelope - empty urgency array (0.501875ms)
+✔ negative: malformed envelope - invalid company type (0.36275ms)
+✔ negative: malformed envelope - message with excessive whitespace (0.457625ms)
+✔ negative: unexpected envelope field (0.191458ms)
+✔ negative: wrong event type (0.110834ms)
+✔ negative: invalid occurred_at date format (0.085709ms)
+✔ negative: duplicate idempotency key (0.09ms)
+✔ negative: model output with wrong types (2.624958ms)
+✔ negative: unsupported state transition - DELIVERY_UNKNOWN to RETRY_WAIT (0.725458ms)
+✔ negative: required approval bypass (0.820833ms)
+✔ negative: reject without reason provided (0.28975ms)
+✔ negative: invalid attachment filename path traversal (1.145333ms)
+✔ positive: valid envelope baseline (0.505209ms)
+✔ positive: supported non-retry transition RECEIVED to VALIDATED (0.294417ms)
+✔ positive: valid attachment filename (0.324708ms)
+✔ validateEnvelope rejects invalid Gregorian date (2.647833ms)
+✔ validateEnvelope accepts valid leap day date (0.178958ms)
+✔ validateEnvelope rejects massive metadata (0.194459ms)
+✔ validateEnvelope rejects malformed contact (0.084125ms)
+✔ validateTransition rejects contradictory evidence (0.068125ms)
+✔ validateTransition accepts positive control (0.065417ms)
+✔ validateApproval rejects extraneous field with bypass (0.136959ms)
+✔ validateApproval accepts without bypass (0.078291ms)
+✔ contract exists, parses and declares the canonical structure (12.471083ms)
+✔ transitions are safe and reference declared states and events (0.45275ms)
+✔ fixtures cover a valid enquiry and every required invalid case (19.025375ms)
+✔ valid fixtures pass and invalid fixtures fail for their intended reason (0.86775ms)
+✔ contact policy accepts either email or phone and rejects malformed provided values (0.2435ms)
+✔ optional form fields come from the contract optional list only (0.491041ms)
+✔ generated workflow contract fragment matches the canonical contract (1.142209ms)
+✔ payload and attachment sizes are bounded by the contract limits (0.80475ms)
+✔ approval and reconciliation guards are explicit on both sides (0.327334ms)
+✔ timeout stays DELIVERY_UNKNOWN with no repeat call (11.978291ms)
+✔ fresh confirmed delivery reconciles without a second transport (43.347459ms)
+✔ fresh not_delivered retries only after backoff (14.38225ms)
+✔ retryable failures back off exponentially then dead-letter at max attempts (4.1505ms)
+✔ fatal transport dead-letters immediately (64.228958ms)
+✔ malformed extraction JSON falls back without storing the raw marker (6.815958ms)
+✔ extraction with approval and score fields falls back (1.595917ms)
+✔ same key and event with changed email casing is one intake (6.012667ms)
+✔ new event id and key with the same contact dedupe to the same intake (2.093583ms)
+✔ unrelated valid inputs stay separate (1.914416ms)
+✔ invalid contact is blocked (3.905708ms)
+✔ missing consent is blocked (0.983417ms)
+✔ extra payload fields are blocked before extraction (0.738ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 56
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 378.115
+contract fragment parity: ok
+exit status: 0
