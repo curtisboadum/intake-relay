@@ -1,6 +1,6 @@
 # Demo reproduction
 
-This reproduces the 76-second recorded walkthrough with synthetic data, one Chrome tab and no audio. The walkthrough uses a scripted operator decision, the local delivery simulator and a CRM dry run.
+This reproduces the 76-second recorded walkthrough with synthetic data, one Chrome tab, captions and no narration. The walkthrough uses a scripted operator decision, the local delivery simulator and a CRM dry run.
 
 ## Setup
 
@@ -19,17 +19,21 @@ Open `http://127.0.0.1:15860/` in one tab. Ports 15860 to 15863 must be free. St
 | 1 | 00:00 | Website form for a water heater quote, urgency high, consent unticked | Submit Jordan's leaking-heater enquiry |
 | 2 | 00:06 | Submission stops at the consent box | Tick consent and submit again, which sends a signed request to local n8n |
 | 3 | 00:14 | Quote request awaiting approval, service 35, urgency 20, contacts 15, source 5, consent 15 | Read the 90-point score and the local Qwen3 suggestion |
-| 4 | 00:24 | Approve or reject the test reply | Review the draft, which confirms receipt without a price, and let the script approve it |
+| 4 | 00:24 | Approve or reject the test reply | Read the draft, which confirms receipt without a price, then select **Approve test reply** |
 | 5 | 00:36 | Delivered Test, CRM Dry run | Observe one simulated delivery and the dry-run CRM check |
 | 6 | 00:45 | Draft 1167 ms, scripted approval 22803 ms, first response 23997 ms | Read the three clocks |
-| 7 | 00:54 | Duplicate blocked, one duplicate on the existing record | Submit the same request again and confirm the delivery count stays at one |
-| 8 | 01:04 | Contact details need review | Submit the same email with the alternative phone `+447700900997` and observe HTTP 409 with the record unchanged |
+| 7 | 00:54 | Duplicate blocked, one duplicate on the existing record | Submit the same request again, choose **Replay same request** and look for **Duplicate blocked** with a duplicate count of one |
+| 8 | 01:04 | Contact details need review | Change just the phone to `+447700900997`, submit and look for **Contact details need review** |
+
+The recording makes the step 4 approval with a script. A person following the demo selects **Approve test reply** after reading the draft.
 
 The conflict in step 8 is an identity conflict. The email matches an existing contact but the phone differs. The desk asks the operator to check both values and does not overwrite the record.
 
+The 409 response appears in the [capture log](evidence/ir08-capture.txt) and no delivery counter appears on screen. A separate automated smoke checks SQLite for a single delivery attempt on replay.
+
 ## Capture and metrics
 
-The capture log is [docs/evidence/ir08-capture.txt](evidence/ir08-capture.txt), the narration transcript is [docs/media/transcript.txt](media/transcript.txt) and the interactive recording is [docs/index.html](index.html). The silent video is [docs/media/demo.mp4](media/demo.mp4).
+The capture log is [docs/evidence/ir08-capture.txt](evidence/ir08-capture.txt), the transcript is [docs/media/transcript.txt](media/transcript.txt) and the interactive recording is [docs/index.html](index.html). The silent video is [docs/media/demo.mp4](media/demo.mp4).
 
 Browser marks from the capture, in seconds from the start of the untrimmed recording.
 
@@ -49,6 +53,8 @@ The measured columns for this one run are 1167 ms pipeline, 22803 ms approval wa
 These numbers are one walkthrough. They are not benchmark percentiles and should not be compared with the 21-enquiry runs in [docs/benchmark.json](benchmark.json) or the [timing dashboard](metrics.html).
 
 ## Smoke evidence
+
+Stop the demo with `Ctrl+C` before these commands so the ports are free.
 
 ```bash
 make smoke-n8n
