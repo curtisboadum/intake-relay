@@ -89,3 +89,45 @@ test('positive: valid attachment filename', () => {
   const result = validateAttachment({ filename: 'quote.pdf', content_type: 'application/pdf', bytes: 1024 });
   assert.equal(result.ok, true);
 });
+
+const valid = JSON.parse(readFileSync('fixtures/valid/website-water-heater-quote.json','utf8'));
+
+test('validateEnvelope rejects invalid Gregorian date', () => {
+    const result = validateEnvelope({...valid,occurred_at: '2026-02-30T10:00:00Z'});
+    assert.strictEqual(result.ok, false);
+});
+
+test('validateEnvelope accepts valid leap day date', () => {
+    const result = validateEnvelope({...valid,occurred_at: '2024-02-29T10:00:00Z'});
+    assert.strictEqual(result.ok, true);
+});
+
+test('validateEnvelope rejects massive metadata', () => {
+    const result = validateEnvelope({...valid,producer:'X'.repeat(100000)});
+    assert.strictEqual(result.ok, false);
+});
+
+test('validateEnvelope rejects malformed contact', () => {
+    const result = validateEnvelope({...valid,payload:{...valid.payload,phone:false}});
+    assert.strictEqual(result.ok, false);
+});
+
+test('validateTransition rejects contradictory evidence', () => {
+    const result = validateTransition({from:'DELIVERY_UNKNOWN', event:'delivery.succeeded',to:'DELIVERED_TEST',evidence:{fresh:true,confirmed_delivered:true,confirmed_not_delivered:true}});
+    assert.strictEqual(result.ok, false);
+});
+
+test('validateTransition accepts positive control', () => {
+    const result = validateTransition({from:'DELIVERY_UNKNOWN', event:'delivery.succeeded',to:'DELIVERED_TEST',evidence:{fresh:true,confirmed_delivered:true,confirmed_not_delivered:false}});
+    assert.strictEqual(result.ok, true);
+});
+
+test('validateApproval rejects extraneous field with bypass', () => {
+    const result = validateApproval({approval_id:'a',intake_id:'i',decision:'approved',expires_at:'2099-01-01T00:00:00Z',token_hash:'a'.repeat(64),bypass:true});
+    assert.strictEqual(result.ok, false);
+});
+
+test('validateApproval accepts without bypass', () => {
+    const result = validateApproval({approval_id:'a',intake_id:'i',decision:'approved',expires_at:'2099-01-01T00:00:00Z',token_hash:'a'.repeat(64)});
+    assert.strictEqual(result.ok, true);
+});

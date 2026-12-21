@@ -57,7 +57,7 @@
     { "from": "DELIVERY_QUEUED", "to": "RETRY_WAIT", "event": "retry.scheduled", "reason_required": true },
     { "from": "DELIVERY_QUEUED", "to": "DEAD_LETTER", "event": "dead_lettered", "reason_required": true },
     { "from": "DELIVERY_UNKNOWN", "to": "RETRY_WAIT", "event": "delivery.reconciled", "requires_evidence": ["confirmed_not_delivered", "fresh"], "forbid_evidence": ["confirmed_delivered"] },
-    { "from": "DELIVERY_UNKNOWN", "to": "DELIVERED_TEST", "event": "delivery.succeeded", "requires_evidence": ["confirmed_delivered"] },
+    { "from": "DELIVERY_UNKNOWN", "to": "DELIVERED_TEST", "event": "delivery.succeeded", "requires_evidence": ["confirmed_delivered"], "forbid_evidence": ["confirmed_not_delivered"] },
     { "from": "RETRY_WAIT", "to": "DELIVERY_QUEUED", "event": "delivery.requested" },
     { "from": "RETRY_WAIT", "to": "DEAD_LETTER", "event": "dead_lettered", "reason_required": true }
   ],

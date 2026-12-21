@@ -12,7 +12,13 @@ const err = (code: string, path: string): ValidationError => ({ code, path });
 const isObject = (v: unknown): v is Record<string, any> => typeof v === 'object' && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown) => typeof v === 'string' && v.trim() !== '';
 const matches = (pattern: string, v: unknown) => typeof v === 'string' && new RegExp(pattern).test(v);
-const isTimestamp = (v: unknown, contract: any) => matches(contract.envelope_policy.timestamp_pattern, v) && !Number.isNaN(Date.parse(v as string));
+const isTimestamp = (v: unknown, contract: any) => {
+  if (!matches(contract.envelope_policy.timestamp_pattern, v)) return false;
+  const input = v as string;
+  const expected = input.includes('.') ? input : input.replace(/Z$/, '.000Z');
+  const parsed = new Date(input);
+  return !Number.isNaN(parsed.getTime()) && parsed.toISOString() === expected;
+};
 
 export function loadContract(path = CONTRACT_PATH): any {
   return JSON.parse(readFileSync(path, 'utf8'));
@@ -41,7 +47,7 @@ export function validateEnvelope(input: unknown, contract = loadContract()): Val
   for (const k of contract.optional_fields?.lead ?? []) if (k in p && !nonEmpty(p[k])) errors.push(err('invalid_value', `$.payload.${k}`));
   if (!nonEmpty(p.message)) errors.push(err('invalid_value', '$.payload.message'));
   else if ((p.message as string).length > contract.limits.max_message_chars) errors.push(err('oversize_message', '$.payload.message'));
-  if (Buffer.byteLength(JSON.stringify(p), 'utf8') > contract.limits.max_payload_bytes) errors.push(err('oversize_payload', '$.payload'));
+  if (Buffer.byteLength(JSON.stringify(input), 'utf8') > contract.limits.max_payload_bytes) errors.push(err('oversize_payload', '$.payload'));
   if (!contract.allowed_sources.includes(p.source)) errors.push(err('invalid_source', '$.payload.source'));
   if (p.consent !== true) errors.push(err('missing_consent', '$.payload.consent'));
 
@@ -88,6 +94,7 @@ export function validateApproval(approval: unknown, contract = loadContract(), n
   if (!isObject(approval)) return result([err('invalid_type', '$')]);
   const errors: ValidationError[] = [];
   requireFields(approval, contract.required_fields.approval, '$', errors);
+  for (const k of Object.keys(approval)) if (!contract.required_fields.approval.includes(k)) errors.push(err('extra_field', `$.${k}`));
   for (const k of ['approval_id', 'intake_id']) if (k in approval && !nonEmpty(approval[k])) errors.push(err('invalid_value', `$.${k}`));
   if (!matches(contract.approval_policy.token_hash_pattern, approval.token_hash)) errors.push(err('invalid_token_hash', '$.token_hash'));
   if (!contract.approval_policy.decisions.includes(approval.decision)) errors.push(err('invalid_decision', '$.decision'));

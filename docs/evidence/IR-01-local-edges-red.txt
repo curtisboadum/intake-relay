@@ -1,0 +1,120 @@
+$ node --test tests/contract-negative.test.ts
+✔ negative: malformed envelope - empty email object (1.368125ms)
+✔ negative: malformed envelope - invalid phone type (0.206917ms)
+✔ negative: malformed envelope - empty urgency array (0.1435ms)
+✔ negative: malformed envelope - invalid company type (0.114916ms)
+✔ negative: malformed envelope - message with excessive whitespace (0.119458ms)
+✔ negative: unexpected envelope field (0.0855ms)
+✔ negative: wrong event type (0.084208ms)
+✔ negative: invalid occurred_at date format (0.079542ms)
+✔ negative: duplicate idempotency key (0.088916ms)
+✔ negative: model output with wrong types (0.192625ms)
+✔ negative: unsupported state transition - DELIVERY_UNKNOWN to RETRY_WAIT (0.147583ms)
+✔ negative: required approval bypass (0.074667ms)
+✔ negative: reject without reason provided (0.070958ms)
+✔ negative: invalid attachment filename path traversal (0.119083ms)
+✔ positive: valid envelope baseline (0.073667ms)
+✔ positive: supported non-retry transition RECEIVED to VALIDATED (0.056208ms)
+✔ positive: valid attachment filename (0.088917ms)
+✖ validateEnvelope rejects invalid Gregorian date (0.747375ms)
+✔ validateEnvelope accepts valid leap day date (0.125542ms)
+✖ validateEnvelope rejects massive metadata (0.159542ms)
+✔ validateEnvelope rejects malformed contact (0.072ms)
+✖ validateTransition rejects contradictory evidence (0.104333ms)
+✔ validateTransition accepts positive control (0.057833ms)
+✖ validateApproval rejects extraneous field with bypass (6.124083ms)
+✔ validateApproval accepts without bypass (0.224459ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 21
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.223083
+
+✖ failing tests:
+
+test at tests/contract-negative.test.ts:95:1
+✖ validateEnvelope rejects invalid Gregorian date (0.747375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/tests/contract-negative.test.ts:97:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/contract-negative.test.ts:105:1
+✖ validateEnvelope rejects massive metadata (0.159542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/tests/contract-negative.test.ts:107:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/contract-negative.test.ts:115:1
+✖ validateTransition rejects contradictory evidence (0.104333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/tests/contract-negative.test.ts:117:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/contract-negative.test.ts:125:1
+✖ validateApproval rejects extraneous field with bypass (6.124083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<repo>/tests/contract-negative.test.ts:127:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

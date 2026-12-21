@@ -158,6 +158,9 @@
       "event": "delivery.succeeded",
       "requires_evidence": [
         "confirmed_delivered"
+      ],
+      "forbid_evidence": [
+        "confirmed_not_delivered"
       ]
     },
     {

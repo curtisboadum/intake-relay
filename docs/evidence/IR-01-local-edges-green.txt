@@ -1,0 +1,44 @@
+bash scripts/verify.sh
+✔ negative: malformed envelope - empty email object (2.34775ms)
+✔ negative: malformed envelope - invalid phone type (0.345625ms)
+✔ negative: malformed envelope - empty urgency array (0.162208ms)
+✔ negative: malformed envelope - invalid company type (0.125667ms)
+✔ negative: malformed envelope - message with excessive whitespace (0.124375ms)
+✔ negative: unexpected envelope field (0.106625ms)
+✔ negative: wrong event type (0.098208ms)
+✔ negative: invalid occurred_at date format (0.082917ms)
+✔ negative: duplicate idempotency key (0.093417ms)
+✔ negative: model output with wrong types (0.196916ms)
+✔ negative: unsupported state transition - DELIVERY_UNKNOWN to RETRY_WAIT (0.156125ms)
+✔ negative: required approval bypass (0.089875ms)
+✔ negative: reject without reason provided (0.08025ms)
+✔ negative: invalid attachment filename path traversal (0.127333ms)
+✔ positive: valid envelope baseline (0.081375ms)
+✔ positive: supported non-retry transition RECEIVED to VALIDATED (0.058417ms)
+✔ positive: valid attachment filename (0.067458ms)
+✔ validateEnvelope rejects invalid Gregorian date (0.258166ms)
+✔ validateEnvelope accepts valid leap day date (0.179667ms)
+✔ validateEnvelope rejects massive metadata (0.20225ms)
+✔ validateEnvelope rejects malformed contact (0.076292ms)
+✔ validateTransition rejects contradictory evidence (0.076125ms)
+✔ validateTransition accepts positive control (0.069958ms)
+✔ validateApproval rejects extraneous field with bypass (0.134167ms)
+✔ validateApproval accepts without bypass (0.102166ms)
+✔ contract exists, parses and declares the canonical structure (1.462167ms)
+✔ transitions are safe and reference declared states and events (0.273708ms)
+✔ fixtures cover a valid enquiry and every required invalid case (3.701417ms)
+✔ valid fixtures pass and invalid fixtures fail for their intended reason (1.251417ms)
+✔ contact policy accepts either email or phone and rejects malformed provided values (0.225375ms)
+✔ optional form fields come from the contract optional list only (0.147333ms)
+✔ generated workflow contract fragment matches the canonical contract (1.717167ms)
+✔ payload and attachment sizes are bounded by the contract limits (0.174ms)
+✔ approval and reconciliation guards are explicit on both sides (0.23325ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 34
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 176.356542
+contract fragment parity: ok
