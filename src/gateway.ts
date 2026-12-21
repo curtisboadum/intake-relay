@@ -404,6 +404,21 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     const receipt = (() => {
       try { return JSON.parse(upstream.text); } catch { return null; }
     })();
+    if (
+      isRecord(receipt) &&
+      receipt.intake_id === '' &&
+      receipt.status === 'BLOCKED' &&
+      receipt.duplicate === false &&
+      receipt.reason_code === 'IDENTITY_CONFLICT' &&
+      Object.keys(receipt).every((key) =>
+        ['intake_id', 'status', 'duplicate', 'reason_code', 'resumeUrl'].includes(key),
+      ) &&
+      (receipt.resumeUrl === undefined ||
+        (typeof receipt.resumeUrl === 'string' && receipt.resumeUrl.length <= 2048))
+    ) {
+      clearPendingForEvent(envelope.event_id);
+      throw new HttpError(409, 'IDENTITY_CONFLICT');
+    }
     if (!isRecord(receipt) || !validReceipt(receipt)) {
       clearPendingForEvent(envelope.event_id);
       throw new HttpError(502, 'UPSTREAM_INVALID');

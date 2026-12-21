@@ -923,3 +923,29 @@ test('resume does not retry a finished execution', async (t) => {
   assert.equal(n8n.waitingCalls.length, 1);
   assert.equal(count(gateway, 'SELECT count(*) AS n FROM delivery_attempts'), 0);
 });
+
+test('identity conflict on phone change', async (t) => {
+  const { gateway } = await setup(t);
+  const a = quotePayload();
+  const x = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), a));
+  assert.equal(x.status, 200);
+
+  const b = quotePayload();
+  const y = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), b));
+  assert.equal(y.status, 200);
+
+  const z = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), { ...a, phone: b.phone }));
+  assert.equal(z.status, 409);
+  assert.deepEqual(z.json, { error: 'IDENTITY_CONFLICT' });
+
+  assert.equal(count(gateway, 'SELECT count(*) AS n FROM intake_events'), 2);
+  assert.equal(count(gateway, 'SELECT count(*) AS n FROM delivery_attempts'), 0);
+
+  const w = await apiPost(
+    gateway,
+    '/api/enquiries',
+    enquiryBody(randomUUID(), { ...a, phone: '+447700900997' }),
+  );
+  assert.equal(w.status, 409);
+  assert.deepEqual(w.json, { error: 'IDENTITY_CONFLICT' });
+});

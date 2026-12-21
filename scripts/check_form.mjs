@@ -39,5 +39,12 @@ export async function checkForm(page, url) {
   assert(finalStatus2.match(/DELIVERED TEST/));
   assert((await page.locator('#reject').isVisible()) === false);
 
+  await page.fill('#phone', '+447700900997');
+  await page.click('#submit');
+  await page.getByText('Contact details need review', { exact: true }).waitFor({ timeout: 10000 });
+  assert.match(await page.locator('#error').innerText(), /email and phone/);
+  assert.equal(await page.locator('#result').isVisible(), false);
+  assert.equal(await page.locator('#approve').isVisible(), false);
+
   return { stage: 'DELIVERED_TEST', replay: true, crm: 'DRY_RUN' };
 }

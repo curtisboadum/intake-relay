@@ -16,6 +16,8 @@ async function post(endpoint, data) {
       body: JSON.stringify(data),
       signal: controller.signal,
     });
+    if (endpoint === 'enquiries' && res.status === 409 && (await res.json()).error === 'IDENTITY_CONFLICT')
+      throw new Error('IDENTITY_CONFLICT');
     if (!res.ok) throw new Error('Request failed');
     return await res.json();
   } finally {
@@ -114,6 +116,12 @@ async function run(action) {
   try {
     await action();
   } catch (e) {
+    if (e instanceof Error && e.message === 'IDENTITY_CONFLICT') {
+      error.textContent = 'That email and phone do not match. Check both before sending again.';
+      status.textContent = 'Contact details need review';
+      el('result').hidden = true;
+      return;
+    }
     error.textContent = 'We could not confirm the test result. Check the local workflow before trying again.';
     status.textContent = 'Result unconfirmed';
   } finally {
