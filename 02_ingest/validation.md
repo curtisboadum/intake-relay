@@ -1,8 +1,6 @@
 # Local relay-core HTTP API (IR-05)
 
-`src/server.ts` exposes the completed relay core over HTTP for the n8n workflow.
-It is a private, loopback-only API: there is no CLI, no public listener and no
-n8n workflow or form in this task.
+`src/server.ts` exposes a private loopback HTTP server used by the gateway and both n8n workflows.
 
 ```ts
 startRelayServer({

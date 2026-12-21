@@ -1,0 +1,77 @@
+{
+  "id": "relayErr0001",
+  "name": "Intake Relay - Workflow Errors",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "errorTrigger",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:15860/bridge/errors",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ execution_id: String($json.execution.id) }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "reportError",
+      "name": "HTTP - report workflow error",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RelayBridgeLocal",
+          "name": "Relay local bridge"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP - report workflow error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "meta": {
+    "pipelineGuard": {
+      "fragment": "workflows/contract.fragment.json",
+      "sha256": "2f927211e6a06287684e47e5dad317adfde9d5976ef5cb768dc7210b1c88521b"
+    },
+    "generatedBy": "scripts/generate_n8n_workflows.mjs",
+    "contractVersion": "1.0"
+  },
+  "tags": []
+}

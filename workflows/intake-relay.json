@@ -1,0 +1,513 @@
+{
+  "id": "relayMain0001",
+  "name": "Intake Relay - Local Pipeline",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intake",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhookIntake",
+      "name": "Webhook - signed intake",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "relayIntake001",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RelayBridgeLocal",
+          "name": "Relay local bridge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:15861/intake",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-N8N-Execution",
+              "value": "={{ $execution.id }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "coreIntake",
+      "name": "Relay core - receive intake",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ ({ intake_id: $json.intake_id, status: $json.status, duplicate: $json.duplicate, model_mode: $json.model_mode, reason_code: $json.reason_code, resumeUrl: $execution.resumeUrl }) }}",
+        "options": {}
+      },
+      "id": "respondReceipt",
+      "name": "Respond receipt (no secrets)",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cAwaitStatus",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "AWAITING_APPROVAL",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cAwaitFresh",
+              "leftValue": "={{ $json.duplicate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ifAwaiting",
+      "name": "If - fresh awaiting approval",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "POST",
+        "incomingAuthentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "waitApproval",
+      "name": "Wait - approval resume",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.3,
+      "position": [
+        960,
+        0
+      ],
+      "webhookId": "relayWait00001",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "RelayBridgeLocal",
+          "name": "Relay local bridge"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cResStatus",
+              "leftValue": "={{ $json.body.status }}",
+              "rightValue": "DELIVERY_QUEUED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cResCmd",
+              "leftValue": "={{ $json.body.deliveryCommand !== undefined && $json.body.deliveryCommand !== null && typeof $json.body.deliveryCommand === 'object' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cResId",
+              "leftValue": "={{ $json.body.intake_id }}",
+              "rightValue": "^int_[A-Za-z0-9_-]{1,128}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ifResumeQueue",
+      "name": "If - resumed delivery queued",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1200,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cInitStatus",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "DELIVERY_QUEUED",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cInitFresh",
+              "leftValue": "={{ $json.duplicate }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cInitCmd",
+              "leftValue": "={{ $json.deliveryCommand !== undefined && $json.deliveryCommand !== null && typeof $json.deliveryCommand === 'object' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cInitId",
+              "leftValue": "={{ $json.intake_id }}",
+              "rightValue": "^int_[A-Za-z0-9_-]{1,128}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ifInitialQueue",
+      "name": "If - fresh queued delivery",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        720,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://127.0.0.1:15861/intake/' + (($json.body ?? $json).intake_id) + '/deliver' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify(($json.body ?? $json).deliveryCommand) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "deliverReply",
+      "name": "HTTP - deliver to test core",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cCrmCmd",
+              "leftValue": "={{ $json.crmCommand !== undefined && $json.crmCommand !== null && typeof $json.crmCommand === 'object' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "cCrmId",
+              "leftValue": "={{ $json.intake_id }}",
+              "rightValue": "^int_[A-Za-z0-9_-]{1,128}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "ifCrmCommand",
+      "name": "If - crm command",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ 'http://127.0.0.1:15861/intake/' + $json.intake_id + '/crm-sync' }}",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.crmCommand) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "crmSync",
+      "name": "HTTP - dry-run CRM sync",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1920,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "stopNoRoute",
+      "name": "Stop - no delivery route",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1440,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "content": "IR-05 pipeline guard\nworkflows/contract.fragment.json\nsha256:2f927211e6a06287684e47e5dad317adfde9d5976ef5cb768dc7210b1c88521b\n\n{\n  \"contract\": \"intake-relay.state\",\n  \"version\": \"1.0\",\n  \"states\": [\n    \"RECEIVED\",\n    \"VALIDATED\",\n    \"DUPLICATE\",\n    \"EXTRACTED\",\n    \"CLASSIFIED\",\n    \"SCORED\",\n    \"AWAITING_APPROVAL\",\n    \"APPROVED\",\n    \"REJECTED\",\n    \"DELIVERY_QUEUED\",\n    \"DELIVERED_TEST\",\n    \"DELIVERY_UNKNOWN\",\n    \"RETRY_WAIT\",\n    \"DEAD_LETTER\",\n    \"BLOCKED\"\n  ],\n  \"events\": [\n    \"intake.received\",\n    \"validation.passed\",\n    \"validation.failed\",\n    \"duplicate.detected\",\n    \"extraction.completed\",\n    \"extraction.failed\",\n    \"classification.completed\",\n    \"scoring.completed\",\n    \"approval.requested\",\n    \"approval.approved\",\n    \"approval.rejected\",\n    \"delivery.requested\",\n    \"delivery.succeeded\",\n    \"delivery.unknown\",\n    \"retry.scheduled\",\n    \"dead_lettered\",\n    \"delivery.reconciled\"\n  ],\n  \"transitions\": [\n    {\n      \"from\": \"RECEIVED\",\n      \"to\": \"VALIDATED\",\n      \"event\": \"validation.passed\"\n    },\n    {\n      \"from\": \"RECEIVED\",\n      \"to\": \"BLOCKED\",\n      \"event\": \"validation.failed\",\n      \"reason_required\": true\n    },\n    {\n      \"from\": \"RECEIVED\",\n      \"to\": \"DUPLICATE\",\n      \"event\": \"duplicate.detected\"\n    },\n    {\n      \"from\": \"VALIDATED\",\n      \"to\": \"DUPLICATE\",\n      \"event\": \"duplicate.detected\"\n    },\n    {\n      \"from\": \"VALIDATED\",\n      \"to\": \"EXTRACTED\",\n      \"event\": \"extraction.completed\"\n    },\n    {\n      \"from\": \"VALIDATED\",\n      \"to\": \"BLOCKED\",\n      \"event\": \"extraction.failed\",\n      \"reason_required\": true\n    },\n    {\n      \"from\": \"EXTRACTED\",\n      \"to\": \"CLASSIFIED\",\n      \"event\": \"classification.completed\"\n    },\n    {\n      \"from\": \"EXTRACTED\",\n      \"to\": \"BLOCKED\",\n      \"event\": \"extraction.failed\",\n      \"reason_required\": true\n    },\n    {\n      \"from\": \"CLASSIFIED\",\n      \"to\": \"SCORED\",\n      \"event\": \"scoring.completed\"\n    },\n    {\n      \"from\": \"SCORED\",\n      \"to\": \"AWAITING_APPROVAL\",\n      \"event\": \"approval.requested\",\n      \"guards\": {\n        \"requires_approval\": true\n      }\n    },\n    {\n      \"from\": \"SCORED\",\n      \"to\": \"DELIVERY_QUEUED\",\n      \"event\": \"delivery.requested\",\n      \"guards\": {\n        \"requires_approval\": false\n      }\n    },\n    {\n      \"from\": \"AWAITING_APPROVAL\",\n      \"to\": \"APPROVED\",\n      \"event\": \"approval.approved\"\n    },\n    {\n      \"from\": \"AWAITING_APPROVAL\",\n      \"to\": \"REJECTED\",\n      \"event\": \"approval.rejected\",\n      \"reason_required\": true\n    },\n    {\n      \"from\": \"APPROVED\",\n      \"to\": \"DELIVERY_QUEUED\",\n      \"event\": \"delivery.requested\"\n    },\n    {\n      \"from\": \"DELIVERY_QUEUED\",\n      \"to\": \"DELIVERED_TEST\",\n      \"event\": \"delivery.succeeded\"\n    },\n    {\n      \"from\": \"DELIVERY_QUEUED\",\n      \"to\": \"DELIVERY_UNKNOWN\",\n      \"event\": \"delivery.unknown\"\n    },\n    {\n      \"from\": \"DELIVERY_QUEUED\",\n      \"to\": \"RETRY_WAIT\",\n      \"event\": \"retry.scheduled\",\n      \"reason_required\": true\n    },\n    {\n      \"from\": \"DELIVERY_QUEUED\",\n      \"to\": \"DEAD_LETTER\",\n      \"event\": \"dead_lettered\",\n      \"reason_required\": true\n    },\n    {\n      \"from\": \"DELIVERY_UNKNOWN\",\n      \"to\": \"RETRY_WAIT\",\n      \"event\": \"delivery.reconciled\",\n      \"requires_evidence\": [\n        \"confirmed_not_delivered\",\n        \"fresh\"\n      ],\n      \"forbid_evidence\": [\n        \"confirmed_delivered\"\n      ]\n    },\n    {\n      \"from\": \"DELIVERY_UNKNOWN\",\n      \"to\": \"DELIVERED_TEST\",\n      \"event\": \"delivery.succeeded\",\n      \"requires_evidence\": [\n        \"confirmed_delivered\"\n      ],\n      \"forbid_evidence\": [\n        \"confirmed_not_delivered\"\n      ]\n    },\n    {\n      \"from\": \"RETRY_WAIT\",\n      \"to\": \"DELIVERY_QUEUED\",\n      \"event\": \"delivery.requested\"\n    },\n    {\n      \"from\": \"RETRY_WAIT\",\n      \"to\": \"DEAD_LETTER\",\n      \"event\": \"dead_lettered\",\n      \"reason_required\": true\n    }\n  ],\n  \"required_fields\": {\n    \"envelope\": [\n      \"event_id\",\n      \"event_type\",\n      \"schema_version\",\n      \"occurred_at\",\n      \"correlation_id\",\n      \"idempotency_key\",\n      \"producer\",\n      \"payload\"\n    ],\n    \"lead\": [\n      \"name\",\n      \"email\",\n      \"phone\",\n      \"source\",\n      \"service_type\",\n      \"message\",\n      \"consent\"\n    ],\n    \"extraction\": [\n      \"service_type\",\n      \"urgency\",\n      \"location\",\n      \"summary\",\n      \"confidence\",\n      \"model_mode\"\n    ],\n    \"approval\": [\n      \"approval_id\",\n      \"intake_id\",\n      \"decision\",\n      \"expires_at\",\n      \"token_hash\"\n    ],\n    \"delivery\": [\n      \"intake_id\",\n      \"attempt\",\n      \"destination\",\n      \"mode\",\n      \"status\"\n    ]\n  },\n  \"optional_fields\": {\n    \"lead\": [\n      \"company\",\n      \"urgency\"\n    ]\n  },\n  \"nullable_fields\": {\n    \"extraction\": [\n      \"location\"\n    ]\n  },\n  \"envelope_policy\": {\n    \"accepted_event_types\": [\n      \"intake.received\"\n    ],\n    \"timestamp_pattern\": \"^\\\\d{4}-\\\\d{2}-\\\\d{2}T\\\\d{2}:\\\\d{2}:\\\\d{2}(?:\\\\.\\\\d{3})?Z$\"\n  },\n  \"allowed_sources\": [\n    \"website_form\",\n    \"email\",\n    \"partner_webhook\"\n  ],\n  \"allowed_attachment_types\": [\n    \"application/pdf\",\n    \"text/plain\"\n  ],\n  \"model_modes\": [\n    \"ollama\",\n    \"rules\",\n    \"fallback\"\n  ],\n  \"contact_policy\": {\n    \"require_any\": [\n      \"email\",\n      \"phone\"\n    ],\n    \"formats\": {\n      \"email\": \"^[^\\\\s@]+@[^\\\\s@]+\\\\.[^\\\\s@]+$\",\n      \"phone\": \"^\\\\+[1-9][0-9]{6,14}$\"\n    },\n    \"empty_allowed_when_other_present\": true\n  },\n  \"limits\": {\n    \"max_payload_bytes\": 65536,\n    \"max_message_chars\": 5000,\n    \"max_attachment_bytes\": 10485760\n  },\n  \"approval_policy\": {\n    \"token_hash_pattern\": \"^[a-f0-9]{64}$\",\n    \"single_use\": true,\n    \"decisions\": [\n      \"pending\",\n      \"approved\",\n      \"rejected\"\n    ]\n  },\n  \"invariants\": [\n    \"no delivery transition without approval when requires_approval is true\",\n    \"unique idempotency_key per intake\",\n    \"normalised email or phone required\",\n    \"duplicate returns original intake id and state\",\n    \"rejected/blocked intake never enters delivery queue\",\n    \"approval token single-use and expires\",\n    \"dead-letter/rejected paths have reason_code\",\n    \"model extraction cannot change deterministic score thresholds\",\n    \"delivery timeout becomes DELIVERY_UNKNOWN, not automatic retry\"\n  ]\n}",
+        "height": 720,
+        "width": 760
+      },
+      "id": "stickyContract",
+      "name": "Contract guard note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        520
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook - signed intake": {
+      "main": [
+        [
+          {
+            "node": "Relay core - receive intake",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Relay core - receive intake": {
+      "main": [
+        [
+          {
+            "node": "Respond receipt (no secrets)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond receipt (no secrets)": {
+      "main": [
+        [
+          {
+            "node": "If - fresh awaiting approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - fresh awaiting approval": {
+      "main": [
+        [
+          {
+            "node": "Wait - approval resume",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If - fresh queued delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - approval resume": {
+      "main": [
+        [
+          {
+            "node": "If - resumed delivery queued",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - resumed delivery queued": {
+      "main": [
+        [
+          {
+            "node": "HTTP - deliver to test core",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop - no delivery route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - fresh queued delivery": {
+      "main": [
+        [
+          {
+            "node": "HTTP - deliver to test core",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop - no delivery route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP - deliver to test core": {
+      "main": [
+        [
+          {
+            "node": "If - crm command",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If - crm command": {
+      "main": [
+        [
+          {
+            "node": "HTTP - dry-run CRM sync",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stop - no delivery route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": "relayErr0001",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false,
+    "callerPolicy": "workflowsFromSameOwner",
+    "timezone": "UTC"
+  },
+  "pinData": {},
+  "meta": {
+    "pipelineGuard": {
+      "fragment": "workflows/contract.fragment.json",
+      "sha256": "2f927211e6a06287684e47e5dad317adfde9d5976ef5cb768dc7210b1c88521b"
+    },
+    "generatedBy": "scripts/generate_n8n_workflows.mjs",
+    "contractVersion": "1.0"
+  },
+  "tags": []
+}

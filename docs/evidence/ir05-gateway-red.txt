@@ -30,9 +30,9 @@
 test at tests/gateway.test.ts:287:1
 ✖ startGateway refuses a weak bridge key and non-numeric bridge ports (2.507875ms)
   AssertionError [ERR_ASSERTION]: The input did not match the regular expression /bridgeKey/. Input:
-  
+
   'Error: startGateway is not implemented'
-  
+
       at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:289:3)
       at async Test.run (node:internal/test_runner/test:1409:7)
       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {

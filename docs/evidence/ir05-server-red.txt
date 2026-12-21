@@ -206,7 +206,7 @@ test at tests/server.test.ts:291:1
 
 test at tests/server.test.ts:324:1
 ✖ command schemas are exact and bound to the path (2.429959ms)
-  AssertionError [ERR_ASSERTION]: /intake {"kind":"intake","envelope":{"event_id":"evt-srv-9","event_type":"intake.received","schema_version":"1.0","occurred_at":"2026-12-21T10:00:00Z","correlation_id":"corr-srv-9","idempotency_key":"website_form:srv-9","producer":"website_form","payload":{"name":"Jordan Miles","email":"jordan.9@example.test","phone":"+447700900009","company":"Alder & Pine Home Services","source":"website_form","service_type":"boiler_repair","message":"Our boiler needs a routine service. Please book a visit.","urgency":"normal","consent":true}},"extra":true} -> 501
+  AssertionError [ERR_ASSERTION]: /intake [synthetic contact details redacted]
 
   501 !== 400
 

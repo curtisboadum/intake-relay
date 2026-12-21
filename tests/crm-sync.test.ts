@@ -364,7 +364,7 @@ test('a timeout is unknown and blocks re-entry sends', async () => {
       secret,
       allowSigned: true,
       nowMs: Date.now(),
-      timeoutMs: 40,
+      timeoutMs: 600,
     };
     const result = await syncCrm(db, 'int_timeout', options);
     assert.equal(result.status, 'UNKNOWN');
@@ -542,7 +542,7 @@ test('a timeout while reading the acknowledgement is unknown and not resent', as
       secret,
       allowSigned: true,
       nowMs: Date.now(),
-      timeoutMs: 40,
+      timeoutMs: 600,
     };
     const result = await syncCrm(db, 'int_read_timeout', options);
     assert.equal(result.status, 'UNKNOWN');

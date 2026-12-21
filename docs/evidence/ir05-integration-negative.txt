@@ -1,0 +1,28 @@
+import:credentials temporary header 0
+import:workflow intake-errors.json 0
+import:workflow intake-relay.json 0
+publish:workflow --id=relayErr0001 0
+publish:workflow --id=relayMain0001 0
+n8n 2.50.17 isolated readiness HTTP 200
+Gateway ready
+Unauthenticated webhook refused
+enquiries 400 None None None INVALID_ENQUIRY
+enquiries 200 AWAITING_APPROVAL False None None
+decision 409 None None None DECISION_REJECTED
+status 200 AWAITING_APPROVAL None None None
+decision 200 REJECTED None None None
+decision 409 None None None DECISION_REJECTED
+enquiries 200 DELIVERY_QUEUED False None None
+status 200 DELIVERED_TEST None DRY_RUN None
+enquiries 200 DELIVERED_TEST True None None
+ASSERTIONS PASSED: no consent blocked, forged decision refused, rejection resumed without sending, token replay refused, routine one-contact acknowledgement and case-insensitive duplicate clean.
+Execution counts retained [('relayMain0001', 'success', 'webhook', 3)]
+intake_events [('DELIVERED_TEST', 1), ('REJECTED', 1)]
+extractions [('rules', 2)]
+delivery_attempts [(1,)]
+crm_sync [('DRY_RUN', 1)]
+dead_letters []
+audit_log [('approval.rejected', 1), ('approval.requested', 1), ('classification.completed', 2), ('crm.sync.dry_run', 1), ('delivery.claimed', 1), ('delivery.requested', 1), ('delivery.succeeded', 1), ('duplicate.detected', 1), ('extraction.completed', 2), ('intake.received', 2), ('routing.assigned', 2), ('scoring.completed', 2), ('validation.passed', 2)]
+Version: 2.50.17
+Listeners remaining: []
+Temporary n8n data removed

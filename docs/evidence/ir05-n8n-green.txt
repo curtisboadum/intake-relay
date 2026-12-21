@@ -1,0 +1,33 @@
+✔ startGateway refuses a weak bridge key and non-numeric bridge ports (1.100459ms)
+✔ serves only allowlisted demo assets with a self-only CSP (21.5795ms)
+✔ enforces the literal loopback Host, rejects forwarding and foreign origins, and adds no CORS (7.240125ms)
+✔ api posts require the exact origin, JSON content type and demo header (5.36825ms)
+✔ builds the canonical envelope server-side and forwards a signed wrapper to n8n (9.6815ms)
+✔ keeps the required contact slots, omits an empty company and requires one contact (11.881417ms)
+✔ enforces the exact nine-field payload and true consent (8.244292ms)
+✔ bounds API request bodies (2.132333ms)
+✔ hands the approval token to one browser response only, never twice or concurrently (7.306042ms)
+✔ an accepted decision resumes the waiting execution and never delivers directly (7.338958ms)
+✔ a rejected decision resumes with REJECTED and no delivery command (5.50175ms)
+✔ rejects missing, unsigned or altered signed Wait resume URLs from the bridge (39.035167ms)
+✔ a receipt without an n8n execution id cannot be decided (5.838ms)
+✔ retries only an early Wait 404, then fails explicitly without delivering (170.844042ms)
+✔ bridge errors authenticate, map only a known execution and dead-letter once (7.608334ms)
+✔ forwards smokeFailureEventId to the core behind the bridge (4.169667ms)
+✔ keeps rules mode under CI even when the real model is enabled (5.289125ms)
+✔ status returns the redacted summary plus duplicates, model mode and CRM status without a token (16.220542ms)
+✔ does not follow a redirect from the bridge (3.381125ms)
+✔ the deterministic n8n workflow generator matches the committed JSON (82.312666ms)
+✔ main workflow has the live topology, bindings, settings and loopback limits (1.971583ms)
+✔ error workflow uses the Error Trigger and an authenticated loopback bridge call (0.267042ms)
+✔ gateway retains a signed Wait resume URL, resumes with it and never leaks it (24.0445ms)
+✔ gateway rejects missing, unsigned, foreign and malformed resume URLs and paths (59.090708ms)
+✔ a receipt without an execution id still cannot be decided (4.396417ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 514.470916

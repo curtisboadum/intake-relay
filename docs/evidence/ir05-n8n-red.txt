@@ -1,0 +1,125 @@
+✖ the deterministic n8n workflow generator matches the committed JSON (77.837041ms)
+✖ main workflow has the live topology, bindings, settings and loopback limits (0.423917ms)
+✖ error workflow uses the Error Trigger and an authenticated loopback bridge call (0.148792ms)
+✖ gateway retains a signed Wait resume URL, resumes with it and never leaks it (21.252084ms)
+✖ gateway rejects missing, unsigned, foreign and malformed resume URLs and paths (6.363167ms)
+✔ a receipt without an execution id still cannot be decided (4.905125ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 264.912375
+
+✖ failing tests:
+
+test at tests/n8n.test.ts:68:1
+✖ the deterministic n8n workflow generator matches the committed JSON (77.837041ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/cjs/loader:1607
+    throw err;
+    ^
+
+  Error: Cannot find module '<repo>/scripts/generate_n8n_workflows.mjs'
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1603:15)
+      at wrapResolveFilename (node:internal/modules/cjs/loader:1145:27)
+      at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1169:10)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1196:12)
+      at Module._load (node:internal/modules/cjs/loader:1370:5)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+      at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
+      at node:internal/main/run_main_module:33:47 {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: []
+  }
+
+  Node.js v26.13.1
+
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://<repo>/tests/n8n.test.ts:73:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/n8n.test.ts:77:1
+✖ main workflow has the live topology, bindings, settings and loopback limits (0.423917ms)
+  Error: ENOENT: no such file or directory, open '<repo>/workflows/intake-relay.json'
+      at readFileSync (node:fs:624:20)
+      at readJson (file://<repo>/tests/n8n.test.ts:16:47)
+      at TestContext.<anonymous> (file://<repo>/tests/n8n.test.ts:78:20)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/workflows/intake-relay.json'
+  }
+
+test at tests/n8n.test.ts:265:1
+✖ error workflow uses the Error Trigger and an authenticated loopback bridge call (0.148792ms)
+  Error: ENOENT: no such file or directory, open '<repo>/workflows/intake-errors.json'
+      at readFileSync (node:fs:624:20)
+      at readJson (file://<repo>/tests/n8n.test.ts:16:47)
+      at TestContext.<anonymous> (file://<repo>/tests/n8n.test.ts:266:20)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '<repo>/workflows/intake-errors.json'
+  }
+
+test at tests/n8n.test.ts:493:1
+✖ gateway retains a signed Wait resume URL, resumes with it and never leaks it (21.252084ms)
+  AssertionError [ERR_ASSERTION]: {"error":"UPSTREAM_INVALID"}
+
+  502 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/n8n.test.ts:497:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 502,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/n8n.test.ts:534:1
+✖ gateway rejects missing, unsigned, foreign and malformed resume URLs and paths (6.363167ms)
+  AssertionError [ERR_ASSERTION]: missing
+
+  200 !== 502
+
+      at TestContext.<anonymous> (file://<repo>/tests/n8n.test.ts:620:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 502,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

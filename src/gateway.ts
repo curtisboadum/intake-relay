@@ -23,6 +23,7 @@ const BRIDGE_TIMEOUT_LOCAL_MODEL_MS = 60_000;
 const RESUME_ATTEMPTS = 5;
 const RESUME_DELAY_MS = 25;
 const EXECUTION_ID = /^\d{1,32}$/;
+const RESUME_SIGNATURE = /^[a-f0-9]{64}$/;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const INTAKE_ID = /^int_[A-Za-z0-9_-]{1,128}$/;
 const MODEL_MODES = ['ollama', 'rules', 'fallback'];
@@ -255,6 +256,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   const intakeToExecution = new Map<string, string>();
   const pendingTokens = new Map<string, string>();
   const deliveredTokens = new Set<string>();
+  const resumePaths = new Map<string, string>();
 
   function onReceipt(eventId: string, intakeId: string, executionId?: string): void {
     if (typeof eventId !== 'string' || !eventId.startsWith('evt-')) return;
@@ -343,11 +345,14 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   }
 
   function validReceipt(value: Record<string, any>): boolean {
-    const allowed = ['intake_id', 'status', 'duplicate', 'model_mode', 'reason_code'];
+    const allowed = ['intake_id', 'status', 'duplicate', 'model_mode', 'reason_code', 'resumeUrl'];
     if (!Object.keys(value).every((key) => allowed.includes(key))) return false;
     if (typeof value.intake_id !== 'string' || !INTAKE_ID.test(value.intake_id)) return false;
     if (typeof value.status !== 'string' || value.status.length === 0 || value.status.length > 64) return false;
     if (typeof value.duplicate !== 'boolean') return false;
+    if (value.resumeUrl !== undefined && (typeof value.resumeUrl !== 'string' || value.resumeUrl.length > 2048)) {
+      return false;
+    }
     if (value.model_mode !== undefined && !MODEL_MODES.includes(value.model_mode)) return false;
     if (
       value.reason_code !== undefined &&
@@ -411,6 +416,22 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
         clearPendingForEvent(envelope.event_id);
         throw new HttpError(502, 'UPSTREAM_INVALID');
       }
+      if (receipt.status === 'AWAITING_APPROVAL' && mapped.executionId) {
+        const expectedPrefix = `http://${LOOPBACK}:${options.n8nPort}/webhook-waiting/${mapped.executionId}?signature=`;
+        const resumeUrl = receipt.resumeUrl;
+        if (
+          typeof resumeUrl !== 'string' ||
+          !resumeUrl.startsWith(expectedPrefix) ||
+          !RESUME_SIGNATURE.test(resumeUrl.slice(expectedPrefix.length))
+        ) {
+          clearPendingForEvent(envelope.event_id);
+          throw new HttpError(502, 'UPSTREAM_INVALID');
+        }
+        resumePaths.set(
+          receipt.intake_id,
+          `/webhook-waiting/${mapped.executionId}?signature=${resumeUrl.slice(expectedPrefix.length)}`,
+        );
+      }
       token = claimToken(receipt.intake_id);
     } else if (mapped && mapped.intakeId !== receipt.intake_id) {
       throw new HttpError(502, 'UPSTREAM_INVALID');
@@ -473,14 +494,14 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     });
   }
 
-  async function resumeWaiting(executionId: string, value: Record<string, unknown>): Promise<void> {
+  async function resumeWaiting(resumePath: string, value: Record<string, unknown>): Promise<void> {
     const body = JSON.stringify(value);
     for (let attempt = 1; attempt <= RESUME_ATTEMPTS; attempt += 1) {
       let response: UpstreamResponse;
       try {
         response = await requestLoopback({
           port: options.n8nPort,
-          path: `/webhook-waiting/${executionId}`,
+          path: resumePath,
           headers: { 'content-type': 'application/json', 'x-relay-bridge': bridgeKey },
           body,
           timeoutMs: bridgeTimeoutMs,
@@ -535,7 +556,9 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
 
     const waiting: Record<string, unknown> = { intake_id: intakeId, status: result.status };
     if (isRecord(result.deliveryCommand)) waiting.deliveryCommand = result.deliveryCommand;
-    await resumeWaiting(executionId, waiting);
+    const resumePath = resumePaths.get(intakeId);
+    if (!resumePath) throw new HttpError(502, 'RESUME_FAILED');
+    await resumeWaiting(resumePath, waiting);
     sendJson(res, 200, { intake_id: intakeId, status: result.status });
   }
 

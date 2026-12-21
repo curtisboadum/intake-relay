@@ -94,7 +94,7 @@ The client controls no ID other than its UUID.
 
 n8n forwards the wrapper unchanged to relay-core `/intake` with
 `X-N8N-Execution: <digits>` and returns a receipt
-`{intake_id,status,duplicate,model_mode?,reason_code?}`. The gateway uses
+`{intake_id,status,duplicate,model_mode?,reason_code?,resumeUrl}`. The gateway uses
 `onReceipt(eventId,intakeId,executionId?)` to map the execution to the intake
 and `onApproval(id,token)` to hold the token in memory. The browser response is
 `{intake_id,status,duplicate,model_mode?,approval_token?}` and contains no other
@@ -110,13 +110,17 @@ Body is exactly `{ intake_id }`. It returns the redacted internal
 the latest extraction and `crm_status` from the local `crm_sync` table. It never
 returns an approval token or raw contact data. Unknown ids return `404`.
 
+n8n replies to the local gateway with the receipt and a signed `resumeUrl`. The browser never receives the URL.
+
 ### `POST /api/decision`
+
+Approval or rejection consumes the decision token before the gateway posts to the signed n8n Wait webhook. The gateway accepts only `http://127.0.0.1`, the configured n8n port, the matching numeric execution ID and the single 64-character lowercase hex `signature` query parameter.
 
 Body is exactly `{ intake_id, token, decision: 'approved'|'rejected' }`. A known
 n8n execution is required. The gateway signs `{kind:'approval',…}` and posts it
 to core `/intake/:id/approval`. Only an accepted decision is resumed by posting
 `{intake_id,status,deliveryCommand?}` (never the token) to
-`http://127.0.0.1:<n8nPort>/webhook-waiting/<digits>` with `X-Relay-Bridge`.
+`http://127.0.0.1:<n8nPort>/webhook-waiting/<digits>?signature=<signature>` with `X-Relay-Bridge`.
 An early Wait `404` is retried a bounded number of times; any other failure
 returns an explicit `RESUME_FAILED` error. The gateway never delivers directly.
 The response is `{ intake_id, status }`; the browser polls `/api/status`.
@@ -129,6 +133,8 @@ receipt by execution id and posts the signed
 `{kind:'error',reason:'WORKFLOW_ERROR',intake_id}` command to core `/errors`.
 No arbitrary intake id or error text is accepted. Unknown executions return
 `404`; missing or wrong bridge credentials return `401`.
+
+`n8n@2.50.17` requires the error workflow `relayErr0001` and the main workflow `relayMain0001` to be published locally. Import alone leaves the error trigger inactive and the forced failure has no dead letter. These local steps publish nothing online.
 
 ## Tests
 

@@ -1,0 +1,25 @@
+import:credentials temporary header 0
+import:workflow intake-errors.json 0
+import:workflow intake-relay.json 0
+publish:workflow --id=relayMain0001 0
+n8n 2.50.17 isolated readiness HTTP 200
+Gateway ready
+Unauthenticated webhook refused
+enquiries 200 AWAITING_APPROVAL False None None
+decision 200 DELIVERY_QUEUED None None None
+status 200 DELIVERED_TEST None DRY_RUN None
+enquiries 200 DELIVERED_TEST True None None
+enquiries 502 None None None BRIDGE_FAILED
+Execution counts retained [('relayMain0001', 'error', 'webhook', 1), ('relayMain0001', 'success', 'webhook', 2)]
+Last node Relay core - receive intake
+n8n error The service was not able to process your request
+n8n error The service was not able to process your request
+intake_events [('AWAITING_APPROVAL', 1), ('DELIVERED_TEST', 1)]
+extractions [('rules', 2)]
+delivery_attempts [(1,)]
+crm_sync [('DRY_RUN', 1)]
+dead_letters []
+audit_log [('approval.approved', 1), ('approval.requested', 2), ('classification.completed', 2), ('crm.sync.dry_run', 1), ('delivery.claimed', 1), ('delivery.requested', 1), ('delivery.succeeded', 1), ('duplicate.detected', 1), ('extraction.completed', 2), ('intake.received', 2), ('routing.assigned', 2), ('scoring.completed', 2), ('validation.passed', 2)]
+Version: 2.50.17
+Listeners remaining: []
+Temporary n8n data removed

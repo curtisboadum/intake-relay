@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import type { TestContext } from 'node:test';
 import assert from 'node:assert/strict';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { request as httpRequest } from 'node:http';
@@ -146,6 +146,7 @@ interface WaitingCall {
   raw: string;
   body: any;
   bridge: string | undefined;
+  signed: boolean;
 }
 
 interface FakeN8n {
@@ -157,12 +158,15 @@ interface FakeN8n {
   redirectNextIntake: boolean;
   omitExecution: boolean;
   waitingStatus: (executionId: string, attempt: number) => number;
+  receiptMutation: ((receipt: Record<string, any>, executionId: string, port: number) => void) | null;
   close(): Promise<void>;
 }
 
 async function startFakeN8n(bridgeKey: string, coreUrl: () => string): Promise<FakeN8n> {
   let sequence = 0;
   const waitingAttempts = new Map<string, number>();
+  const signatureFor = (executionId: string) =>
+    createHash('sha256').update(`${bridgeKey}:${executionId}`).digest('hex');
   const fake: FakeN8n = {
     url: '',
     port: 0,
@@ -172,6 +176,7 @@ async function startFakeN8n(bridgeKey: string, coreUrl: () => string): Promise<F
     redirectNextIntake: false,
     omitExecution: false,
     waitingStatus: () => 200,
+    receiptMutation: null,
     close: async () => {},
   };
 
@@ -222,22 +227,30 @@ async function startFakeN8n(bridgeKey: string, coreUrl: () => string): Promise<F
         for (const key of ['intake_id', 'status', 'duplicate', 'model_mode', 'reason_code']) {
           if (forwarded.json && key in forwarded.json) receipt[key] = forwarded.json[key];
         }
+        if (!receipt.duplicate && receipt.status === 'AWAITING_APPROVAL' && executionId) {
+          receipt.resumeUrl = `http://127.0.0.1:${fake.port}/webhook-waiting/${executionId}?signature=${signatureFor(executionId)}`;
+        }
+        fake.receiptMutation?.(receipt, executionId || '5001', fake.port);
         send(res, 200, receipt);
         return;
       }
 
-      const waiting = /^\/webhook-waiting\/(\d{1,32})$/.exec(path);
+      const target = new URL(req.url ?? '/', 'http://127.0.0.1');
+      const waiting = /^\/webhook-waiting\/(\d{1,32})$/.exec(target.pathname);
       if (waiting) {
         if (req.method !== 'POST') return send(res, 405, { error: 'METHOD_NOT_ALLOWED' });
         if (req.headers['x-relay-bridge'] !== bridgeKey) return send(res, 401, { error: 'UNAUTHORIZED' });
         let body: any;
         try { body = JSON.parse(raw); } catch { return send(res, 400, { error: 'INVALID_JSON' }); }
+        const signed = target.search === `?signature=${signatureFor(waiting[1])}`;
         fake.waitingCalls.push({
           executionId: waiting[1],
           raw,
           body,
           bridge: req.headers['x-relay-bridge'] as string | undefined,
+          signed,
         });
+        if (!signed) return send(res, 400, { error: 'INVALID_SIGNATURE' });
         const attempt = (waitingAttempts.get(waiting[1]) ?? 0) + 1;
         waitingAttempts.set(waiting[1], attempt);
         const status = fake.waitingStatus(waiting[1], attempt);
@@ -591,6 +604,7 @@ test('an accepted decision resumes the waiting execution and never delivers dire
   const waiting = n8n.waitingCalls[0];
   assert.equal(waiting.executionId, executionId);
   assert.equal(waiting.bridge, bridgeKey);
+  assert.equal(waiting.signed, true);
   assert.deepEqual(Object.keys(waiting.body).sort(), ['deliveryCommand', 'intake_id', 'status']);
   assert.equal(waiting.body.intake_id, id);
   assert.equal(waiting.body.status, 'DELIVERY_QUEUED');
@@ -625,6 +639,80 @@ test('a rejected decision resumes with REJECTED and no delivery command', async 
   assert.equal(n8n.waitingCalls[0].body.status, 'REJECTED');
   assert.equal(n8n.waitingCalls[0].raw.includes(token), false);
   assert.equal(count(gateway, 'SELECT count(*) AS n FROM outbox'), 0);
+});
+
+test('rejects missing, unsigned or altered signed Wait resume URLs from the bridge', async (t) => {
+  const signature = (key: string, executionId: string) =>
+    createHash('sha256').update(`${key}:${executionId}`).digest('hex');
+  const cases: Array<{
+    name: string;
+    mutate: (receipt: Record<string, any>, executionId: string, port: number, key: string) => void;
+  }> = [
+    { name: 'missing', mutate: (receipt) => { delete receipt.resumeUrl; } },
+    {
+      name: 'unsigned',
+      mutate: (receipt, executionId, port) => {
+        receipt.resumeUrl = `http://127.0.0.1:${port}/webhook-waiting/${executionId}`;
+      },
+    },
+    {
+      name: 'wrong host',
+      mutate: (receipt, executionId, port, key) => {
+        receipt.resumeUrl = `http://localhost:${port}/webhook-waiting/${executionId}?signature=${signature(key, executionId)}`;
+      },
+    },
+    {
+      name: 'wrong port',
+      mutate: (receipt, executionId, port, key) => {
+        receipt.resumeUrl = `http://127.0.0.1:${port + 1}/webhook-waiting/${executionId}?signature=${signature(key, executionId)}`;
+      },
+    },
+    {
+      name: 'credentials',
+      mutate: (receipt, executionId, port, key) => {
+        receipt.resumeUrl = `http://user:pass@127.0.0.1:${port}/webhook-waiting/${executionId}?signature=${signature(key, executionId)}`;
+      },
+    },
+    {
+      name: 'hash',
+      mutate: (receipt, executionId, port, key) => {
+        receipt.resumeUrl = `http://127.0.0.1:${port}/webhook-waiting/${executionId}?signature=${signature(key, executionId)}#x`;
+      },
+    },
+    {
+      name: 'extra query',
+      mutate: (receipt, executionId, port, key) => {
+        receipt.resumeUrl = `http://127.0.0.1:${port}/webhook-waiting/${executionId}?signature=${signature(key, executionId)}&x=1`;
+      },
+    },
+    {
+      name: 'uppercase signature',
+      mutate: (receipt, executionId, port, key) => {
+        receipt.resumeUrl = `http://127.0.0.1:${port}/webhook-waiting/${executionId}?signature=${signature(key, executionId).toUpperCase()}`;
+      },
+    },
+    {
+      name: 'wrong execution',
+      mutate: (receipt, executionId, port, key) => {
+        receipt.resumeUrl = `http://127.0.0.1:${port}/webhook-waiting/${executionId}0?signature=${signature(key, `${executionId}0`)}`;
+      },
+    },
+    {
+      name: 'wrong path',
+      mutate: (receipt, executionId, port, key) => {
+        receipt.resumeUrl = `http://127.0.0.1:${port}/webhook-waiting/${executionId}/extra?signature=${signature(key, executionId)}`;
+      },
+    },
+  ];
+  for (const item of cases) {
+    const { gateway, n8n, bridgeKey } = await setup(t);
+    n8n.receiptMutation = (receipt, executionId, port) => item.mutate(receipt, executionId, port, bridgeKey);
+    const result = await apiPost(gateway, '/api/enquiries', { request_id: randomUUID(), payload: quotePayload() });
+    assert.equal(result.status, 502, item.name);
+    assert.deepEqual(result.json, { error: 'UPSTREAM_INVALID' }, item.name);
+    assert.equal('approval_token' in result.json, false, item.name);
+    assert.equal(n8n.waitingCalls.length, 0, item.name);
+  }
 });
 
 test('a receipt without an n8n execution id cannot be decided', async (t) => {
