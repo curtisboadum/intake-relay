@@ -1,0 +1,13 @@
+$ node --test --test-name-pattern='replay recovery' tests/server.test.ts
+✔ replay recovery rotates the lost approval, invalidates the old token and never delivers by itself (40.068542ms)
+✔ replay recovery rejects unsigned, forged, expired and malformed commands without mutation (17.880125ms)
+✔ replay recovery refuses a mismatched intake and a non-workflow dead letter (108.805125ms)
+✔ replay recovery fails closed without an operator callback and rolls back when it throws (16.97925ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 446.9565

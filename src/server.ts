@@ -2,7 +2,7 @@
 // durable nonce replay protection, redacted internal summaries.
 import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createRelay } from './state.ts';
 import type { ReceiveResult, Relay } from './state.ts';
 import { signPost, verifyPost } from './adapters/signed_post.ts';
@@ -10,6 +10,7 @@ import type { SignedPost } from './adapters/signed_post.ts';
 import { adaptEmail } from './adapters/email.ts';
 import { syncCrm } from './adapters/crm_sync.ts';
 import { recordDeadLetter } from './dead_letter.ts';
+import { issueApproval } from './approval.ts';
 import { digest, insertAudit, nowIso, transaction } from './db.ts';
 import { loadContract } from './contract.ts';
 
@@ -31,6 +32,7 @@ export interface RelayServerOptions {
   allowRealModel?: boolean;
   smokeFailureEventId?: string;
   onApproval?: (intakeId: string, token: string) => void;
+  onReplayApproval?: (intakeId: string, token: string) => void;
   onReceipt?: (eventId: string, intakeId: string, executionId?: string) => void;
 }
 
@@ -147,9 +149,10 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
     throw new TypeError('signingKey must be a Buffer of at least 32 bytes');
   }
   const secret = options.secret;
+  const signingKey = options.signingKey ?? randomBytes(32);
   const relay = createRelay({
     filename: options.filename,
-    signingKey: options.signingKey,
+    signingKey,
     extractOptions: { allowRealModel: options.allowRealModel === true && !process.env.CI },
   });
   ensureServerTables(relay.db);
@@ -339,7 +342,7 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
       return;
     }
 
-    if (path === '/intake' || path === '/email' || path === '/errors') {
+    if (path === '/intake' || path === '/email' || path === '/errors' || path === '/replay') {
       if (method !== 'POST') return methodNotAllowed(res, 'POST');
     }
 
@@ -533,6 +536,84 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
         recorded: outcome.recorded,
         dead_letter_id: outcome.deadLetterId,
       });
+      return;
+    }
+
+    if (path === '/replay') {
+      requireJson(req);
+      const body = parseJsonObject((await readBoundedBody(req, MAX_BODY_BYTES)).toString('utf8'));
+      const wrapper = verifyWrapper(body, nowMs);
+      const command = parseCommand(wrapper);
+      if (
+        !exactKeys(command, ['kind', 'intake_id', 'dead_letter_id', 'decision']) ||
+        command.kind !== 'replay' ||
+        typeof command.intake_id !== 'string' ||
+        command.intake_id.length === 0 ||
+        command.intake_id.length > 128 ||
+        !Number.isSafeInteger(command.dead_letter_id) ||
+        command.dead_letter_id <= 0 ||
+        command.decision !== 'approved'
+      ) {
+        throw new HttpError(400, 'INVALID_COMMAND');
+      }
+      consumeNonce(wrapper, nowMs);
+      if (relay.get(command.intake_id).status === 'NOT_FOUND') throw new HttpError(404, 'NOT_FOUND');
+
+      const onReplayApproval = options.onReplayApproval;
+      const outcome = transaction(relay.db, () => {
+        const intake = relay.db.prepare('SELECT status FROM intake_events WHERE intake_id = ?').get(command.intake_id) as any;
+        if (!intake) throw new HttpError(404, 'NOT_FOUND');
+        const status = String(intake.status);
+        const letter = relay.db.prepare(
+          'SELECT id, intake_id, stage, reason_code, resolved_at FROM dead_letters WHERE id = ?',
+        ).get(command.dead_letter_id) as any;
+        if (!letter) return { ok: false, status, reason_code: 'DEAD_LETTER_NOT_FOUND' };
+        if (String(letter.intake_id) !== command.intake_id) {
+          return { ok: false, status, reason_code: 'INTAKE_MISMATCH' };
+        }
+        if (letter.stage !== 'workflow' || letter.reason_code !== 'WORKFLOW_ERROR') {
+          return { ok: false, status, reason_code: 'WRONG_STAGE' };
+        }
+        if (letter.resolved_at !== null) return { ok: false, status, reason_code: 'ALREADY_RESOLVED' };
+        if (status !== 'AWAITING_APPROVAL') return { ok: false, status, reason_code: 'INVALID_STATE' };
+        const pending = relay.db.prepare(
+          "SELECT approval_id FROM approvals WHERE intake_id = ? AND status = 'pending'",
+        ).get(command.intake_id) as any;
+        if (!pending) return { ok: false, status, reason_code: 'NO_PENDING_APPROVAL' };
+        const draft = relay.db.prepare('SELECT intake_id FROM drafts WHERE intake_id = ?').get(command.intake_id) as any;
+        if (!draft) return { ok: false, status, reason_code: 'DRAFT_MISSING' };
+        const queued = relay.db.prepare('SELECT intake_id FROM outbox WHERE intake_id = ?').get(command.intake_id) as any;
+        if (queued) return { ok: false, status, reason_code: 'OUTBOX_PRESENT' };
+        if (!onReplayApproval) return { ok: false, status, reason_code: 'REPLAY_UNAVAILABLE' };
+
+        const issued = issueApproval(relay.db, {
+          intakeId: command.intake_id,
+          nowMs,
+          signingKey,
+          replacePending: true,
+        });
+        const resolved = relay.db.prepare(
+          'UPDATE dead_letters SET resolved_at = ? WHERE id = ? AND resolved_at IS NULL',
+        ).run(nowIso(nowMs), command.dead_letter_id);
+        if (Number(resolved.changes) !== 1) throw new Error('replay_resolve_conflict');
+
+        insertAudit(relay.db, {
+          intakeId: command.intake_id,
+          actor: 'operator:replay',
+          action: 'workflow.replayed',
+          beforeHash: digest({ intake_id: command.intake_id, dead_letter_id: command.dead_letter_id, resolved: false }),
+          afterHash: digest({ intake_id: command.intake_id, dead_letter_id: command.dead_letter_id, resolved: true }),
+          details: { dead_letter_id: command.dead_letter_id, stage: 'workflow', reason_code: 'WORKFLOW_ERROR' },
+          nowMs,
+        });
+
+        // The private operator callback is the final step. A throw rolls the
+        // rotation, resolution and audit back together.
+        onReplayApproval(command.intake_id, issued.token);
+        return { ok: true, status: 'AWAITING_APPROVAL', dead_letter_id: command.dead_letter_id };
+      });
+
+      sendJson(res, 200, { intake_id: command.intake_id, ...outcome });
       return;
     }
 

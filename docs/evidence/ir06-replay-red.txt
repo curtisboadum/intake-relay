@@ -1,0 +1,87 @@
+$ node --test --test-name-pattern='replay recovery' tests/server.test.ts
+✖ replay recovery rotates the lost approval, invalidates the old token and never delivers by itself (28.129042ms)
+✖ replay recovery rejects unsigned, forged, expired and malformed commands without mutation (5.317708ms)
+✖ replay recovery refuses a mismatched intake and a non-workflow dead letter (10.71175ms)
+✖ replay recovery fails closed without an operator callback and rolls back when it throws (5.041959ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 317.761458
+
+✖ failing tests:
+
+test at tests/server.test.ts:479:1
+✖ replay recovery rotates the lost approval, invalidates the old token and never delivers by itself (28.129042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:485:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:545:1
+✖ replay recovery rejects unsigned, forged, expired and malformed commands without mutation (5.317708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 401
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:550:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:574:1
+✖ replay recovery refuses a mismatched intake and a non-workflow dead letter (10.71175ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:586:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:613:1
+✖ replay recovery fails closed without an operator callback and rolls back when it throws (5.041959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  404 !== 200
+
+      at TestContext.<anonymous> (file://<repo>/tests/server.test.ts:626:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -100,6 +100,53 @@ async function start(t: TestContext, overrides: Partial<RelayServerOptions> = {}
 const count = (server: { relay: { db: any } }, sql: string): number =>
   Number((server.relay.db.prepare(sql).get() as any).n);
 
+function replayState(server: { relay: { db: any } }, id: string) {
+  return {
+    status: server.relay.db.prepare('SELECT status FROM intake_events WHERE intake_id = ?').get(id),
+    approval: server.relay.db.prepare(
+      'SELECT approval_id, status, token_hash, expires_at, decided_at, actor FROM approvals WHERE intake_id = ?',
+    ).get(id),
+    letters: server.relay.db.prepare(
+      'SELECT id, stage, reason_code, resolved_at FROM dead_letters WHERE intake_id = ? ORDER BY id',
+    ).all(id),
+    audits: server.relay.db.prepare(
+      'SELECT actor, action, before_hash, after_hash, details_json FROM audit_log WHERE intake_id = ? ORDER BY audit_id',
+    ).all(id),
+    outbox: server.relay.db.prepare('SELECT outbox_id, status, attempt_count FROM outbox WHERE intake_id = ?').all(id),
+  };
+}
+
+async function awaitingQuoteWithDeadLetter(
+  t: TestContext,
+  overrides: Partial<RelayServerOptions> = {},
+): Promise<{
+  server: Awaited<ReturnType<typeof start>>;
+  id: string;
+  originalToken: string;
+  deadLetterId: number;
+  reissues: Array<{ id: string; token: string }>;
+}> {
+  const approvals: Array<{ id: string; token: string }> = [];
+  const reissues: Array<{ id: string; token: string }> = [];
+  const server = await start(t, {
+    onApproval: (id, token) => approvals.push({ id, token }),
+    onReplayApproval: (id, token) => reissues.push({ id, token }),
+    ...overrides,
+  });
+  const received = await jsonPost(server.url, '/intake', wrapper({ kind: 'intake', envelope: envelope('quote') }));
+  assert.equal(received.json.status, 'AWAITING_APPROVAL');
+  const id = received.json.intake_id as string;
+  const dead = await jsonPost(server.url, '/errors', wrapper({ kind: 'error', intake_id: id, reason: 'WORKFLOW_ERROR' }));
+  assert.equal(dead.status, 200);
+  return {
+    server,
+    id,
+    originalToken: approvals[0].token,
+    deadLetterId: dead.json.dead_letter_id as number,
+    reissues,
+  };
+}
+
 test('health is unauthenticated and reports test mode', async (t) => {
   const server = await start(t);
   const health = await call(server.url, { path: '/health' });
@@ -427,6 +474,178 @@ test('error trigger dead-letters and audits once', async (t) => {
   const status = await call(server.url, { path: `/intakes/${id}`, headers: { authorization: bearer } });
   assert.equal(status.json.status, 'DELIVERY_QUEUED');
   assert.equal((await jsonPost(server.url, '/errors', wrapper({ kind: 'error', intake_id: 'int_missing', reason: 'WORKFLOW_ERROR' }))).status, 404);
+});
+
+test('replay recovery rotates the lost approval, invalidates the old token and never delivers by itself', async (t) => {
+  const { server, id, originalToken, deadLetterId, reissues } = await awaitingQuoteWithDeadLetter(t);
+  const command = { kind: 'replay', intake_id: id, dead_letter_id: deadLetterId, decision: 'approved' };
+  const signed = wrapper(command);
+
+  const replayed = await jsonPost(server.url, '/replay', signed);
+  assert.equal(replayed.status, 200);
+  assert.equal(replayed.json.ok, true);
+  assert.equal(replayed.json.status, 'AWAITING_APPROVAL');
+  assert.equal(replayed.json.dead_letter_id, deadLetterId);
+  assert.equal(replayed.text.includes(originalToken), false);
+  assert.equal(reissues.length, 1);
+  assert.equal(reissues[0].id, id);
+  assert.notEqual(reissues[0].token, originalToken);
+  assert.equal(replayed.text.includes(reissues[0].token), false);
+
+  // Replay resolves the interruption but never approves, queues or delivers.
+  assert.equal(count(server, 'SELECT count(*) AS n FROM outbox'), 0);
+  assert.equal(count(server, 'SELECT count(*) AS n FROM delivery_attempts'), 0);
+  assert.equal(count(server, "SELECT count(*) AS n FROM audit_log WHERE action = 'workflow.replayed'"), 1);
+  assert.equal(count(server, 'SELECT count(*) AS n FROM dead_letters WHERE resolved_at IS NOT NULL'), 1);
+
+  // The lost token is dead.
+  const stale = await jsonPost(
+    server.url,
+    `/intake/${id}/approval`,
+    wrapper({ kind: 'approval', intake_id: id, token: originalToken, decision: 'approved' }),
+  );
+  assert.equal(stale.status, 200);
+  assert.equal(stale.json.ok, false);
+  assert.equal(stale.json.reason_code, 'INVALID_TOKEN');
+
+  // The rotated token works through the ordinary approval path.
+  const approved = await jsonPost(
+    server.url,
+    `/intake/${id}/approval`,
+    wrapper({ kind: 'approval', intake_id: id, token: reissues[0].token, decision: 'approved' }),
+  );
+  assert.equal(approved.status, 200);
+  assert.equal(approved.json.status, 'DELIVERY_QUEUED');
+  const delivered = await jsonPost(server.url, `/intake/${id}/deliver`, approved.json.deliveryCommand);
+  assert.equal(delivered.status, 200);
+  assert.equal(delivered.json.status, 'DELIVERED_TEST');
+  assert.equal(count(server, 'SELECT count(*) AS n FROM delivery_attempts'), 1);
+
+  // The same signed request is a nonce replay; a fresh nonce still cannot
+  // replay an already resolved dead letter.
+  assert.equal((await jsonPost(server.url, '/replay', signed)).status, 401);
+  const again = await jsonPost(server.url, '/replay', wrapper(command));
+  assert.equal(again.status, 200);
+  assert.equal(again.json.ok, false);
+  assert.equal(again.json.reason_code, 'ALREADY_RESOLVED');
+  assert.equal(reissues.length, 1);
+
+  // Audit records the operator action without tokens or customer data.
+  const audits = server.relay.db.prepare(
+    "SELECT actor, details_json FROM audit_log WHERE action = 'workflow.replayed'",
+  ).all() as any[];
+  assert.equal(audits.length, 1);
+  assert.equal(audits[0].actor, 'operator:replay');
+  for (const token of [originalToken, reissues[0].token]) {
+    assert.equal(String(audits[0].details_json).includes(token), false);
+  }
+  assert.equal(String(audits[0].details_json).includes('v1.'), false);
+});
+
+test('replay recovery rejects unsigned, forged, expired and malformed commands without mutation', async (t) => {
+  const { server, id, deadLetterId } = await awaitingQuoteWithDeadLetter(t);
+  const command = { kind: 'replay', intake_id: id, dead_letter_id: deadLetterId, decision: 'approved' };
+  const before = replayState(server, id);
+
+  assert.equal((await jsonPost(server.url, '/replay', wrapper(command, { key: wrongSecret }))).status, 401);
+  assert.equal((await jsonPost(server.url, '/replay', command)).status, 401);
+  assert.equal(
+    (await jsonPost(server.url, '/replay', wrapper(command, { at: Date.now() - 300001 }))).status,
+    401,
+  );
+
+  const malformed = [
+    { ...command, extra: true },
+    { ...command, decision: 'rejected' },
+    { ...command, decision: undefined },
+    { ...command, dead_letter_id: 0 },
+    { ...command, dead_letter_id: -1 },
+    { ...command, dead_letter_id: 1.5 },
+    { ...command, dead_letter_id: '1' },
+    { ...command, kind: 'error' },
+    { kind: 'replay', intake_id: id, dead_letter_id: deadLetterId },
+  ];
+  for (const bad of malformed) {
+    assert.equal((await jsonPost(server.url, '/replay', wrapper(bad))).status, 400, JSON.stringify(bad));
+  }
+  assert.deepEqual(replayState(server, id), before);
+});
+
+test('replay recovery refuses a mismatched intake and a non-workflow dead letter', async (t) => {
+  const { server, id, deadLetterId } = await awaitingQuoteWithDeadLetter(t);
+  const other = await jsonPost(server.url, '/intake', wrapper({ kind: 'intake', envelope: envelope('quote') }));
+  const otherId = other.json.intake_id as string;
+
+  const before = replayState(server, id);
+  const beforeOther = replayState(server, otherId);
+  const mismatched = await jsonPost(
+    server.url,
+    '/replay',
+    wrapper({ kind: 'replay', intake_id: otherId, dead_letter_id: deadLetterId, decision: 'approved' }),
+  );
+  assert.equal(mismatched.status, 200);
+  assert.equal(mismatched.json.ok, false);
+  assert.equal(mismatched.json.reason_code, 'INTAKE_MISMATCH');
+  assert.deepEqual(replayState(server, id), before);
+  assert.deepEqual(replayState(server, otherId), beforeOther);
+
+  const inserted = server.relay.db.prepare(
+    `INSERT INTO dead_letters (intake_id, stage, reason_code, payload_json, created_at, resolved_at)
+     VALUES (?, 'delivery', 'WORKFLOW_ERROR', '{}', ?, NULL)`,
+  ).run(id, new Date().toISOString());
+  const afterInsert = replayState(server, id);
+  const wrongStage = await jsonPost(
+    server.url,
+    '/replay',
+    wrapper({
+      kind: 'replay',
+      intake_id: id,
+      dead_letter_id: Number(inserted.lastInsertRowid),
+      decision: 'approved',
+    }),
+  );
+  assert.equal(wrongStage.status, 200);
+  assert.equal(wrongStage.json.ok, false);
+  assert.equal(wrongStage.json.reason_code, 'WRONG_STAGE');
+  assert.deepEqual(replayState(server, id), afterInsert);
+});
+
+test('replay recovery fails closed without an operator callback and rolls back when it throws', async (t) => {
+  const missing = await awaitingQuoteWithDeadLetter(t, { onReplayApproval: undefined });
+  const before = replayState(missing.server, missing.id);
+  const unavailable = await jsonPost(
+    missing.server.url,
+    '/replay',
+    wrapper({
+      kind: 'replay',
+      intake_id: missing.id,
+      dead_letter_id: missing.deadLetterId,
+      decision: 'approved',
+    }),
+  );
+  assert.equal(unavailable.status, 200);
+  assert.equal(unavailable.json.ok, false);
+  assert.equal(unavailable.json.reason_code, 'REPLAY_UNAVAILABLE');
+  assert.deepEqual(replayState(missing.server, missing.id), before);
+
+  const thrown = await awaitingQuoteWithDeadLetter(t, {
+    onReplayApproval: () => {
+      throw new Error('operator callback failed');
+    },
+  });
+  const beforeThrow = replayState(thrown.server, thrown.id);
+  const failed = await jsonPost(
+    thrown.server.url,
+    '/replay',
+    wrapper({
+      kind: 'replay',
+      intake_id: thrown.id,
+      dead_letter_id: thrown.deadLetterId,
+      decision: 'approved',
+    }),
+  );
+  assert.equal(failed.status, 500);
+  assert.deepEqual(replayState(thrown.server, thrown.id), beforeThrow);
 });
 
 test('smoke failure stores the intake, returns 500 and reports the receipt mapping', async (t) => {

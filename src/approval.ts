@@ -21,6 +21,7 @@ export interface IssueApprovalInput {
   intakeId: string;
   nowMs: number;
   signingKey: Buffer;
+  replacePending?: boolean;
 }
 
 export function issueApproval(db: DatabaseSync, input: IssueApprovalInput): { approvalId: string; token: string } {
@@ -29,7 +30,15 @@ export function issueApproval(db: DatabaseSync, input: IssueApprovalInput): { ap
   const signature = sign(input.signingKey, nonce, input.intakeId, expiresAt).toString('base64url');
   const token = `v1.${nonce}.${signature}`;
   const tokenHash = hashHex(token);
-  const approvalId = `apr_${randomUUID()}`;
+
+  let approvalId = `apr_${randomUUID()}`;
+  if (input.replacePending) {
+    const pending = db.prepare(
+      "SELECT approval_id FROM approvals WHERE intake_id = ? AND status = 'pending'",
+    ).get(input.intakeId) as any;
+    if (!pending) throw new Error('approval_pending_missing');
+    approvalId = String(pending.approval_id);
+  }
 
   const check = validateApproval(
     {
@@ -43,6 +52,14 @@ export function issueApproval(db: DatabaseSync, input: IssueApprovalInput): { ap
     nowIso(input.nowMs),
   );
   if (!check.ok) throw new Error(`approval_invalid:${check.errors.map((e) => e.code).join(',')}`);
+
+  if (input.replacePending) {
+    const update = db.prepare(
+      "UPDATE approvals SET token_hash = ?, expires_at = ? WHERE approval_id = ? AND status = 'pending'",
+    ).run(tokenHash, expiresAt, approvalId);
+    if (Number(update.changes) !== 1) throw new Error('approval_pending_conflict');
+    return { approvalId, token };
+  }
 
   db.prepare(
     `INSERT INTO approvals (approval_id, intake_id, status, token_hash, expires_at, decided_at, actor, created_at)
