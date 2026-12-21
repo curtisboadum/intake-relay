@@ -1,0 +1,51 @@
+$ node --test tests/score.test.ts
+✔ base case: 90 HIGH_INTENT, factors sum check (0.515708ms)
+✔ pound sign amount: score 100 (0.079ms)
+✔ GBP amount: score 100 (0.052292ms)
+✔ normal urgency: 70 NURTURE (0.393417ms)
+✔ only phone with email source normal urgency: 58 NURTURE (0.069375ms)
+✔ unsupported service: 55 NEEDS_REVIEW (0.05025ms)
+✔ missing consent and both contacts empty: 0 UNQUALIFIED (0.048125ms)
+✔ missing consent only: 0 UNQUALIFIED (0.04775ms)
+✔ both contacts empty only: 0 UNQUALIFIED (0.052958ms)
+✔ ignoring caller model fields: score=1 label=arbitrary confidence=0 (0.080041ms)
+✔ empty payload is unqualified (0.0445ms)
+▶ scoreIntake budget factors
+  ✖ should return 10 for valid currency messages (0.826ms)
+  ✔ should return 0 for invalid currency messages (0.058417ms)
+✖ scoreIntake budget factors (1.023959ms)
+ℹ tests 13
+ℹ suites 1
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.112458
+
+✖ failing tests:
+
+test at tests/score.test.ts:123:3
+✖ should return 10 for valid currency messages (0.826ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 10
+
+      at TestContext.<anonymous> (file://<repo>/tests/score.test.ts:126:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 10,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

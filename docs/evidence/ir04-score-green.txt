@@ -1,0 +1,25 @@
+$ node --test tests/score.test.ts
+✔ base case: 90 HIGH_INTENT, factors sum check (0.471ms)
+✔ pound sign amount: score 100 (0.079583ms)
+✔ GBP amount: score 100 (0.046666ms)
+✔ normal urgency: 70 NURTURE (0.096792ms)
+✔ only phone with email source normal urgency: 58 NURTURE (0.063459ms)
+✔ unsupported service: 55 NEEDS_REVIEW (0.046833ms)
+✔ missing consent and both contacts empty: 0 UNQUALIFIED (0.040958ms)
+✔ missing consent only: 0 UNQUALIFIED (0.039333ms)
+✔ both contacts empty only: 0 UNQUALIFIED (0.052833ms)
+✔ ignoring caller model fields: score=1 label=arbitrary confidence=0 (0.081583ms)
+✔ empty payload is unqualified (0.075875ms)
+▶ scoreIntake budget factors
+  ✔ should return 10 for valid currency messages (0.092791ms)
+  ✔ should return 0 for invalid currency messages (0.039208ms)
+✔ scoreIntake budget factors (0.252209ms)
+ℹ tests 13
+ℹ suites 1
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 116.544416
+exit=0
