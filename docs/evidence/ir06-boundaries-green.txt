@@ -1,0 +1,13 @@
+✔ The exact expiry instant is already too late (12.115084ms)
+✔ water-heater-quote-rejection-and-idempotency (3.453958ms)
+✔ intake flow with identity conflict (13.303542ms)
+✔ async ollama classification with ignore instructions (9.394125ms)
+✔ expose_event_blocked (3.546667ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 187.953209

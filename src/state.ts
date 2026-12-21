@@ -83,50 +83,12 @@ function normalizePhone(value: unknown): string {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-const MAX_STORED_TEXT = 256;
 const SAFE_CORRELATION = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
-const EMAIL_PATTERN = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
-
-function boundedText(value: unknown): string {
-  const text = asString(value);
-  const capped = text.length > MAX_STORED_TEXT ? `${text.slice(0, MAX_STORED_TEXT)}...` : text;
-  return capped.replace(EMAIL_PATTERN, '[redacted-email]');
-}
-
-function digestToken(scope: string, value: unknown): string {
-  const text = asString(value);
-  return text ? `${scope}:${hashHex(`${scope}:${text}`).slice(0, 16)}` : '';
-}
 
 function sanitizeCorrelation(value: unknown): string {
   const text = asString(value);
   if (!text) return '';
   return SAFE_CORRELATION.test(text) ? text : `corr_${hashHex(text).slice(0, 16)}`;
-}
-
-function sanitizeEnvelopeForStorage(envelope: unknown, source: string, correlationId: string): string {
-  const env = isObject(envelope) ? envelope : {};
-  const payload = isObject(env.payload) ? env.payload : {};
-  return safeJson({
-    event_id: boundedText(env.event_id),
-    event_type: boundedText(env.event_type),
-    schema_version: boundedText(env.schema_version),
-    occurred_at: boundedText(env.occurred_at),
-    correlation_id: correlationId,
-    idempotency_key: digestToken('idempotency_key', env.idempotency_key),
-    producer: boundedText(env.producer),
-    payload: {
-      name: boundedText(payload.name),
-      email: digestToken('email', normalizeEmail(payload.email)),
-      phone: digestToken('phone', normalizePhone(payload.phone)),
-      company: boundedText(payload.company),
-      source,
-      service_type: boundedText(payload.service_type),
-      message: boundedText(payload.message),
-      urgency: boundedText(payload.urgency),
-      consent: payload.consent === true,
-    },
-  });
 }
 
 // Quote, estimate, draft and now cost/pricing wording all require a human.
@@ -371,8 +333,8 @@ export function createRelay(options: RelayOptions = {}): Relay {
     const at = nowIso(nowMs);
     const rawSource = asString(payload.source);
     const source = loadContract().allowed_sources.includes(rawSource) ? rawSource : 'invalid';
-    const correlationId = sanitizeCorrelation(env.correlation_id);
-    const storedJson = sanitizeEnvelopeForStorage(envelope, source, correlationId);
+    const correlationId = 'blocked_' + hashHex(intakeId).slice(0, 16);
+    const storedJson = safeJson({source, reason_code:'VALIDATION_FAILED'});
     const rawIdemKey = asString(env.idempotency_key);
     const storedIdemKey = rawIdemKey ? hashHex(`idempotency_key:${rawIdemKey}`) : '';
     transaction(db, () => {
@@ -383,13 +345,13 @@ export function createRelay(options: RelayOptions = {}): Relay {
          VALUES (?, ?, ?, ?, ?, ?, ?, 'RECEIVED', ?, ?, 1, NULL, ?)`,
       ).run(
         intakeId,
-        boundedText(env.event_id),
+        'blocked_' + hashHex('event:' + intakeId).slice(0, 32),
         storedIdemKey,
         at,
         source,
         storedJson,
         rawHash,
-        /^[0-9A-Za-z.]{1,32}$/.test(asString(env.schema_version)) ? asString(env.schema_version) : loadContract().version,
+        loadContract().version,
         correlationId,
         at,
       );
@@ -440,7 +402,22 @@ export function createRelay(options: RelayOptions = {}): Relay {
       if (row) matched.add(String(row.intake_id));
     }
     if (matched.size > 1) {
-      return { result: { intake_id: '', status: 'BLOCKED', duplicate: false, reason_code: 'IDENTITY_CONFLICT' } };
+      for (const id of matched) {
+        const original = db.prepare('SELECT status FROM intake_events WHERE intake_id = ?').get(id) as any;
+        if (!original) continue;
+        insertAudit(db, {
+          intakeId: id,
+          actor: 'system:ingest',
+          action: 'identity.conflict',
+          beforeHash: digest({ intake_id: id, status: original.status }),
+          afterHash: digest({ intake_id: id, status: original.status, conflict: true }),
+          details: { reason_code: 'IDENTITY_CONFLICT', matched_count: matched.size },
+          nowMs,
+        });
+      }
+      return {
+        result: { intake_id: '', status: 'BLOCKED', duplicate: false, reason_code: 'IDENTITY_CONFLICT' },
+      };
     }
     if (matched.size === 1) {
       const originalId = [...matched][0];
