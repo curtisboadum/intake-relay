@@ -51,7 +51,7 @@ test('default benchmark is deterministic, offline and reports one measured rules
   const data = runJson([], { ALLOW_REAL_MODEL: undefined, CI: undefined });
   assert.match(data.recorded_at, ISO);
   assert.ok(Math.abs(Date.now() - Date.parse(data.recorded_at)) < 60_000);
-  assert.equal(data.command, 'benchmark');
+  assert.equal(data.command, 'make -s benchmark');
   assert.equal(data.sample_size, 21);
   assert.equal(data.synthetic, true);
   assert.equal(data.model, null);
@@ -124,9 +124,16 @@ test('default benchmark is deterministic, offline and reports one measured rules
   }
 });
 
-test('--ollama under CI is explicitly disabled, never silently substituted', () => {
-  const data = runJson(['--ollama'], { CI: '1', ALLOW_REAL_MODEL: '1' });
-  assert.equal(data.command, 'benchmark --ollama');
+test('--ollama under CI is rejected even with ALLOW_REAL_MODEL=1', () => {
+  const result = run(['--ollama'], { CI: '1', ALLOW_REAL_MODEL: '1' });
+  assert.notEqual(result.status, 0);
+  assert.equal(result.stdout.trim(), '');
+  assert.match(result.stderr, /--ollama/);
+});
+
+test('--simulate-unavailable measures ollama mode with the model explicitly disabled', () => {
+  const data = runJson(['--simulate-unavailable'], { CI: '1', ALLOW_REAL_MODEL: '1' });
+  assert.equal(data.command, 'node scripts/benchmark.ts --simulate-unavailable');
   assert.equal(data.model, null);
   const run = data.runs.ollama;
   assert.ok(run);
@@ -143,6 +150,17 @@ test('--ollama under CI is explicitly disabled, never silently substituted', () 
     assert.equal(row.schema_ok, false);
     assert.equal(row.fallback_reason, 'real_model_disabled');
   }
+
+  // The same explicit simulation outside CI ignores an available opt-in.
+  const outsideCi = runJson(['--simulate-unavailable'], { CI: undefined, ALLOW_REAL_MODEL: '1' });
+  assert.equal(outsideCi.model, null);
+  assert.equal(outsideCi.runs.ollama.advisory_count, 0);
+  assert.equal(outsideCi.runs.ollama.metrics.fallbacks, 18);
+  for (const row of outsideCi.runs.ollama.rows) {
+    if (row.status === 'BLOCKED') continue;
+    assert.equal(row.mode, 'fallback');
+    assert.equal(row.fallback_reason, 'real_model_disabled');
+  }
 });
 
 test('--ollama without the environment opt-in fails before any model call', () => {
@@ -152,9 +170,24 @@ test('--ollama without the environment opt-in fails before any model call', () =
   assert.match(result.stderr, /ALLOW_REAL_MODEL/);
 });
 
-test('unknown arguments fail without emitting JSON', () => {
-  const result = run(['--bogus'], { ALLOW_REAL_MODEL: undefined, CI: undefined });
+test('unknown flags are rejected without echoing the input', () => {
+  const result = run(['--bogus-<script>'], { ALLOW_REAL_MODEL: undefined, CI: undefined });
   assert.notEqual(result.status, 0);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /unknown argument/);
+  assert.ok(!result.stderr.includes('--bogus'));
+  assert.ok(!result.stderr.includes('<script>'));
+});
+
+test('multiple or conflicting flags are rejected', () => {
+  for (const args of [
+    ['--ollama', '--ollama'],
+    ['--simulate-unavailable', '--simulate-unavailable'],
+    ['--ollama', '--simulate-unavailable'],
+  ]) {
+    const result = run(args, { ALLOW_REAL_MODEL: undefined, CI: undefined });
+    assert.notEqual(result.status, 0, args.join(' '));
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /exactly one mode/);
+  }
 });

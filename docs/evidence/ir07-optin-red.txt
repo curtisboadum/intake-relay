@@ -1,0 +1,120 @@
+✖ default benchmark is deterministic, offline and reports one measured rules run (593.940333ms)
+✖ --ollama under CI is rejected even with ALLOW_REAL_MODEL=1 (533.885875ms)
+✖ --simulate-unavailable measures ollama mode with the model explicitly disabled (323.640833ms)
+✔ --ollama without the environment opt-in fails before any model call (283.725708ms)
+✖ unknown flags are rejected without echoing the input (319.296291ms)
+✖ multiple or conflicting flags are rejected (278.404334ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 1
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2716.281334
+
+✖ failing tests:
+
+test at tests/benchmark.test.ts:50:1
+✖ default benchmark is deterministic, offline and reports one measured rules run (593.940333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'benchmark'
+  - 'make -s benchmark'
+
+      at TestContext.<anonymous> (file://<repo>/tests/benchmark.test.ts:54:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'benchmark',
+    expected: 'make -s benchmark',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/benchmark.test.ts:127:1
+✖ --ollama under CI is rejected even with ALLOW_REAL_MODEL=1 (533.885875ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: 0
+      at TestContext.<anonymous> (file://<repo>/tests/benchmark.test.ts:129:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/benchmark.test.ts:134:1
+✖ --simulate-unavailable measures ollama mode with the model explicitly disabled (323.640833ms)
+  AssertionError [ERR_ASSERTION]: benchmark: unknown argument: --simulate-unavailable
+
+
+  1 !== 0
+
+      at runJson (file://<repo>/tests/benchmark.test.ts:23:10)
+      at TestContext.<anonymous> (file://<repo>/tests/benchmark.test.ts:135:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/benchmark.test.ts:173:1
+✖ unknown flags are rejected without echoing the input (319.296291ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert.ok(!result.stderr.includes('--bogus'))
+
+      at TestContext.<anonymous> (file://<repo>/tests/benchmark.test.ts:178:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/benchmark.test.ts:182:1
+✖ multiple or conflicting flags are rejected (278.404334ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /exactly one mode/. Input:
+
+  'benchmark: --ollama requires ALLOW_REAL_MODEL=1\n'
+
+      at TestContext.<anonymous> (file://<repo>/tests/benchmark.test.ts:191:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'benchmark: --ollama requires ALLOW_REAL_MODEL=1\n',
+    expected: /exactly one mode/,
+    operator: 'match',
+    diff: 'simple'
+  }

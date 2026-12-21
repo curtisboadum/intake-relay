@@ -62,10 +62,10 @@ function timelineFor(db: DatabaseSync, intakeId: string): Record<string, string 
   return timeline;
 }
 
-async function measure(mode: 'rules' | 'ollama'): Promise<Run> {
+async function measure(mode: 'rules' | 'ollama', allowRealModel: boolean): Promise<Run> {
   const samples = benchmarkSamples();
   const relay = createRelay({
-    extractOptions: { mode, allowRealModel: mode === 'ollama', timeoutMs: 60_000 },
+    extractOptions: { mode, allowRealModel, timeoutMs: 60_000 },
   });
   const rows: Row[] = [];
   let blocked = 0;
@@ -196,26 +196,42 @@ async function delayScenario(samples: Sample[]): Promise<Metrics> {
 
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
-  const unknown = args.find((arg) => arg !== '--ollama');
-  if (unknown !== undefined) {
-    console.error(`benchmark: unknown argument: ${unknown}`);
+  let ollamaFlags = 0;
+  let simulateFlags = 0;
+  for (const arg of args) {
+    if (arg === '--ollama') ollamaFlags += 1;
+    else if (arg === '--simulate-unavailable') simulateFlags += 1;
+    else {
+      console.error('benchmark: unknown argument');
+      process.exitCode = 1;
+      return;
+    }
+  }
+  if (ollamaFlags > 1 || simulateFlags > 1 || (ollamaFlags > 0 && simulateFlags > 0)) {
+    console.error('benchmark: choose exactly one mode: --ollama or --simulate-unavailable');
     process.exitCode = 1;
     return;
   }
-  const withOllama = args.includes('--ollama');
+  const withOllama = ollamaFlags === 1;
+  const simulated = simulateFlags === 1;
   const ci = Boolean(process.env.CI);
-  if (withOllama && !ci && process.env.ALLOW_REAL_MODEL !== '1') {
-    console.error('benchmark: --ollama requires ALLOW_REAL_MODEL=1');
+  if (withOllama && (ci || process.env.ALLOW_REAL_MODEL !== '1')) {
+    console.error(
+      ci
+        ? 'benchmark: --ollama is not available under CI'
+        : 'benchmark: --ollama requires ALLOW_REAL_MODEL=1',
+    );
     process.exitCode = 1;
     return;
   }
-  const realModel = withOllama && !ci && process.env.ALLOW_REAL_MODEL === '1';
+  const realModel = withOllama;
 
   let digest: string | null = null;
   if (realModel) digest = await modelDigest();
 
-  const runs: { rules: Run; ollama?: Run } = { rules: await measure('rules') };
-  if (withOllama) runs.ollama = await measure('ollama');
+  const runs: { rules: Run; ollama?: Run } = { rules: await measure('rules', false) };
+  if (withOllama) runs.ollama = await measure('ollama', true);
+  if (simulated) runs.ollama = await measure('ollama', false);
 
   if (realModel) {
     const after = await modelDigest();
@@ -227,7 +243,11 @@ async function main(): Promise<void> {
 
   const output = {
     recorded_at: new Date().toISOString(),
-    command: withOllama ? 'benchmark --ollama' : 'benchmark',
+    command: realModel
+      ? 'make -s benchmark-ollama'
+      : simulated
+        ? 'node scripts/benchmark.ts --simulate-unavailable'
+        : 'make -s benchmark',
     hardware: hardware(),
     sample_size: benchmarkSamples().length,
     synthetic: true,

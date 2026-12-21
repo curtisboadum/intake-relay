@@ -1,0 +1,14 @@
+✔ default benchmark is deterministic, offline and reports one measured rules run (258.919334ms)
+✔ --ollama under CI is rejected even with ALLOW_REAL_MODEL=1 (189.915125ms)
+✔ --simulate-unavailable measures ollama mode with the model explicitly disabled (562.66775ms)
+✔ --ollama without the environment opt-in fails before any model call (201.796791ms)
+✔ unknown flags are rejected without echoing the input (203.041125ms)
+✔ multiple or conflicting flags are rejected (576.144625ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2186.499292
