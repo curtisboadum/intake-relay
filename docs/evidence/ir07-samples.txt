@@ -1,0 +1,12 @@
+$ node --test tests/benchmark_samples.test.ts
+Error [ERR_MODULE_NOT_FOUND]: Cannot find module '<repo>/scripts/benchmark_samples.ts' imported from <repo>/tests/benchmark_samples.test.ts
+Before sample loader, exit 1
+✔ 21 synthetic enquiries cover seven intents and keep every quote gated (39.922458ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 184.959417
