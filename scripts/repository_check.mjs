@@ -44,8 +44,13 @@ const PRIVATE_PATH = new RegExp(
 const WINDOWS_PRIVATE_PATH = new RegExp(
   `(?:^|[\\s"'\\\`(:=])[A-Za-z]:${'\\\\'}(?:Users|Documents and Settings)${'\\\\'}[A-Za-z0-9._ -]+${'\\\\'}`,
 );
-const SUSPICIOUS_SCHEMES = new Set(['javascript', 'data', 'vbscript', 'file', 'blob', 'filesystem']);
 const EXTERNAL_SCHEMES = new Set(['http', 'https', 'mailto', 'tel']);
+// Documents whose public URL root differs from their path in the tree. Links
+// are still checked against the files that are actually served.
+const SERVED_DOCUMENTS = new Map([
+  ['demo/form.html', 'demo/form.html'],
+  ['scripts/report/metrics.html', 'docs/metrics.html'],
+]);
 const SCHEME = /^([A-Za-z][A-Za-z0-9+.-]*):/;
 const INLINE_LINK = /!?\[[^\]\n]*\]\(([^)\n]*)\)/g;
 const REFERENCE_LINK = /^\s{0,3}\[[^\]\n]+\]:\s*(\S+)/gm;
@@ -139,7 +144,7 @@ function checkTarget(rel, raw, base, add, prefix) {
   const first = schemeOf(target);
   if (first !== null) {
     if (EXTERNAL_SCHEMES.has(first)) return;
-    if (SUSPICIOUS_SCHEMES.has(first)) add(rel, `${prefix}-unsafe-scheme`);
+    add(rel, `${prefix}-unsafe-scheme`);
     return;
   }
   if (target.startsWith('//')) return;
@@ -156,7 +161,7 @@ function checkTarget(rel, raw, base, add, prefix) {
   const second = schemeOf(path);
   if (second !== null) {
     if (EXTERNAL_SCHEMES.has(second)) return;
-    if (SUSPICIOUS_SCHEMES.has(second)) add(rel, `${prefix}-unsafe-scheme`);
+    add(rel, `${prefix}-unsafe-scheme`);
     return;
   }
   path = path.split(/[?#]/)[0];
@@ -166,11 +171,27 @@ function checkTarget(rel, raw, base, add, prefix) {
     return;
   }
   path = path.replace(/\\/g, '/');
-  if (path.startsWith('/') || /^[A-Za-z]:\//.test(path)) {
+  if (path.startsWith('//')) return;
+  if (/^[A-Za-z]:\//.test(path)) {
     add(rel, `${prefix}-outside-root`);
     return;
   }
-  const resolved = resolve(dirname(resolve(base, rel)), path);
+  const served = SERVED_DOCUMENTS.get(rel);
+  const documentDir = dirname(resolve(base, served ?? rel));
+  if (path.startsWith('/')) {
+    if (served === undefined) {
+      add(rel, `${prefix}-outside-root`);
+      return;
+    }
+    const resolved = resolve(documentDir, path.replace(/^\/+/, ''));
+    if (resolved !== documentDir && !resolved.startsWith(documentDir + sep)) {
+      add(rel, `${prefix}-outside-root`);
+      return;
+    }
+    if (!existsSync(resolved)) add(rel, `${prefix}-missing`);
+    return;
+  }
+  const resolved = resolve(documentDir, path);
   if (resolved !== base && !resolved.startsWith(base + sep)) {
     add(rel, `${prefix}-outside-root`);
     return;

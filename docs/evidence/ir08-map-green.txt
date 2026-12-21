@@ -1,0 +1,30 @@
+✔ a valid tiny fixture has no findings (3.035875ms)
+✔ markdown links with encoding and traversal never resolve outside (5.208375ms)
+✔ markdown code spans, fences, anchors and http links are ignored (0.505667ms)
+✔ html local references are checked for href src and poster (1.009917ms)
+✔ suspicious url schemes are rejected in markdown and html (0.555333ms)
+✔ unsupported schemes are rejected in every document type (0.681083ms)
+✔ the demo form maps root-local absolute references under demo (0.91725ms)
+✔ the demo form reports a missing root-local asset (0.630833ms)
+✔ the demo form rejects traversal above its public root (0.679292ms)
+✔ the metrics template resolves references against the generated page (1.013208ms)
+✔ the metrics template reports a missing generated asset (0.77275ms)
+✔ the metrics template rejects traversal above the served root (0.967417ms)
+✔ split fake secrets are detected and never echoed (0.674458ms)
+✔ real env files are flagged but examples are not (0.650084ms)
+✔ embedded private filesystem paths are flagged (0.69075ms)
+✔ binary files are skipped (0.373333ms)
+✔ git metadata is ignored (0.450666ms)
+✔ the checker and this test file do not flag themselves (0.231792ms)
+✔ the cli fails closed when tracked files cannot be listed (76.947666ms)
+✔ the cli accepts a clean staged mini repository (117.186125ms)
+✔ the cli requires the documentation set (108.290917ms)
+✔ the cli reports only paths and check names (112.187625ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 542.257542

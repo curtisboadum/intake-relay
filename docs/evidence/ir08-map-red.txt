@@ -1,0 +1,139 @@
+✔ a valid tiny fixture has no findings (3.070792ms)
+✔ markdown links with encoding and traversal never resolve outside (5.100959ms)
+✔ markdown code spans, fences, anchors and http links are ignored (0.482ms)
+✔ html local references are checked for href src and poster (1.051542ms)
+✔ suspicious url schemes are rejected in markdown and html (0.591667ms)
+✖ unsupported schemes are rejected in every document type (1.214708ms)
+✖ the demo form maps root-local absolute references under demo (0.921625ms)
+✖ the demo form reports a missing root-local asset (0.786667ms)
+✔ the demo form rejects traversal above its public root (0.767375ms)
+✖ the metrics template resolves references against the generated page (1.162583ms)
+✔ the metrics template reports a missing generated asset (0.933667ms)
+✔ the metrics template rejects traversal above the served root (1.082625ms)
+✔ split fake secrets are detected and never echoed (0.746916ms)
+✔ real env files are flagged but examples are not (0.504875ms)
+✔ embedded private filesystem paths are flagged (0.57975ms)
+✔ binary files are skipped (0.350792ms)
+✔ git metadata is ignored (0.431542ms)
+✔ the checker and this test file do not flag themselves (0.21625ms)
+✔ the cli fails closed when tracked files cannot be listed (77.827166ms)
+✔ the cli accepts a clean staged mini repository (107.864416ms)
+✔ the cli requires the documentation set (105.787458ms)
+✔ the cli reports only paths and check names (113.28325ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 18
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 532.244083
+
+✖ failing tests:
+
+test at tests/repository_check.test.ts:149:1
+✖ unsupported schemes are rejected in every document type (1.214708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'data.html:html-reference-unsafe-scheme',
+      'file.md:markdown-link-unsafe-scheme',
+  -   'ftp.md:markdown-link-unsafe-scheme'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/tests/repository_check.test.ts:154:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'data.html:html-reference-unsafe-scheme', 'file.md:markdown-link-unsafe-scheme' ],
+    expected: [ 'data.html:html-reference-unsafe-scheme', 'file.md:markdown-link-unsafe-scheme', 'ftp.md:markdown-link-unsafe-scheme' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/repository_check.test.ts:161:1
+✖ the demo form maps root-local absolute references under demo (0.921625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     check: 'html-reference-outside-root',
+  +     path: 'demo/form.html'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/tests/repository_check.test.ts:175:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { path: 'demo/form.html', check: 'html-reference-outside-root' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/repository_check.test.ts:181:1
+✖ the demo form reports a missing root-local asset (0.786667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'demo/form.html:html-reference-outside-root'
+  -   'demo/form.html:html-reference-missing'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/tests/repository_check.test.ts:185:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'demo/form.html:html-reference-outside-root' ],
+    expected: [ 'demo/form.html:html-reference-missing' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/repository_check.test.ts:203:1
+✖ the metrics template resolves references against the generated page (1.162583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   {
+  +     check: 'html-reference-missing',
+  +     path: 'scripts/report/metrics.html'
+  +   }
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/tests/repository_check.test.ts:208:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { path: 'scripts/report/metrics.html', check: 'html-reference-missing' } ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

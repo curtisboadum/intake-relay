@@ -146,6 +146,96 @@ test('suspicious url schemes are rejected in markdown and html', (t) => {
   ]);
 });
 
+test('unsupported schemes are rejected in every document type', (t) => {
+  const root = fixture(t);
+  write(root, 'file.md', '[x](file:///etc/passwd)');
+  write(root, 'data.html', '<img src="data:image/png;base64,AAAA">');
+  write(root, 'ftp.md', '[x](ftp://example.test/x)');
+  assert.deepEqual(findings(checkRepository(root, ['file.md', 'data.html', 'ftp.md'])), [
+    'data.html:html-reference-unsafe-scheme',
+    'file.md:markdown-link-unsafe-scheme',
+    'ftp.md:markdown-link-unsafe-scheme',
+  ]);
+});
+
+test('the demo form maps root-local absolute references under demo', (t) => {
+  const root = fixture(t);
+  write(
+    root,
+    'demo/form.html',
+    [
+      '<link rel="stylesheet" href="/style.css">',
+      '<img src="/heater.svg" alt="">',
+      '<script type="module" src="/form.js"></script>',
+    ].join('\n'),
+  );
+  write(root, 'demo/style.css', 'body {}\n');
+  write(root, 'demo/heater.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>\n');
+  write(root, 'demo/form.js', 'export {};\n');
+  assert.deepEqual(
+    checkRepository(root, ['demo/form.html', 'demo/style.css', 'demo/heater.svg', 'demo/form.js']),
+    [],
+  );
+});
+
+test('the demo form reports a missing root-local asset', (t) => {
+  const root = fixture(t);
+  write(root, 'demo/form.html', '<img src="/heater.svg" alt="">\n');
+  write(root, 'demo/style.css', 'body {}\n');
+  assert.deepEqual(findings(checkRepository(root, ['demo/form.html', 'demo/style.css'])), [
+    'demo/form.html:html-reference-missing',
+  ]);
+});
+
+test('the demo form rejects traversal above its public root', (t) => {
+  const root = fixture(t);
+  write(
+    root,
+    'demo/form.html',
+    ['<img src="/../secret.svg" alt="">', '<img src="/%2e%2e/secret.svg" alt="">'].join('\n'),
+  );
+  write(root, 'secret.svg', '<svg/>\n');
+  assert.deepEqual(findings(checkRepository(root, ['demo/form.html', 'secret.svg'])), [
+    'demo/form.html:html-reference-outside-root',
+  ]);
+});
+
+test('the metrics template resolves references against the generated page', (t) => {
+  const root = fixture(t);
+  write(root, 'scripts/report/metrics.html', '<a href="benchmark.json">Run data</a>\n');
+  write(root, 'docs/metrics.html', '<a href="benchmark.json">Run data</a>\n');
+  write(root, 'docs/benchmark.json', '{}\n');
+  assert.deepEqual(
+    checkRepository(root, [
+      'scripts/report/metrics.html',
+      'docs/metrics.html',
+      'docs/benchmark.json',
+    ]),
+    [],
+  );
+});
+
+test('the metrics template reports a missing generated asset', (t) => {
+  const root = fixture(t);
+  write(root, 'scripts/report/metrics.html', '<a href="benchmark.json">Run data</a>\n');
+  write(root, 'docs/metrics.html', '<p>generated</p>\n');
+  assert.deepEqual(
+    findings(checkRepository(root, ['scripts/report/metrics.html', 'docs/metrics.html'])),
+    ['scripts/report/metrics.html:html-reference-missing'],
+  );
+});
+
+test('the metrics template rejects traversal above the served root', (t) => {
+  const root = fixture(t);
+  write(root, 'scripts/report/metrics.html', '<a href="/%2e%2e/secret.json">s</a>\n');
+  write(root, 'docs/metrics.html', '');
+  write(root, 'secret.json', '{}\n');
+  assert.deepEqual(
+    findings(checkRepository(root, ['scripts/report/metrics.html', 'docs/metrics.html', 'secret.json'])),
+    ['scripts/report/metrics.html:html-reference-outside-root'],
+  );
+});
+
 test('split fake secrets are detected and never echoed', (t) => {
   const root = fixture(t);
   const fakeGithub = ['ghp', '_', 'A1b2C3d4'.repeat(5)].join('');
