@@ -1,0 +1,13 @@
+$ node --test tests/delivery-sim.test.ts
+✔ send returns success and handles retries (9.040458ms)
+✔ idempotency on same outbox_id with different reply (0.298ms)
+✔ invalid jobs return fatal (0.289416ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.163959
+exit=0

@@ -1,0 +1,16 @@
+$ node --test tests/pdf.test.ts
+✔ extractPdf handles valid quote PDF (32.978166ms)
+✔ extractPdf handles image-only scan PDF (15.597958ms)
+✔ extractPdf handles invalid non-PDF buffer (0.233917ms)
+✔ extractPdf handles corrupt PDF header (15.079667ms)
+✔ extractPdf handles oversized attachment (0.256458ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 193.026917
+exit=0
+pdftotext version 26.07.0

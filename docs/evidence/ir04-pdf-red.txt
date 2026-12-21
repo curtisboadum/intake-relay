@@ -1,0 +1,125 @@
+$ node --test tests/pdf.test.ts
+✖ extractPdf handles valid quote PDF (0.634709ms)
+✖ extractPdf handles image-only scan PDF (0.28375ms)
+✖ extractPdf handles invalid non-PDF buffer (0.087666ms)
+✖ extractPdf handles corrupt PDF header (0.140833ms)
+✖ extractPdf handles oversized attachment (0.315125ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 151.919
+
+✖ failing tests:
+
+test at tests/pdf.test.ts:8:1
+✖ extractPdf handles valid quote PDF (0.634709ms)
+  AssertionError [ERR_ASSERTION]: Expected ok to be true for valid quote
+      at TestContext.<anonymous> (file://<repo>/tests/pdf.test.ts:10:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/pdf.test.ts:16:1
+✖ extractPdf handles image-only scan PDF (0.28375ms)
+  AssertionError [ERR_ASSERTION]: Expected code to be OCR_UNSUPPORTED
+  + actual - expected
+
+  + 'UNIMPLEMENTED'
+  - 'OCR_UNSUPPORTED'
+
+      at TestContext.<anonymous> (file://<repo>/tests/pdf.test.ts:19:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'UNIMPLEMENTED',
+    expected: 'OCR_UNSUPPORTED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pdf.test.ts:23:1
+✖ extractPdf handles invalid non-PDF buffer (0.087666ms)
+  AssertionError [ERR_ASSERTION]: Expected code to be INVALID_PDF
+  + actual - expected
+
+  + 'UNIMPLEMENTED'
+  - 'INVALID_PDF'
+
+      at TestContext.<anonymous> (file://<repo>/tests/pdf.test.ts:26:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'UNIMPLEMENTED',
+    expected: 'INVALID_PDF',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pdf.test.ts:30:1
+✖ extractPdf handles corrupt PDF header (0.140833ms)
+  AssertionError [ERR_ASSERTION]: Expected code to be INVALID_PDF
+  + actual - expected
+
+  + 'UNIMPLEMENTED'
+  - 'INVALID_PDF'
+
+      at TestContext.<anonymous> (file://<repo>/tests/pdf.test.ts:33:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'UNIMPLEMENTED',
+    expected: 'INVALID_PDF',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pdf.test.ts:37:1
+✖ extractPdf handles oversized attachment (0.315125ms)
+  AssertionError [ERR_ASSERTION]: Expected code to be OVERSIZE_ATTACHMENT
+  + actual - expected
+
+  + 'UNIMPLEMENTED'
+  - 'OVERSIZE_ATTACHMENT'
+
+      at TestContext.<anonymous> (file://<repo>/tests/pdf.test.ts:40:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'UNIMPLEMENTED',
+    expected: 'OVERSIZE_ATTACHMENT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

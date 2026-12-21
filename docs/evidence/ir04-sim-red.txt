@@ -1,0 +1,82 @@
+$ node --test tests/delivery-sim.test.ts
+✖ send returns success and handles retries (2.134041ms)
+✖ idempotency on same outbox_id with different reply (0.254833ms)
+✖ invalid jobs return fatal (0.242458ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 171.974209
+
+✖ failing tests:
+
+test at tests/delivery-sim.test.ts:8:1
+✖ send returns success and handles retries (2.134041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unimplemented'
+  - 'success'
+
+      at TestContext.<anonymous> (file://<repo>/tests/delivery-sim.test.ts:13:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unimplemented',
+    expected: 'success',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-sim.test.ts:24:1
+✖ idempotency on same outbox_id with different reply (0.254833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unimplemented'
+  - 'success'
+
+      at TestContext.<anonymous> (file://<repo>/tests/delivery-sim.test.ts:29:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unimplemented',
+    expected: 'success',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/delivery-sim.test.ts:39:1
+✖ invalid jobs return fatal (0.242458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'unimplemented'
+  - 'fatal'
+
+      at TestContext.<anonymous> (file://<repo>/tests/delivery-sim.test.ts:56:16)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'unimplemented',
+    expected: 'fatal',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit=1

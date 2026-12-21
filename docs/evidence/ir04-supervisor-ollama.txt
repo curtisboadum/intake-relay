@@ -1,0 +1,15 @@
+$ make smoke-ollama
+DEVELOPER_DIR=/Library/Developer/CommandLineTools ALLOW_REAL_MODEL=1 node scripts/smoke_ollama.ts
+model: qwen3:4b
+digest: unavailable
+validated: true
+latency_ms: 1176
+exit=0
+$ CI=true make smoke-ollama (denial expected)
+DEVELOPER_DIR=/Library/Developer/CommandLineTools ALLOW_REAL_MODEL=1 node scripts/smoke_ollama.ts
+smoke-ollama: no real model success (real_model_disabled)
+make: *** [smoke-ollama] Error 1
+exit=2
+$ node scripts/smoke_ollama.ts (denial expected)
+smoke-ollama: opt-in required; run make smoke-ollama
+exit=2
