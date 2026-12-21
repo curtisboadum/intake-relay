@@ -6,7 +6,7 @@ Synthetic enquiries from a website form, email or partner webhook, plus approval
 
 ## Process
 
-The pipeline is contract-validated intake, extraction and classification, deterministic scoring, human approval where required, test-mode delivery and CRM sync. IR-01 establishes the state contract, reusable validator, fixtures and generated n8n contract fragment. IR-04 segment A adds rules-first extraction, exact intent labels and the bounded, opt-in local model adapter.
+The pipeline is contract-validated intake, extraction and classification, deterministic scoring, human approval where required, test-mode delivery and CRM sync. IR-01 establishes the state contract, reusable validator, fixtures and generated n8n contract fragment. IR-04 segment A adds rules-first extraction, exact intent labels and the bounded, opt-in local model adapter. IR-04 also adds the offline email adapter in `02_ingest/email.md`, which converts synthetic inbound mail with one bounded PDF attachment into a validated envelope.
 
 ## Outputs
 

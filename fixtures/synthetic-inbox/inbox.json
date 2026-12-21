@@ -1,0 +1,38 @@
+{
+  "mailbox": "synthetic-inbox@example.test",
+  "note": "Entirely synthetic inbound mail. No network, no real mailbox.",
+  "messages": [
+    {
+      "event_id": "evt-mail-001",
+      "correlation_id": "corr-mail-001",
+      "idempotency_key": "email:mail-001",
+      "occurred_at": "2026-12-21T09:00:00.000Z",
+      "name": "Jordan Miles",
+      "email": "jordan.miles@example.test",
+      "phone": "+447700900101",
+      "consent": true,
+      "subject": "Quote request",
+      "text": "I live in York. Please look at the attached note and call me this afternoon.",
+      "attachments": [
+        {
+          "filename": "quote.pdf",
+          "content_type": "application/pdf",
+          "base64": "JVBERi0xLjQKJZOMi54gUmVwb3J0TGFiIEdlbmVyYXRlZCBQREYgZG9jdW1lbnQgKG9wZW5zb3VyY2UpCjEgMCBvYmoKPDwKL0YxIDIgMCBSIC9GMiAzIDAgUgo+PgplbmRvYmoKMiAwIG9iago8PAovQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyAvTmFtZSAvRjEgL1N1YnR5cGUgL1R5cGUxIC9UeXBlIC9Gb250Cj4+CmVuZG9iagozIDAgb2JqCjw8Ci9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgL0VuY29kaW5nIC9XaW5BbnNpRW5jb2RpbmcgL05hbWUgL0YyIC9TdWJ0eXBlIC9UeXBlMSAvVHlwZSAvRm9udAo+PgplbmRvYmoKNCAwIG9iago8PAovQ29udGVudHMgOCAwIFIgL01lZGlhQm94IFsgMCAwIDQ4MCAzMzAgXSAvUGFyZW50IDcgMCBSIC9SZXNvdXJjZXMgPDwKL0ZvbnQgMSAwIFIgL1Byb2NTZXQgWyAvUERGIC9UZXh0IC9JbWFnZUIgL0ltYWdlQyAvSW1hZ2VJIF0KPj4gL1JvdGF0ZSAwIC9UcmFucyA8PAoKPj4gCiAgL1R5cGUgL1BhZ2UKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL1BhZ2VNb2RlIC9Vc2VOb25lIC9QYWdlcyA3IDAgUiAvVHlwZSAvQ2F0YWxvZwo+PgplbmRvYmoKNiAwIG9iago8PAovQXV0aG9yIChTeW50aGV0aWMgZXhhbXBsZSkgL0NyZWF0aW9uRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9DcmVhdG9yIChhbm9ueW1vdXMpIC9LZXl3b3JkcyAoKSAvTW9kRGF0ZSAoRDoyMDAwMDEwMTAwMDAwMCswMCcwMCcpIC9Qcm9kdWNlciAoUmVwb3J0TGFiIFBERiBMaWJyYXJ5IC0gXChvcGVuc291cmNlXCkpIAogIC9TdWJqZWN0ICh1bnNwZWNpZmllZCkgL1RpdGxlIChTeW50aGV0aWMgcXVvdGUgcmVxdWVzdCBBUC0wMTcpIC9UcmFwcGVkIC9GYWxzZQo+PgplbmRvYmoKNyAwIG9iago8PAovQ291bnQgMSAvS2lkcyBbIDQgMCBSIF0gL1R5cGUgL1BhZ2VzCj4+CmVuZG9iago4IDAgb2JqCjw8Ci9GaWx0ZXIgWyAvQVNDSUk4NURlY29kZSAvRmxhdGVEZWNvZGUgXSAvTGVuZ3RoIDQ2NAo+PgpzdHJlYW0KR2FzMkU+dS88ayhrcUdTKCRFXmZkRnNZMD9EN0hkS2NsVHMvZixvaWZuWWxlaVNXQzQxUlNBOlBJOTYna0ZELlhBIltFZ3Fjb3I0Sz5gMiFKVDhhR1FwVms3PSovIzNLTzNTVishXzhuI15OcmM+ZSYvSDxiPmJmVEZjXUEvJC5HVjY7PWBGSyE2MFJlXCpUdUlVRTJDZkNkLzIvRyVFZ0YiaDUpImxabChILWJjUzRGaig9MTwmcC41KkdsSSonP1EyVlw3aDVnTUFSM2hgdVdVW1o8K05tL09SajsrLT06V2oyXHNuSnUxaSIxXHVWJWBfIVVOci1hVikzMFd0aj80dVdgXlxXVVgzVyVwVzcoNmQ0P0lDMWFQOFMnLz9BdGNOX1psOkBUT0RlUjZqLDYnckZUUWBzXTo6aC9sNThKWWRdUzpbc3RAQVgkVT8tXlArWlpjInVYZ0tWbS4pTUptRGppbUJhJkI+MzVASWVOS005S15TTUEyKERtNCNtRGE9SGJeZWFTKl1rLidDayZmIzlEQ2VaVEFWayhcIkFQOEVXSGJEJzNnWGVWQmVDYlZNV2U0PFMmTiszXiwlIWVFZGJyTEsiVkVvLzEmfj5lbmRzdHJlYW0KZW5kb2JqCnhyZWYKMCA5CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDA2MSAwMDAwMCBuIAowMDAwMDAwMTAyIDAwMDAwIG4gCjAwMDAwMDAyMDkgMDAwMDAgbiAKMDAwMDAwMDMyMSAwMDAwMCBuIAowMDAwMDAwNTE0IDAwMDAwIG4gCjAwMDAwMDA1ODIgMDAwMDAgbiAKMDAwMDAwMDg3MyAwMDAwMCBuIAowMDAwMDAwOTMyIDAwMDAwIG4gCnRyYWlsZXIKPDwKL0lEIApbPDZjZGE0ZTVhNDBlODU1NTdhM2MwZDhiNDhjOGI2MjY4Pjw2Y2RhNGU1YTQwZTg1NTU3YTNjMGQ4YjQ4YzhiNjI2OD5dCiUgUmVwb3J0TGFiIGdlbmVyYXRlZCBQREYgZG9jdW1lbnQgLS0gZGlnZXN0IChvcGVuc291cmNlKQoKL0luZm8gNiAwIFIKL1Jvb3QgNSAwIFIKL1NpemUgOQo+PgpzdGFydHhyZWYKMTQ4NgolJUVPRgo="
+        }
+      ]
+    },
+    {
+      "event_id": "evt-mail-002",
+      "correlation_id": "corr-mail-002",
+      "idempotency_key": "email:mail-002",
+      "occurred_at": "2026-12-21T09:05:00.000Z",
+      "name": "Sam Lee",
+      "email": "sam.lee@example.test",
+      "phone": "",
+      "consent": true,
+      "subject": "Boiler problem",
+      "html": "<p>My boiler is <b>broken</b>.</p><script>steal()</script><style>.x{display:none}</style>",
+      "attachments": []
+    }
+  ]
+}

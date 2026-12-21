@@ -1,0 +1,260 @@
+$ CI=true make verify (before CI gate test correction)
+bash scripts/verify.sh
+✔ receive issues a token and delivery waits for approval (42.954583ms)
+✔ forged and empty tokens are refused without consuming the valid token (3.160541ms)
+✔ expired token is refused (1.649042ms)
+✔ used token cannot be replayed (2.284167ms)
+✔ token from another intake is refused and not consumed (3.9375ms)
+✔ rejected intake stays undeliverable (3.936958ms)
+✔ malformed decisions are refused and leave the token unused (2.418167ms)
+✔ direct delivery cannot bypass a pending quote (1.652875ms)
+✔ accepted quote audits context and protects rows from update/delete (6.875459ms)
+✔ negative: malformed envelope - empty email object (6.478792ms)
+✔ negative: malformed envelope - invalid phone type (0.333ms)
+✔ negative: malformed envelope - empty urgency array (0.981917ms)
+✔ negative: malformed envelope - invalid company type (0.271125ms)
+✔ negative: malformed envelope - message with excessive whitespace (0.191ms)
+✔ negative: unexpected envelope field (0.170417ms)
+✔ negative: wrong event type (2.790833ms)
+✔ negative: invalid occurred_at date format (0.443375ms)
+✔ negative: duplicate idempotency key (0.272541ms)
+✔ negative: model output with wrong types (0.676291ms)
+✔ negative: unsupported state transition - DELIVERY_UNKNOWN to RETRY_WAIT (0.515042ms)
+✔ negative: required approval bypass (0.311583ms)
+✔ negative: reject without reason provided (0.369167ms)
+✔ negative: invalid attachment filename path traversal (0.386791ms)
+✔ positive: valid envelope baseline (0.27525ms)
+✔ positive: supported non-retry transition RECEIVED to VALIDATED (0.213834ms)
+✔ positive: valid attachment filename (0.24575ms)
+✔ validateEnvelope rejects invalid Gregorian date (0.403542ms)
+✔ validateEnvelope accepts valid leap day date (0.322042ms)
+✔ validateEnvelope rejects massive metadata (0.457542ms)
+✔ validateEnvelope rejects malformed contact (0.340875ms)
+✔ validateTransition rejects contradictory evidence (0.334125ms)
+✔ validateTransition accepts positive control (0.196292ms)
+✔ validateApproval rejects extraneous field with bypass (0.233292ms)
+✔ validateApproval accepts without bypass (0.148417ms)
+✔ contract exists, parses and declares the canonical structure (1.071ms)
+✔ transitions are safe and reference declared states and events (0.271542ms)
+✔ fixtures cover a valid enquiry and every required invalid case (4.239417ms)
+✔ valid fixtures pass and invalid fixtures fail for their intended reason (1.552542ms)
+✔ contact policy accepts either email or phone and rejects malformed provided values (0.47025ms)
+✔ optional form fields come from the contract optional list only (0.6885ms)
+✔ generated workflow contract fragment matches the canonical contract (1.069208ms)
+✔ payload and attachment sizes are bounded by the contract limits (0.246417ms)
+✔ approval and reconciliation guards are explicit on both sides (0.248875ms)
+✔ send returns success and handles retries (9.2675ms)
+✔ idempotency on same outbox_id with different reply (0.303333ms)
+✔ invalid jobs return fatal (0.305916ms)
+✔ timeout stays DELIVERY_UNKNOWN with no repeat call (19.480875ms)
+✔ fresh confirmed delivery reconciles without a second transport (3.767625ms)
+✔ fresh not_delivered retries only after backoff (6.46975ms)
+✔ retryable failures back off exponentially then dead-letter at max attempts (3.089084ms)
+✔ fatal transport dead-letters immediately (1.944375ms)
+✔ malformed extraction JSON falls back without storing the raw marker (21.821084ms)
+✔ extraction with approval and score fields falls back (1.671792ms)
+✔ synthetic email intent table classifies every example (3.1285ms)
+✔ classifies all seven intents with the exact contract labels (1.32925ms)
+✔ rules extraction is deterministic, contract-valid and keeps provenance (1.122209ms)
+✔ valid structured model output is accepted and the request is fixed and minimal (0.622292ms)
+✔ malformed, schema-breaking or incomplete model output falls back without echoing it (0.570792ms)
+✔ timeouts, including a transport that never resolves, are bounded and retried at most twice (23.446167ms)
+✔ low-confidence output falls back instead of being trusted (0.379875ms)
+✔ prompt injection cannot add score, approval or routing fields (0.498667ms)
+✖ dry run and rules mode never call the transport and CI blocks real access (15.769292ms)
+✔ failed model responses retry at most twice and never surface the failure body (0.471084ms)
+✔ same key and event with changed email casing is one intake (20.34075ms)
+✔ new event id and key with the same contact dedupe to the same intake (18.176167ms)
+✔ unrelated valid inputs stay separate (4.201333ms)
+✔ reused event and idempotency key with changed contacts is blocked (12.808708ms)
+✔ a known contact with a different nonempty second channel is blocked (3.143458ms)
+✔ a channel missing from the original lead is never attached as an alias (2.889791ms)
+✔ identity conflicts are audited without raw contacts and do not poison aliases (2.715208ms)
+✔ email-only and phone-only retries still dedupe on the shared channel (2.809833ms)
+✔ audit rows are append-only even against INSERT OR REPLACE (1.696958ms)
+✔ invalid source and unbounded correlation data never reach storage or audit (1.4395ms)
+✔ reconcile rejects contradictory or malformed evidence and stays unknown (3.980916ms)
+✔ reconcile accepts strict fresh evidence for both outcomes (6.460083ms)
+✔ extractPdf handles valid quote PDF (53.125708ms)
+✔ extractPdf handles image-only scan PDF (29.595ms)
+✔ extractPdf handles invalid non-PDF buffer (0.480333ms)
+✔ extractPdf handles corrupt PDF header (17.747542ms)
+✔ extractPdf handles oversized attachment (0.279125ms)
+✔ invalid contact is blocked (6.2205ms)
+✔ missing consent is blocked (1.423917ms)
+✔ extra payload fields are blocked before extraction (0.986959ms)
+ℹ tests 83
+ℹ suites 0
+ℹ pass 82
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 430.287708
+
+✖ failing tests:
+
+test at tests/extractors.test.ts:165:1
+✖ dry run and rules mode never call the transport and CI blocks real access (15.769292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/extractors.test.ts:178:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+make: *** [verify] Error 1
+$ node --test tests/email.test.ts (inert adapter)
+✖ adapts a synthetic inbound email with a selectable PDF into a valid envelope (0.710291ms)
+✖ html is stripped without rendering or fetching embedded script and style (0.095917ms)
+✖ rejects unknown fields, malformed bodies and over-limit text (0.61025ms)
+✖ rejects non-canonical, oversized and unsupported attachments without ignoring failures (0.224542ms)
+✖ rejects invalid contact, consent and timestamp through the contract (0.092917ms)
+✖ replayed synthetic mailbox mail deduplicates through the relay (3.407875ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 136.187542
+
+✖ failing tests:
+
+test at tests/email.test.ts:22:1
+✖ adapts a synthetic inbound email with a selectable PDF into a valid envelope (0.710291ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/email.test.ts:24:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/email.test.ts:48:1
+✖ html is stripped without rendering or fetching embedded script and style (0.095917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/email.test.ts:50:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/email.test.ts:59:1
+✖ rejects unknown fields, malformed bodies and over-limit text (0.61025ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NOT_IMPLEMENTED'
+  - 'INVALID_EMAIL'
+
+      at TestContext.<anonymous> (file://<repo>/tests/email.test.ts:72:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'INVALID_EMAIL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/email.test.ts:77:1
+✖ rejects non-canonical, oversized and unsupported attachments without ignoring failures (0.224542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NOT_IMPLEMENTED'
+  - 'INVALID_ATTACHMENT'
+
+      at TestContext.<anonymous> (file://<repo>/tests/email.test.ts:93:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'INVALID_ATTACHMENT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/email.test.ts:98:1
+✖ rejects invalid contact, consent and timestamp through the contract (0.092917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'NOT_IMPLEMENTED'
+  - 'INVALID_ENVELOPE'
+
+      at TestContext.<anonymous> (file://<repo>/tests/email.test.ts:109:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'NOT_IMPLEMENTED',
+    expected: 'INVALID_ENVELOPE',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/email.test.ts:113:1
+✖ replayed synthetic mailbox mail deduplicates through the relay (3.407875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/email.test.ts:117:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

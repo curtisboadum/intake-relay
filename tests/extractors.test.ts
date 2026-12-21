@@ -2,6 +2,8 @@
 // local model adapter. Model output is untrusted and never authoritative.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { validateModelOutput } from '../src/contract.ts';
 import {
   CLASSIFICATIONS,
@@ -36,6 +38,21 @@ const modelJson = (over: Record<string, unknown> = {}) =>
     classification: 'QUOTE_REQUEST',
     ...over,
   });
+
+const EXTRACT_MODULE = fileURLToPath(new URL('../src/extract.ts', import.meta.url));
+
+// canUseRealModel reads process.env.CI, so each environment is a fresh Node
+// process running the pure predicate. No model or transport is involved.
+function canUseRealModelIn(options: Record<string, unknown>, env: Record<string, string>): boolean {
+  const baseEnv: NodeJS.ProcessEnv = { ...process.env };
+  delete baseEnv.CI;
+  const script = `import { canUseRealModel } from ${JSON.stringify(EXTRACT_MODULE)}; process.stdout.write(String(canUseRealModel(${JSON.stringify(options)})));`;
+  const output = execFileSync(process.execPath, ['--input-type=module', '--eval', script], {
+    env: { ...baseEnv, ...env },
+    encoding: 'utf8',
+  });
+  return output === 'true';
+}
 
 function recording(content: string | (() => Promise<OllamaResponse>)) {
   const calls: OllamaRequest[] = [];
@@ -174,9 +191,12 @@ test('dry run and rules mode never call the transport and CI blocks real access'
   const rules = await extractEnquiry(lead(), { transport, mode: 'rules' });
   assert.equal(rules.extraction.model_mode, 'rules');
   assert.equal(calls, 0);
-  assert.equal(canUseRealModel({}), false);
-  assert.equal(canUseRealModel({ allowRealModel: true, env: {} }), true);
-  assert.equal(canUseRealModel({ allowRealModel: true, env: { CI: '1' } }), false);
+  assert.equal(canUseRealModelIn({}, {}), false);
+  assert.equal(canUseRealModelIn({ allowRealModel: true }, {}), true);
+  assert.equal(canUseRealModelIn({ allowRealModel: true }, { CI: '1' }), false);
+  // In CI the caller cannot clear the real process value with an env override.
+  assert.equal(canUseRealModelIn({ allowRealModel: true, env: { CI: '' } }, { CI: '1' }), false);
+  assert.equal(canUseRealModelIn({ allowRealModel: true, env: { CI: '1' } }, {}), false);
   const blocked = await extractEnquiry(lead(), { mode: 'ollama', allowRealModel: true, env: { CI: '1' } });
   assert.equal(blocked.extraction.model_mode, 'fallback');
   assert.equal(blocked.attempts, 0);

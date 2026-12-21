@@ -1,6 +1,6 @@
 # 02_ingest
 
 **Inputs:** synthetic website-form, email and partner-webhook payloads, with optional PDF attachments.
-**Process:** validate, normalise and deduplicate inbound enquiries. IR-01 defines the contract; runtime intake arrives in IR-02/IR-03.
-**Outputs:** accepted envelopes or structured validation errors.
-**Check:** `src/contract.ts` plus `fixtures/valid` and `fixtures/invalid`.
+**Process:** validate, normalise and deduplicate inbound enquiries. IR-01 defines the contract; IR-02/IR-03 provide runtime intake. IR-04 adds the local email adapter in `email.md`: bounded body cleaning, one canonical PDF attachment and contract validation, with no mailbox or network access.
+**Outputs:** accepted envelopes or structured validation errors. `adaptEmail` returns `{ok, code, envelope?, provenance?}`.
+**Check:** `src/contract.ts` plus `fixtures/valid`, `fixtures/invalid` and `tests/email.test.ts`.
