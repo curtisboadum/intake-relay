@@ -1,0 +1,221 @@
+✖ startGateway refuses a weak bridge key and non-numeric bridge ports (2.507875ms)
+✖ serves only allowlisted demo assets with a self-only CSP (5.044334ms)
+✖ enforces the literal loopback Host, rejects forwarding and foreign origins, and adds no CORS (0.590375ms)
+✖ api posts require the exact origin, JSON content type and demo header (0.302917ms)
+✖ builds the canonical envelope server-side and forwards a signed wrapper to n8n (0.31725ms)
+✖ keeps the required contact slots, omits an empty company and requires one contact (0.265958ms)
+✖ enforces the exact nine-field payload and true consent (0.22775ms)
+✖ bounds API request bodies (0.198083ms)
+✖ hands the approval token to one browser response only, never twice or concurrently (0.419875ms)
+✖ an accepted decision resumes the waiting execution and never delivers directly (0.408542ms)
+✖ a rejected decision resumes with REJECTED and no delivery command (0.924333ms)
+✖ a receipt without an n8n execution id cannot be decided (0.347542ms)
+✖ retries only an early Wait 404, then fails explicitly without delivering (1.06125ms)
+✖ bridge errors authenticate, map only a known execution and dead-letter once (0.355542ms)
+✖ forwards smokeFailureEventId to the core behind the bridge (0.314458ms)
+✖ keeps rules mode under CI even when the real model is enabled (0.179042ms)
+✖ status returns the redacted summary plus duplicates, model mode and CRM status without a token (0.201959ms)
+✖ does not follow a redirect from the bridge (0.130583ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 0
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 173.399333
+
+✖ failing tests:
+
+test at tests/gateway.test.ts:287:1
+✖ startGateway refuses a weak bridge key and non-numeric bridge ports (2.507875ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /bridgeKey/. Input:
+  
+  'Error: startGateway is not implemented'
+  
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:289:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: startGateway is not implemented
+        at startGateway (file://<repo>/src/gateway.ts:21:9)
+        at TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:289:24)
+        at Test.runInAsyncScope (node:async_hooks:226:14)
+        at Test.run (node:internal/test_runner/test:1402:25)
+        at Test.start (node:internal/test_runner/test:1262:17)
+        at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17),
+    expected: /bridgeKey/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/gateway.test.ts:298:1
+✖ serves only allowlisted demo assets with a self-only CSP (5.044334ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:299:23)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:361:1
+✖ enforces the literal loopback Host, rejects forwarding and foreign origins, and adds no CORS (0.590375ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:362:23)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:387:1
+✖ api posts require the exact origin, JSON content type and demo header (0.302917ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:388:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:423:1
+✖ builds the canonical envelope server-side and forwards a signed wrapper to n8n (0.31725ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:424:39)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:465:1
+✖ keeps the required contact slots, omits an empty company and requires one contact (0.265958ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:466:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:508:1
+✖ enforces the exact nine-field payload and true consent (0.22775ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:509:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:534:1
+✖ bounds API request bodies (0.198083ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:535:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:544:1
+✖ hands the approval token to one browser response only, never twice or concurrently (0.419875ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:545:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:578:1
+✖ an accepted decision resumes the waiting execution and never delivers directly (0.408542ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:579:39)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:614:1
+✖ a rejected decision resumes with REJECTED and no delivery command (0.924333ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:615:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:630:1
+✖ a receipt without an n8n execution id cannot be decided (0.347542ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:631:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:644:1
+✖ retries only an early Wait 404, then fails explicitly without delivering (1.06125ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:645:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:673:1
+✖ bridge errors authenticate, map only a known execution and dead-letter once (0.355542ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:674:39)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:735:1
+✖ forwards smokeFailureEventId to the core behind the bridge (0.314458ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:737:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:744:1
+✖ keeps rules mode under CI even when the real model is enabled (0.179042ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:748:25)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:761:1
+✖ status returns the redacted summary plus duplicates, model mode and CRM status without a token (0.201959ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:762:23)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:795:1
+✖ does not follow a redirect from the bridge (0.130583ms)
+  Error: startGateway is not implemented
+      at startGateway (file://<repo>/src/gateway.ts:21:9)
+      at setup (file://<repo>/tests/gateway.test.ts:274:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:796:28)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

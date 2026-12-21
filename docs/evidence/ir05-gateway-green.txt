@@ -1,0 +1,26 @@
+✔ startGateway refuses a weak bridge key and non-numeric bridge ports (1.910958ms)
+✔ serves only allowlisted demo assets with a self-only CSP (32.577541ms)
+✔ enforces the literal loopback Host, rejects forwarding and foreign origins, and adds no CORS (8.555416ms)
+✔ api posts require the exact origin, JSON content type and demo header (7.518333ms)
+✔ builds the canonical envelope server-side and forwards a signed wrapper to n8n (16.286625ms)
+✔ keeps the required contact slots, omits an empty company and requires one contact (12.888333ms)
+✔ enforces the exact nine-field payload and true consent (8.92425ms)
+✔ bounds API request bodies (1.954625ms)
+✔ hands the approval token to one browser response only, never twice or concurrently (11.658875ms)
+✔ an accepted decision resumes the waiting execution and never delivers directly (8.808708ms)
+✔ a rejected decision resumes with REJECTED and no delivery command (5.538166ms)
+✔ a receipt without an n8n execution id cannot be decided (4.296625ms)
+✔ retries only an early Wait 404, then fails explicitly without delivering (175.147291ms)
+✔ bridge errors authenticate, map only a known execution and dead-letter once (10.947167ms)
+✔ forwards smokeFailureEventId to the core behind the bridge (6.8485ms)
+✔ keeps rules mode under CI even when the real model is enabled (7.265375ms)
+✔ status returns the redacted summary plus duplicates, model mode and CRM status without a token (11.752458ms)
+✔ does not follow a redirect from the bridge (3.326459ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 516.353083
