@@ -115,6 +115,22 @@ function signedSuccess(secret: Buffer, received: Array<{ event: any; signed: any
       assert.equal(signed.event_id, undefined);
       received.push({ event, signed });
       res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, event_id: event.event_id, external_id: 'ext-lead-1' }));
+    } catch {
+      res.writeHead(400, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: false }));
+    }
+  };
+}
+
+function signedDistinctIds(secret: Buffer, received: Array<{ event: any; signed: any }>): Handler {
+  return (body, _req, res) => {
+    try {
+      const signed = JSON.parse(body);
+      assert.equal(verifyPost(signed, secret, Date.now(), new Set()), true);
+      const event = JSON.parse(signed.body);
+      received.push({ event, signed });
+      res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify({ ok: true, event_id: event.event_id, external_id: `ext-${event.event_type}` }));
     } catch {
       res.writeHead(400, { 'content-type': 'application/json' });
@@ -400,6 +416,163 @@ test('quote.requested is built only from a human approval, never from extracted 
     const second = buildQuoteRequestedEvent(db, 'int_quote');
     assert.equal(first?.event_type, 'quote.requested');
     assert.deepEqual(first, second);
+  } finally {
+    db.close();
+  }
+});
+
+test('signed_webhook rejects differing external ids across events and never resends', async () => {
+  const dir = mkdtempSync(join(process.cwd(), '.crm-ext-'));
+  const file = join(dir, 'relay.db');
+  const secret = Buffer.alloc(32, 6);
+  const received: Array<{ event: any; signed: any }> = [];
+  const receiver = await startReceiver(signedDistinctIds(secret, received));
+  try {
+    const db = openDatabase(file);
+    insertIntake(db, 'int_ext_ids');
+    const options = {
+      mode: 'signed_webhook' as const,
+      url: receiver.url,
+      secret,
+      allowSigned: true,
+      nowMs: Date.now(),
+    };
+    const result = await syncCrm(db, 'int_ext_ids', options);
+    assert.equal(result.status, 'UNKNOWN');
+    assert.equal(receiver.requests.length, 2);
+    const leads = db.prepare('SELECT COUNT(*) AS n FROM crm_leads').get() as any;
+    assert.equal(leads.n, 0);
+    const repeat = await syncCrm(db, 'int_ext_ids', options);
+    assert.equal(repeat.status, 'UNKNOWN');
+    assert.equal(receiver.requests.length, 2);
+    db.close();
+    const reopened = openDatabase(file);
+    const afterReopen = await syncCrm(reopened, 'int_ext_ids', options);
+    assert.equal(afterReopen.status, 'UNKNOWN');
+    assert.equal(receiver.requests.length, 2);
+    reopened.close();
+  } finally {
+    await receiver.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('signed_webhook rejects application/jsonp acknowledgements', async () => {
+  const db = openDatabase();
+  const secret = Buffer.alloc(32, 7);
+  const receiver = await startReceiver((body, _req, res) => {
+    const signed = JSON.parse(body);
+    const event = JSON.parse(signed.body);
+    res.writeHead(200, { 'content-type': 'application/jsonp' });
+    res.end(JSON.stringify({ ok: true, event_id: event.event_id, external_id: 'ext-lead-1' }));
+  });
+  try {
+    insertIntake(db, 'int_jsonp');
+    const options = {
+      mode: 'signed_webhook' as const,
+      url: receiver.url,
+      secret,
+      allowSigned: true,
+      nowMs: Date.now(),
+    };
+    const result = await syncCrm(db, 'int_jsonp', options);
+    assert.equal(result.status, 'UNKNOWN');
+    assert.equal(receiver.requests.length, 1);
+    const repeat = await syncCrm(db, 'int_jsonp', options);
+    assert.equal(repeat.status, 'UNKNOWN');
+    assert.equal(receiver.requests.length, 1);
+  } finally {
+    await receiver.close();
+    db.close();
+  }
+});
+
+test('a timeout while reading the acknowledgement is unknown and not resent', async () => {
+  const db = openDatabase();
+  const secret = Buffer.alloc(32, 8);
+  const receiver = await startReceiver((_body, _req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' });
+    res.write('{"ok":true,');
+  });
+  try {
+    insertIntake(db, 'int_read_timeout');
+    const options = {
+      mode: 'signed_webhook' as const,
+      url: receiver.url,
+      secret,
+      allowSigned: true,
+      nowMs: Date.now(),
+      timeoutMs: 40,
+    };
+    const result = await syncCrm(db, 'int_read_timeout', options);
+    assert.equal(result.status, 'UNKNOWN');
+    assert.equal(receiver.requests.length, 1);
+    const repeat = await syncCrm(db, 'int_read_timeout', options);
+    assert.equal(repeat.status, 'UNKNOWN');
+    assert.equal(receiver.requests.length, 1);
+  } finally {
+    await receiver.close();
+    db.close();
+  }
+});
+
+test('shared email or phone with a different contact field is a conflict and repeats are protected', async () => {
+  const scenarios = [
+    {
+      first: { email: 'same@example.test', phone: '+447700900300' },
+      second: { email: 'SAME@example.test', phone: '+447700900301' },
+    },
+    {
+      first: { email: 'first@example.test', phone: '+447700900400' },
+      second: { email: 'second@example.test', phone: '+447700900400' },
+    },
+  ];
+  for (const scenario of scenarios) {
+    const db = openDatabase();
+    try {
+      insertIntake(db, 'int_first', { ...scenario.first, name: 'Same Person', company: 'Same Co' });
+      insertIntake(db, 'int_second', { ...scenario.second, name: 'Same Person', company: 'Same Co' });
+      const first = await syncCrm(db, 'int_first');
+      assert.equal(first.status, 'DRY_RUN');
+      const conflict = await syncCrm(db, 'int_second');
+      assert.equal(conflict.status, 'CONFLICT');
+      const repeat = await syncCrm(db, 'int_second');
+      assert.equal(repeat.status, 'CONFLICT');
+      const leads = db.prepare('SELECT intake_id FROM crm_leads').all() as any[];
+      assert.equal(leads.length, 1);
+      assert.equal(leads[0].intake_id, 'int_first');
+      const dead = db.prepare("SELECT COUNT(*) AS n FROM dead_letters WHERE intake_id = 'int_second'").get() as any;
+      assert.equal(dead.n, 1);
+    } finally {
+      db.close();
+    }
+  }
+});
+
+test('quote.requested requires deterministic classification, consent, approval and status', () => {
+  const db = openDatabase();
+  const seed = (id: string, options: IntakeOptions, classification: string, reported: string) => {
+    insertIntake(db, id, options);
+    db.prepare(
+      `INSERT INTO extractions
+       (intake_id, model_mode, payload_json, schema_ok, classification, reported_classification, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    ).run(id, 'rules', '{}', 1, classification, reported, AT);
+    db.prepare(
+      `INSERT INTO approvals
+       (approval_id, intake_id, status, token_hash, expires_at, decided_at, actor, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).run(`apr_${id}`, id, 'approved', hashHex(`token:${id}`), AT, AT, 'operator:approval', AT);
+  };
+  try {
+    seed('int_invoice', { status: 'DELIVERY_QUEUED', serviceType: 'boiler_repair' }, 'INVOICE_QUERY', 'QUOTE_REQUEST');
+    assert.equal(buildQuoteRequestedEvent(db, 'int_invoice'), null);
+    seed('int_quote_noconsent', { status: 'DELIVERY_QUEUED', consent: false }, 'QUOTE_REQUEST', 'QUOTE_REQUEST');
+    assert.equal(buildQuoteRequestedEvent(db, 'int_quote_noconsent'), null);
+    seed('int_quote_status', { status: 'AWAITING_APPROVAL' }, 'QUOTE_REQUEST', 'QUOTE_REQUEST');
+    assert.equal(buildQuoteRequestedEvent(db, 'int_quote_status'), null);
+    seed('int_quote_delivered', { status: 'DELIVERED_TEST' }, 'QUOTE_REQUEST', 'QUOTE_REQUEST');
+    assert.equal(buildQuoteRequestedEvent(db, 'int_quote_delivered')?.event_type, 'quote.requested');
   } finally {
     db.close();
   }

@@ -81,10 +81,20 @@ function normalizePhone(value: unknown): string {
   return international ? `+${digits}` : digits;
 }
 
-function identityKey(value: { name?: unknown; company?: unknown; service_type?: unknown }): string {
-  return [value.name, value.company, value.service_type]
-    .map((part) => text(part).toLowerCase().replace(/\s+/g, ' '))
-    .join('|');
+function identityKey(value: {
+  name?: unknown;
+  company?: unknown;
+  service_type?: unknown;
+  email?: unknown;
+  phone?: unknown;
+}): string {
+  return JSON.stringify([
+    text(value.name).toLowerCase().replace(/\s+/g, ' '),
+    text(value.company).toLowerCase().replace(/\s+/g, ' '),
+    text(value.service_type).toLowerCase().replace(/\s+/g, ' '),
+    normalizeEmail(value.email),
+    normalizePhone(value.phone),
+  ]);
 }
 
 function ensureTables(db: DatabaseSync): void {
@@ -367,6 +377,37 @@ type PostOutcome =
   | { kind: 'conflict' }
   | { kind: 'unknown' };
 
+const MAX_ACK_BYTES = 4096;
+const OPAQUE_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/;
+
+async function discardBody(response: Response): Promise<void> {
+  try { await response.body?.cancel(); } catch { /* already consumed or closed */ }
+}
+
+async function readBoundedBody(response: Response): Promise<string | null> {
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const chunks: Buffer[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      total += value.byteLength;
+      if (total > MAX_ACK_BYTES) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(Buffer.from(value));
+    }
+    return Buffer.concat(chunks).toString('utf8');
+  } catch {
+    try { await reader.cancel(); } catch { /* stream already closed */ }
+    return null;
+  }
+}
+
 async function postEvent(
   url: string,
   secret: Buffer,
@@ -385,19 +426,30 @@ async function postEvent(
       redirect: 'manual',
       signal: controller.signal,
     });
-    if (response.status === 409) return { kind: 'conflict' };
-    if (response.status < 200 || response.status >= 300) return { kind: 'unknown' };
+    if (response.status === 409) {
+      await discardBody(response);
+      return { kind: 'conflict' };
+    }
+    if (response.status < 200 || response.status >= 300) {
+      await discardBody(response);
+      return { kind: 'unknown' };
+    }
     const contentType = (response.headers.get('content-type') ?? '').toLowerCase();
-    if (!contentType.startsWith('application/json')) return { kind: 'unknown' };
+    if (contentType.split(';')[0].trim() !== 'application/json') {
+      await discardBody(response);
+      return { kind: 'unknown' };
+    }
+    const bodyText = await readBoundedBody(response);
+    if (bodyText === null) return { kind: 'unknown' };
     let acknowledgement: any;
-    try { acknowledgement = await response.json(); } catch { return { kind: 'unknown' }; }
-    if (!acknowledgement || typeof acknowledgement !== 'object') return { kind: 'unknown' };
+    try { acknowledgement = JSON.parse(bodyText); } catch { return { kind: 'unknown' }; }
+    if (!acknowledgement || typeof acknowledgement !== 'object' || Array.isArray(acknowledgement)) {
+      return { kind: 'unknown' };
+    }
     if (acknowledgement.ok !== true) return { kind: 'unknown' };
     if (acknowledgement.event_id !== event.event_id) return { kind: 'unknown' };
     const externalId = acknowledgement.external_id;
-    if (typeof externalId !== 'string' || externalId.trim() === '' || externalId.length > 256) {
-      return { kind: 'unknown' };
-    }
+    if (typeof externalId !== 'string' || !OPAQUE_ID.test(externalId)) return { kind: 'unknown' };
     return { kind: 'ok', externalId };
   } catch {
     return { kind: 'unknown' };
@@ -459,6 +511,18 @@ export async function syncCrm(
   const timeoutMs = Number.isInteger(options.timeoutMs) && (options.timeoutMs as number) > 0
     ? Math.min(options.timeoutMs as number, 30000)
     : 5000;
+  const markUnknown = (): CrmSyncResult => {
+    transaction(db, () => {
+      db.prepare("UPDATE crm_sync SET status = 'UNKNOWN' WHERE intake_id = ? AND sink = 'signed_webhook'")
+        .run(intakeId);
+      audit(db, intakeId, 'crm.sync.unknown', {
+        mode,
+        outcome: 'UNCONFIRMED',
+        payload_hash: payloadHash.slice(0, 16),
+      }, nowMs);
+    });
+    return { ok: false, status: 'UNKNOWN', events: storedEvents(db, intakeId) };
+  };
   let externalId = '';
   for (const event of events) {
     const outcome = await postEvent(endpoint, secret, event, nowMs, timeoutMs);
@@ -474,18 +538,8 @@ export async function syncCrm(
       });
       return { ok: false, status: 'CONFLICT', events: storedEvents(db, intakeId) };
     }
-    if (outcome.kind === 'unknown') {
-      transaction(db, () => {
-        db.prepare("UPDATE crm_sync SET status = 'UNKNOWN' WHERE intake_id = ? AND sink = 'signed_webhook'")
-          .run(intakeId);
-        audit(db, intakeId, 'crm.sync.unknown', {
-          mode,
-          outcome: 'UNCONFIRMED',
-          payload_hash: payloadHash.slice(0, 16),
-        }, nowMs);
-      });
-      return { ok: false, status: 'UNKNOWN', events: storedEvents(db, intakeId) };
-    }
+    if (outcome.kind === 'unknown') return markUnknown();
+    if (externalId !== '' && outcome.externalId !== externalId) return markUnknown();
     externalId = outcome.externalId;
   }
 
@@ -505,11 +559,17 @@ export async function syncCrm(
   return { ok: true, status: 'SYNCED', events: storedEvents(db, intakeId) };
 }
 
-// Deterministic outbound quote event for an approved handoff. Approval is the
-// only input that can request a quote; extracted intent is never consulted.
+// Deterministic outbound quote event for an approved handoff. A quote needs
+// consent, an allowed delivery status, the persisted rules classification,
+// and a human approval together. Model-reported classification is never read.
 export function buildQuoteRequestedEvent(db: DatabaseSync, intakeId: string): EventEnvelope | null {
   const ctx = readContext(db, intakeId);
-  if (!ctx || ctx.status === 'BLOCKED') return null;
+  if (!ctx || !ctx.consent) return null;
+  if (ctx.status !== 'DELIVERY_QUEUED' && ctx.status !== 'DELIVERED_TEST') return null;
+  const extraction = db.prepare(
+    'SELECT classification FROM extractions WHERE intake_id = ? ORDER BY extraction_id DESC LIMIT 1',
+  ).get(intakeId) as any;
+  if (!extraction || text(extraction.classification) !== 'QUOTE_REQUEST') return null;
   const approval = db.prepare('SELECT status FROM approvals WHERE intake_id = ?').get(intakeId) as any;
   if (!approval || text(approval.status) !== 'approved') return null;
   return buildEvent(ctx, 'quote.requested');

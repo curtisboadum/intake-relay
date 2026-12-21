@@ -1,0 +1,128 @@
+✔ dry_run persists stable events, qualifies the lead and never uses the network (10.820667ms)
+✔ blocked, unknown, unapproved and unconsented intakes never issue events (1.322833ms)
+✔ a shared contact with different identity is a persisted conflict, not an overwrite (1.113208ms)
+✔ signed_webhook posts exact signed events once and memoizes success (20.20175ms)
+✔ signed_webhook requires explicit opt-in, a buffer secret and the exact loopback URL (1.856292ms)
+✔ a 409 stores conflict and stops before the second event (6.297958ms)
+✔ a stale acknowledgement is unknown and is never resent (2.559917ms)
+✔ a timeout is unknown and blocks re-entry sends (43.407625ms)
+✔ idempotent events survive reopening the database (6.531875ms)
+✔ quote.requested is built only from a human approval, never from extracted intent (0.791584ms)
+✖ signed_webhook rejects differing external ids across events and never resends (8.709666ms)
+✖ signed_webhook rejects application/jsonp acknowledgements (3.655125ms)
+✔ a timeout while reading the acknowledgement is unknown and not resent (43.858583ms)
+✖ shared email or phone with a different contact field is a conflict and repeats are protected (1.429625ms)
+✖ quote.requested requires deterministic classification, consent, approval and status (1.108958ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 11
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308.959959
+
+✖ failing tests:
+
+test at tests/crm-sync.test.ts:408:1
+✖ signed_webhook rejects differing external ids across events and never resends (8.709666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'SYNCED'
+  - 'UNKNOWN'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:425:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'SYNCED',
+    expected: 'UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:444:1
+✖ signed_webhook rejects application/jsonp acknowledgements (3.655125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'SYNCED'
+  - 'UNKNOWN'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:463:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'SYNCED',
+    expected: 'UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:503:1
+✖ shared email or phone with a different contact field is a conflict and repeats are protected (1.429625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DRY_RUN'
+  - 'CONFLICT'
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:522:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DRY_RUN',
+    expected: 'CONFLICT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/crm-sync.test.ts:536:1
+✖ quote.requested requires deterministic classification, consent, approval and status (1.108958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + {
+  +   correlation_id: 'corr_int_invoice',
+  +   event_id: 'evt_d9d88188869c6d14a4c2bad9ec290b11',
+  +   event_type: 'quote.requested',
+  +   idempotency_key: 'idem_05dd63a9f06e8fdc48a4171d653ec6b5',
+  +   occurred_at: '2026-12-21T10:00:00.000Z',
+  +   payload: {
+  +     company: 'Alder & Pine Home Services',
+  +     email: 'jordan.miles@example.test',
+  +     label: 'hot',
+  +     lead_id: 'lead_13e9fd58c194723f',
+  +     name: 'Jordan Miles',
+  +     phone: '+447700900101',
+  +     score: 72,
+  +     service_type: 'boiler_repair',
+  +     source: 'website_form'
+  +   },
+  +   producer: 'intake-relay',
+  +   schema_version: '1.0'
+  + }
+  - null
+
+      at TestContext.<anonymous> (file://<repo>/tests/crm-sync.test.ts:553:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { event_id: 'evt_d9d88188869c6d14a4c2bad9ec290b11', event_type: 'quote.requested', schema_version: '1.0', occurred_at: '2026-12-21T10:00:00.000Z', correlation_id: 'corr_int_invoice', idempotency_key: 'idem_05dd63a9f06e8fdc48a4171d653ec6b5', producer: 'intake-relay', payload: { lead_id: 'lead_13e9fd58c194723f', name: 'Jordan Miles', email: 'jordan.miles@example.test', phone: '+447700900101', company: 'Alder & Pine Home Services', source: 'website_form', service_type: 'boiler_repair', score: 72, label: 'hot' } },
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
