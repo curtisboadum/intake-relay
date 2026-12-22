@@ -1,0 +1,230 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import {
+  openPilotDatabase,
+  createPilotService,
+  migrateV1Database,
+} from '../src/v2/domain.ts';
+
+const NOW = Date.parse('2026-12-22T12:00:00.000Z');
+const business = {
+  name: 'Alder & Pine Home Services',
+  replyTo: 'hello@alderpine.example.test',
+  staffRecipient: 'operator@alderpine.example.test',
+  timezone: 'Europe/London',
+  currency: 'GBP',
+  services: {
+    plumbing: { label: 'Plumbing', queue: 'general', review: false },
+    quote: { label: 'Quote', queue: 'quote_approval', review: true },
+  },
+  dedupeWindowMinutes: 30,
+} as const;
+
+function base(overrides: Record<string, unknown> = {}) {
+  return {
+    requestId: 'req-0000000000000001',
+    name: 'Jordan Miles',
+    email: 'jordan.miles@example.test',
+    phone: '+447700900101',
+    serviceType: 'plumbing',
+    message: 'There is a leak under the kitchen sink and the cupboard is filling with water.',
+    contactPreference: 'email',
+    ...overrides,
+  };
+}
+
+function setup(now = NOW) {
+  const dir = mkdtempSync(join(tmpdir(), 'intake-relay-v2-domain-'));
+  const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
+  let clock = now;
+  const service = createPilotService({
+    db,
+    business,
+    now: () => clock,
+    captureDir: join(dir, 'capture'),
+  });
+  return {
+    dir,
+    db,
+    service,
+    advance(ms: number) { clock += ms; },
+    close() { db.close(); rmSync(dir, { recursive: true, force: true }); },
+  };
+}
+
+test('a repeat customer with a new request keeps one contact and opens a new job', () => {
+  const s = setup();
+  try {
+    const first = s.service.submit(base());
+    assert.equal(first.kind, 'created');
+    s.advance(60_000);
+    const second = s.service.submit(base({
+      requestId: 'req-0000000000000002',
+      message: 'The bathroom radiator is cold and the pressure has dropped.',
+      serviceType: 'plumbing',
+    }));
+    assert.equal(second.kind, 'created');
+    assert.notEqual(second.jobId, first.jobId);
+    assert.equal(s.service.getJob(first.jobId).contact.id, s.service.getJob(second.jobId).contact.id);
+    assert.equal(s.service.listJobs().length, 2);
+    assert.equal(s.service.listJobs().filter((j) => j.contactId === first.contactId).length, 2);
+  } finally { s.close(); }
+});
+
+test('the same request id and unchanged content replay the original job and never resend', () => {
+  const s = setup();
+  try {
+    const first = s.service.submit(base());
+    s.service.approve(first.jobId, 'operator:test');
+    assert.equal(s.service.runDueDeliveries().accepted, 1);
+    s.advance(24 * 60 * 60 * 1000);
+    const replay = s.service.submit(base({ name: '  Jordan   Miles ' }));
+    assert.equal(replay.kind, 'replay');
+    assert.equal(replay.jobId, first.jobId);
+    assert.equal(s.service.listJobs().length, 1);
+    assert.equal(s.service.listDeliveries(first.jobId).length, 1);
+    assert.equal(s.service.runDueDeliveries().accepted, 0);
+  } finally { s.close(); }
+});
+
+test('reusing an old request id with changed content returns a conflict and changes nothing', () => {
+  const s = setup();
+  try {
+    const first = s.service.submit(base());
+    const before = s.service.getJob(first.jobId);
+    const conflict = s.service.submit(base({ message: 'A different problem at another address.' }));
+    assert.deepEqual(conflict, { kind: 'conflict', code: 'REQUEST_ID_REUSED' });
+    assert.deepEqual(s.service.getJob(first.jobId), before);
+    assert.equal(s.service.listJobs().length, 1);
+  } finally { s.close(); }
+});
+
+test('a materially identical new request inside the window returns the original job and records the block', () => {
+  const s = setup();
+  try {
+    const first = s.service.submit(base());
+    s.advance(10 * 60_000);
+    const duplicate = s.service.submit(base({ requestId: 'req-0000000000000002' }));
+    assert.equal(duplicate.kind, 'duplicate');
+    assert.equal(duplicate.jobId, first.jobId);
+    assert.equal(s.service.listJobs().length, 1);
+    assert.equal(s.service.stats(NOW + 10 * 60_000).duplicateBlocks, 1);
+  } finally { s.close(); }
+});
+
+test('the same request after the window opens a new job for a legitimate repeat', () => {
+  const s = setup();
+  try {
+    const first = s.service.submit(base());
+    s.advance(31 * 60_000);
+    const later = s.service.submit(base({ requestId: 'req-0000000000000002' }));
+    assert.equal(later.kind, 'created');
+    assert.notEqual(later.jobId, first.jobId);
+    assert.equal(later.contactId, first.contactId);
+    assert.equal(s.service.listJobs().length, 2);
+  } finally { s.close(); }
+});
+
+test('identifiers matching different contacts stop for operator resolution rather than merging people', () => {
+  const s = setup();
+  try {
+    s.service.submit(base());
+    s.advance(60_000);
+    s.service.submit(base({
+      requestId: 'req-0000000000000002',
+      email: 'sam.taylor@example.test',
+      phone: '+447700900202',
+      message: 'A separate boiler service request.',
+      serviceType: 'quote',
+    }));
+    const result = s.service.submit(base({
+      requestId: 'req-0000000000000003',
+      email: 'jordan.miles@example.test',
+      phone: '+447700900202',
+      message: 'Another unrelated request.',
+    }));
+    assert.deepEqual(result, { kind: 'conflict', code: 'CONTACT_AMBIGUOUS' });
+    assert.equal(s.service.listJobs().length, 2);
+  } finally { s.close(); }
+});
+
+test('approval is idempotent, reject queues nothing, and capture delivery is recorded once', () => {
+  const s = setup();
+  try {
+    const a = s.service.submit(base());
+    const approved = s.service.approve(a.jobId, 'operator:test');
+    assert.equal(approved.kind, 'approved');
+    const again = s.service.approve(a.jobId, 'operator:test');
+    assert.equal(again.kind, 'unchanged');
+    assert.equal(s.service.listDeliveries(a.jobId).length, 1);
+    assert.equal(s.service.runDueDeliveries().accepted, 1);
+    assert.equal(s.service.runDueDeliveries().accepted, 0);
+    const delivery = s.service.listDeliveries(a.jobId)[0];
+    assert.equal(delivery.state, 'accepted');
+    assert.equal(readdirSync(join(s.dir, 'capture')).length, 1);
+    assert.equal(s.service.closeJob(a.jobId, 'Replied and booked.', 'operator:test').kind, 'closed');
+
+    const b = s.service.submit(base({
+      requestId: 'req-0000000000000002',
+      message: 'Please quote for replacing the kitchen tap.',
+      serviceType: 'quote',
+    }));
+    assert.equal(s.service.reject(b.jobId, 'Out of area.', 'operator:test').kind, 'rejected');
+    assert.equal(s.service.listDeliveries(b.jobId).length, 0);
+    assert.equal(s.service.approve(b.jobId, 'operator:test').kind, 'conflict');
+  } finally { s.close(); }
+});
+
+test('a job cannot close before its approved delivery is terminal and appointments belong to the job', () => {
+  const s = setup();
+  try {
+    const a = s.service.submit(base());
+    assert.equal(s.service.closeJob(a.jobId, 'Done', 'operator:test').kind, 'conflict');
+    s.service.approve(a.jobId, 'operator:test');
+    assert.equal(s.service.closeJob(a.jobId, 'Done', 'operator:test').kind, 'conflict');
+    s.service.runDueDeliveries();
+    const appointment = s.service.addAppointment(a.jobId, {
+      startsAt: '2026-12-23T10:00:00.000Z',
+      endsAt: '2026-12-23T11:00:00.000Z',
+      note: 'Kitchen sink inspection',
+    }, 'operator:test');
+    assert.equal(appointment.kind, 'created');
+    assert.equal(s.service.getJob(a.jobId).appointments.length, 1);
+    assert.equal(s.service.closeJob(a.jobId, 'Replied and booked.', 'operator:test').kind, 'closed');
+  } finally { s.close(); }
+});
+
+test('v1 migration is additive, idempotent, preserves every stored intake and creates no delivery work', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'intake-relay-v2-migrate-'));
+  const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
+  try {
+    db.exec(`CREATE TABLE intake_events (
+      intake_id TEXT PRIMARY KEY, status TEXT NOT NULL, raw_json TEXT NOT NULL,
+      received_at TEXT NOT NULL, updated_at TEXT NOT NULL
+    )`);
+    const insert = db.prepare('INSERT INTO intake_events VALUES (?, ?, ?, ?, ?)');
+    const payload = (id: string, message: string) => JSON.stringify({
+      payload: { name: 'Jordan Miles', email: 'jordan.miles@example.test', phone: '+447700900101',
+        service_type: 'plumbing', message, source: 'website' },
+    });
+    insert.run('int_old_1', 'AWAITING_APPROVAL', payload('1', 'Leak under the sink.'), '2026-12-20T10:00:00.000Z', '2026-12-20T10:00:00.000Z');
+    insert.run('int_old_2', 'SMTP_ACCEPTED', payload('2', 'Cold radiator in the back bedroom.'), '2026-12-20T11:00:00.000Z', '2026-12-20T11:00:00.000Z');
+    insert.run('int_old_3', 'BLOCKED', JSON.stringify({ payload: { email: 'spam@example.test' } }), '2026-12-20T12:00:00.000Z', '2026-12-20T12:00:00.000Z');
+    const before = db.prepare('SELECT * FROM intake_events ORDER BY intake_id').all();
+    const first = migrateV1Database(db);
+    assert.deepEqual(first, { migrated: 2, skippedBlocked: 1, alreadyMigrated: 0 });
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM contacts').get().n, 1);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs').get().n, 2);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs WHERE status = ?').get('migrated').n, 2);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM deliveries').get().n, 0);
+    const second = migrateV1Database(db);
+    assert.deepEqual(second, { migrated: 0, skippedBlocked: 1, alreadyMigrated: 2 });
+    assert.deepEqual(db.prepare('SELECT * FROM intake_events ORDER BY intake_id').all(), before);
+    assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check, 'ok');
+    assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
+  } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
+});

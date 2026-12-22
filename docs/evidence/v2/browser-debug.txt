@@ -1,0 +1,68 @@
+[WebServer] (node:60977) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/curtis/Code/intake-relay-v2/tests/browser/test-server.ts is not specified and it doesn't parse as CommonJS.
+[WebServer] Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+[WebServer] To eliminate this warning, add "type": "module" to /Users/curtis/Code/intake-relay-v2/package.json.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:60977) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+Running 8 tests using 1 worker
+
+(node:60978) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+MAIN_TEST_NAME Jordan Miles 1-mxyxt016
+RECEIPT_NAME_AFTER_SUBMIT Jordan Miles 1-mxyxt016 ref req-134eef9c-fe72-4221-b107-7e3808b6cbb6
+  ✓  1 [desktop-chromium] › tests/browser/pilot.spec.ts:35:1 › customer validates, submits and an operator approves, delivers and closes the job (853ms)
+  ✓  2 [desktop-chromium] › tests/browser/pilot.spec.ts:75:1 › retry after 503 keeps the same request id and the same details (261ms)
+  ✓  3 [desktop-chromium] › tests/browser/pilot.spec.ts:101:1 › a terminal 409 resets the request id before the next send (282ms)
+  ✓  4 [desktop-chromium] › tests/browser/pilot.spec.ts:128:1 › mobile layouts do not overflow the page, report field errors inline and expose no axe violations (520ms)
+(node:60992) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+MAIN_TEST_NAME Jordan Miles 1-mxyxt1q7
+RECEIPT_NAME_AFTER_SUBMIT Jordan Miles 1-mxyxt1q7 ref req-b62398f8-183f-4bbe-9194-96a92da1e3e9
+  ✘  5 [mobile-chromium] › tests/browser/pilot.spec.ts:35:1 › customer validates, submits and an operator approves, delivers and closes the job (7.6s)
+(node:61015) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  6 [mobile-chromium] › tests/browser/pilot.spec.ts:75:1 › retry after 503 keeps the same request id and the same details (278ms)
+  ✓  7 [mobile-chromium] › tests/browser/pilot.spec.ts:101:1 › a terminal 409 resets the request id before the next send (281ms)
+  ✓  8 [mobile-chromium] › tests/browser/pilot.spec.ts:128:1 › mobile layouts do not overflow the page, report field errors inline and expose no axe violations (560ms)
+
+
+  1) [mobile-chromium] › tests/browser/pilot.spec.ts:35:1 › customer validates, submits and an operator approves, delivers and closes the job 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('link', { name: 'Jordan Miles 1-mxyxt1q7' })
+    Expected: visible
+    Timeout: 7000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('link', { name: 'Jordan Miles 1-mxyxt1q7' }) with timeout 7000ms
+      - waiting for getByRole('link', { name: 'Jordan Miles 1-mxyxt1q7' })
+
+
+      54 |
+      55 |   await signIn(page);
+    > 56 |   await expect(page.getByRole('link', { name })).toBeVisible();
+         |                                                  ^
+      57 |   await axeClean(page);
+      58 |   await page.getByRole('link', { name }).click();
+      59 |   await expect(page.getByRole('heading', { name: 'Customer request' })).toBeVisible();
+        at /Users/curtis/Code/intake-relay-v2/tests/browser/pilot.spec.ts:56:50
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    .test-tmp-playwright/pilot-customer-validates-s-47f76-delivers-and-closes-the-job-mobile-chromium/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: .test-tmp-playwright/pilot-customer-validates-s-47f76-delivers-and-closes-the-job-mobile-chromium/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    .test-tmp-playwright/pilot-customer-validates-s-47f76-delivers-and-closes-the-job-mobile-chromium/trace.zip
+    Usage:
+
+        npx playwright show-trace .test-tmp-playwright/pilot-customer-validates-s-47f76-delivers-and-closes-the-job-mobile-chromium/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [mobile-chromium] › tests/browser/pilot.spec.ts:35:1 › customer validates, submits and an operator approves, delivers and closes the job 
+  7 passed (12.0s)

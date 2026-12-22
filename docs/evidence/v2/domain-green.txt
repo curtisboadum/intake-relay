@@ -1,0 +1,17 @@
+✔ a repeat customer with a new request keeps one contact and opens a new job (8.336ms)
+✔ the same request id and unchanged content replay the original job and never resend (5.27225ms)
+✔ reusing an old request id with changed content returns a conflict and changes nothing (4.843291ms)
+✔ a materially identical new request inside the window returns the original job and records the block (4.724292ms)
+✔ the same request after the window opens a new job for a legitimate repeat (3.123542ms)
+✔ identifiers matching different contacts stop for operator resolution rather than merging people (3.497459ms)
+✔ approval is idempotent, reject queues nothing, and capture delivery is recorded once (6.610125ms)
+✔ a job cannot close before its approved delivery is terminal and appointments belong to the job (4.506125ms)
+✔ v1 migration is additive, idempotent, preserves every stored intake and creates no delivery work (9.264ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 158.274792

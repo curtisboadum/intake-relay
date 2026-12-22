@@ -1,0 +1,20 @@
+{
+  "name": "intake-relay",
+  "version": "2.0.0-rc.1",
+  "private": true,
+  "description": "Local-first enquiry intake with a v2 operator inbox and browser checks",
+  "license": "MIT",
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "verify": "make verify",
+    "test:browser": "playwright test --config=playwright.config.ts",
+    "pilot": "node scripts/pilot.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "playwright": "1.66.1"
+  }
+}

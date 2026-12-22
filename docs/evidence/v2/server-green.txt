@@ -1,0 +1,13 @@
+✔ unauthenticated staff routes reveal no jobs and login sets a hardened session cookie (69.478208ms)
+✔ valid login reaches the protected job list and a mutation without CSRF is rejected (55.576125ms)
+✔ the protected approval form queues and records one capture delivery, then the job closes (54.087792ms)
+✔ customer endpoint returns field errors and handles created, replay and conflict with the same request id (29.686542ms)
+✔ the customer form, shared validation module and static assets are served without authentication (27.482834ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 355.321792

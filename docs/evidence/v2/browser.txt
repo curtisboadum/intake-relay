@@ -1,0 +1,22 @@
+[WebServer] (node:61070) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/curtis/Code/intake-relay-v2/tests/browser/test-server.ts is not specified and it doesn't parse as CommonJS.
+[WebServer] Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+[WebServer] To eliminate this warning, add "type": "module" to /Users/curtis/Code/intake-relay-v2/package.json.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:61070) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+
+Running 8 tests using 1 worker
+
+(node:61081) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop-chromium] › tests/browser/pilot.spec.ts:36:1 › customer validates, submits and an operator approves, delivers and closes the job (862ms)
+  ✓  2 [desktop-chromium] › tests/browser/pilot.spec.ts:74:1 › retry after 503 keeps the same request id and the same details (208ms)
+  ✓  3 [desktop-chromium] › tests/browser/pilot.spec.ts:100:1 › a terminal 409 resets the request id before the next send (252ms)
+  ✓  4 [desktop-chromium] › tests/browser/pilot.spec.ts:127:1 › mobile layouts do not overflow the page, report field errors inline and expose no axe violations (520ms)
+(node:61094) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  5 [mobile-chromium] › tests/browser/pilot.spec.ts:36:1 › customer validates, submits and an operator approves, delivers and closes the job (761ms)
+  ✓  6 [mobile-chromium] › tests/browser/pilot.spec.ts:74:1 › retry after 503 keeps the same request id and the same details (265ms)
+  ✓  7 [mobile-chromium] › tests/browser/pilot.spec.ts:100:1 › a terminal 409 resets the request id before the next send (283ms)
+  ✓  8 [mobile-chromium] › tests/browser/pilot.spec.ts:127:1 › mobile layouts do not overflow the page, report field errors inline and expose no axe violations (558ms)
+
+  8 passed (4.7s)
