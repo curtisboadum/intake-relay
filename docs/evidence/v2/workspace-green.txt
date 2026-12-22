@@ -1,4 +1,4 @@
-✔ workspace mode is pinned and private so capture data cannot be reused as staging (9.135375ms)
+✔ workspace mode is pinned and private so capture data cannot be reused as staging (11.349417ms)
 ℹ tests 1
 ℹ suites 0
 ℹ pass 1
@@ -6,4 +6,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 110.994541
+ℹ duration_ms 114.498333

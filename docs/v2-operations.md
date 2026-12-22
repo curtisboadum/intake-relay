@@ -62,7 +62,7 @@ Deleting a job deletes its timings and audit trail. Retention therefore lowers h
 make v2-load-smoke
 ```
 
-The script starts an isolated in-memory-like temporary workspace and loopback server, sends 120 unique synthetic enquiries at concurrency 12 and prints status counts, job count, latency percentiles, database size, machine details and limits. It is useful for regression comparison on one machine. It does not use a reverse proxy, TLS, real network latency, bot protection or a remote database.
+The script starts an isolated temporary on-disk SQLite workspace in the OS temp directory and a loopback server, sends 120 unique synthetic enquiries at concurrency 12 and prints status counts, job count, latency percentiles, database size, machine details and limits. It is useful for regression comparison on one machine. It does not use a reverse proxy, TLS, real network latency, bot protection or a remote database.
 
 ## Incident boundaries
 

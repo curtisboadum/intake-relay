@@ -53,7 +53,7 @@ Requests are immutable. A request reference can never be reused for different co
 
 - Approving, inserting the delivery row and writing audit events occur in one SQLite transaction.
 - The delivery has a unique job constraint and unique idempotency key. Repeating approval returns `unchanged`; it cannot queue another row.
-- Job state and delivery state are separate. A job closes only after rejection or a delivery in `accepted`.
+- Job state and delivery state are separate. A job closes only after rejection or a delivery in `accepted` or `failed`.
 - The worker claims a queued row with a random claim token. A thrown or timed-out transport becomes `uncertain`. It is never retried automatically.
 - A synchronous capture writes with exclusive creation (`wx`), so a repeated attempt cannot overwrite or add another message for that delivery ID.
 - Startup recovery inspects capture files for in-flight claims; a missing capture file becomes `uncertain`. Operator reconciliation requires a note and is written to the audit trail.

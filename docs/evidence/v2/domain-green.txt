@@ -1,18 +1,24 @@
-✔ a repeat customer with a new request keeps one contact and opens a new job (7.279208ms)
-✔ the same request id and unchanged content replay the original job and never resend (3.903083ms)
-✔ reusing an old request id with changed content returns a conflict and changes nothing (4.006334ms)
-✔ a materially identical new request inside the window returns the original job and records the block (3.12925ms)
-✔ the same request after the window opens a new job for a legitimate repeat (3.053708ms)
-✔ identifiers matching different contacts stop for operator resolution rather than merging people (3.064083ms)
-✔ approval is idempotent, reject queues nothing, and capture delivery is recorded once (3.666625ms)
-✔ a job cannot close before its approved delivery is terminal and appointments belong to the job (3.375709ms)
-✔ v1 migration is additive, idempotent, preserves every stored intake and creates no delivery work (3.380958ms)
-✔ a transport timeout is uncertain, is never auto-resent, and needs explicit reconciliation (3.117792ms)
-ℹ tests 10
+✔ a repeat customer with a new request keeps one contact and opens a new job (8.807875ms)
+✔ the same request id and unchanged content replay the original job and never resend (5.101833ms)
+✔ reusing an old request id with changed content returns a conflict and changes nothing (4.466834ms)
+✔ a materially identical new request inside the window returns the original job and records the block (4.481416ms)
+✔ the same request after the window opens a new job for a legitimate repeat (3.718ms)
+✔ identifiers matching different contacts stop for operator resolution rather than merging people (5.827958ms)
+✔ approval is idempotent, reject queues nothing, and capture delivery is recorded once (5.499334ms)
+✔ a job cannot close before its approved delivery is terminal and appointments belong to the job (9.198125ms)
+✔ v1 migration is additive, idempotent, preserves every stored intake and creates no delivery work (6.713167ms)
+✔ a transport timeout is uncertain, is never auto-resent, and needs explicit reconciliation (4.315542ms)
+✔ a terminally failed delivery can be closed without pretending it was accepted (6.280417ms)
+✔ contact identifiers added on a later request are tracked and surfaced without splitting one phone across contacts (5.624958ms)
+✔ a duplicate receipt carries the original durable reference even after the dedupe window (3.965125ms)
+✔ v1 migration rolls back the whole run when one row is unrepresentable (6.614167ms)
+✔ direct v1 migration backfills identifiers for a pre-existing v2 contact (7.982833ms)
+✔ capture mode refuses an administrator delivery override outside .test (4.363166ms)
+ℹ tests 16
 ℹ suites 0
-ℹ pass 10
+ℹ pass 16
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 140.693375
+ℹ duration_ms 207.04475

@@ -11,7 +11,7 @@ A customer sends an enquiry, gets no acknowledgement, and sends it again. Two pe
 3. The same contact with a new request opens a new job. An identical request within 30 minutes returns the original job. Reusing a request reference with changed details returns a conflict.
 4. One authenticated operator opens the protected inbox, reads the request and draft, then approves, rejects or closes it.
 5. Approval queues one reply. A capture-mode worker records acceptance in a local `.eml` file. A timeout becomes `uncertain` and is never resent automatically.
-6. The job can close only after a rejection or a terminal accepted/failed delivery. Every action is in the audit trail.
+6. The job can close only after a rejection or a terminal accepted/failed delivery. Every operator decision is in the audit trail; accepted delivery and worker recovery transitions are recorded on the delivery row plus acceptance events where implemented.
 
 The direct Node 26 service, SQLite database and worker are the v2 path. n8n remains for the v1 demo and integration smoke checks.
 
@@ -61,7 +61,7 @@ A separate [bounded load smoke](docs/evidence/v2/load-smoke.json) sent 120 synth
 
 ## AI decision
 
-A frozen set of 70 synthetic enquiries was scored before comparing `qwen3:4b` with a rules baseline. The model returned valid JSON for all 70, but improved present-field extraction by 0.76 percentage points against a predeclared 10-point requirement, filled 59 of 148 absent fields against 2 for rules, and recorded more unsafe errors (6 against 3). It is not in the v2 intake path. Intake and approval stay rules-first; see the [evaluation report](docs/evidence/v2/ai-evaluation.md).
+A frozen set of 70 synthetic enquiries was scored before comparing `qwen3:4b` with a rules baseline. All 70 model responses were valid JSON. Present-field extraction improved by 0.76 percentage points against a predeclared 10-point requirement; 59 of 148 absent fields were filled against 2 for rules; unsafe errors rose from 3 to 6. The v2 intake path therefore stays rules-first and excludes the model. Intake and approval remain deterministic; see the [evaluation report](docs/evidence/v2/ai-evaluation.md).
 
 ## Limits
 
@@ -84,7 +84,7 @@ make verify-browser   # desktop + mobile Chromium, keyboard/layout checks and ax
 make v2-load-smoke
 ```
 
-`make verify` stays offline and uses Node built-ins. Browser checks are a separate command and CI job with pinned `playwright` and `@axe-core/playwright` versions in `package-lock.json`.
+The v2 runtime uses Node built-ins. The full `make verify` suite also exercises the legacy v1 checks, so it needs git, `python3` and Poppler `pdftotext` on `PATH` in addition to Node 26. Browser checks are a separate command and CI job with pinned `playwright` and `@axe-core/playwright` versions in `package-lock.json`.
 
 Evidence by slice is in [docs/evidence/v2](docs/evidence/v2). Six synthetic screenshots are in [docs/media/v2](docs/media/v2), covering the desktop form, receipt, staff review, accepted delivery, closed job and mobile form. No new narrated walkthrough was produced; the reproducible local demo is the current demo path. The earlier AI-voiced v1.1.0 walkthrough remains historical and is not evidence for v2.
 

@@ -1,17 +1,18 @@
-✔ unauthenticated staff routes reveal no jobs and login sets a hardened session cookie (66.282333ms)
-✔ valid login reaches the protected job list and a mutation without CSRF is rejected (53.412167ms)
-✔ the protected approval form queues and records one capture delivery, then the job closes (52.592875ms)
-✔ customer endpoint returns field errors and handles created, replay and conflict with the same request id (29.491375ms)
-✔ the customer form, shared validation module and static assets are served without authentication (26.772625ms)
-✔ structured request logs contain no customer fields, credentials, cookies or raw job ids (60.988ms)
-✔ intake rate limit returns 429 with Retry-After and oversized JSON is rejected (27.689416ms)
-✔ oversized JSON bodies are rejected before parsing (25.541ms)
-✔ staging labels the form noindex, warns against real data and defaults staff cookies to Secure (25.77225ms)
-ℹ tests 9
+✔ unauthenticated staff routes reveal no jobs and login challenges are single-use (73.076417ms)
+✔ valid login reaches the protected job list and a mutation without CSRF is rejected (57.776833ms)
+✔ the protected approval form queues and records one capture delivery, then the job closes (58.23875ms)
+✔ customer endpoint returns field errors and handles created, replay and conflict with the same request id (36.2645ms)
+✔ the customer form, shared validation module and static assets are served without authentication (27.982416ms)
+✔ structured request logs contain no customer fields, credentials, cookies or raw job ids (63.2705ms)
+✔ intake rate limit returns 429 with Retry-After (29.734167ms)
+✔ oversized JSON bodies are rejected before parsing (27.613959ms)
+✔ staging labels the form noindex, warns against real data and defaults staff cookies to Secure (29.169666ms)
+✔ jsonp media type is rejected and local-capture refuses a non-loopback bind (50.948875ms)
+ℹ tests 10
 ℹ suites 0
-ℹ pass 9
+ℹ pass 10
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 483.378
+ℹ duration_ms 574.279958

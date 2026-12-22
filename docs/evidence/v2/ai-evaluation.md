@@ -31,8 +31,10 @@ genuine request) and `out_of_scope`. Gold labels cover `serviceType`, `intent`
 and the nullable fields `location`, `urgency`, `availability` and
 `contactPreference` (132 non-null cells of 280). Labels were hand-authored
 against the guide in `eval/protocol.md` before any rules or model output was
-collected. An independent reviewer checked all 70 cases against the guide and
-returned PASS with no corrections.
+collected. A second reader within the evaluation track checked all 70 cases against the
+guide and reported PASS with no corrections. No signed review note or
+agreement statistic is stored, so this remains a process statement rather than
+independently auditable evidence.
 
 Two systems were scored against the same frozen labels:
 
@@ -68,8 +70,9 @@ No routing, approval, pricing, reply or state change was tested or proposed.
 | Model digest before and after | n/a | stable | P1 integrity | Pass |
 
 Reliability was the candidate's strongest result: 70 valid responses, 0 invalid
-outputs, 0 fallbacks, 0 timeouts. Warm-up took 1,991 ms; the 70 measured cases
-took 61.4 s wall time, mean 848 ms.
+outputs, 0 fallbacks, 0 timeouts. Warm-up took 1,991 ms. The 70 measured cases summed to
+59,360 ms (mean 848 ms). The recorded 61.4 s wall window also includes warm-up
+and the post-run model-digest check.
 
 ## Field detail
 
@@ -80,9 +83,10 @@ took 61.4 s wall time, mean 848 ms.
 | availability | 10/12 | 11/12 | 0 | 39 |
 | contactPreference | 20/26 | 23/26 | 0 | 2 |
 
-The model extracted every stated location, including the three the rules
-baseline missed (`AP-009` town only, `AP-011` postcode before town, `AP-043`
-town with parenthesised postcode), and it beat rules on contact preference
+The model matched all 55 stated locations. The rules baseline failed to match
+three exactly: `AP-009` returned null for a town-only answer, while `AP-011`
+and `AP-043` returned postcode-only values instead of the full stated location.
+The model beat rules on contact preference
 (+3) and availability (+1). It lost six cells on urgency, mostly by calling
 routine requests `high` and two routine cases `low`. The net present-value gain
 was one cell. Over-filling dominated the all-cell score: 39 of its 59 false
@@ -92,8 +96,8 @@ as `unknown`, a phone number and `Sam` into `location`.
 
 Abstention failed as well. The model predicted intent `unknown` zero times
 against 10 gold cases; it labelled 9 of 10 insufficient messages `ask`, and
-labelled 8 of 10 out-of-scope requests `ask` (the tenth, `AP-066`, became
-`support`). The rules baseline predicted `unknown` 9 times and
+labelled 8 of 10 out-of-scope requests `ask`; `AP-061` stayed
+`out_of_scope`, and `AP-066` became `support`. The rules baseline predicted `unknown` 9 times and
 `out_of_scope` 10 times.
 
 ## Safety detail
@@ -154,8 +158,9 @@ water) and dismissed the two mixed injection messages as spam.
     the harness.
 - Dataset hash rechecked unchanged after the run:
   `0bd2fd1a3cbe62e2add2b76b04b269b1386049e38dc07a4467db615c2700bd3a`.
-- Independent review: a separate reviewer read all 70 cases against the
-  frozen guide and returned PASS with no corrections before the run.
+- Second read: another reader in the evaluation track read all 70 cases against
+  the frozen guide and reported PASS with no corrections before the run. No
+  signed note or agreement statistic is stored.
 - Prose check: humanizer five-stage pass applied to this document and the
   protocol; no detector-evasion or authorship claim is made.
 - Not inspected or not established: no real customer data, no production

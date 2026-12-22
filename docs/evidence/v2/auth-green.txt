@@ -1,12 +1,15 @@
-✔ staff passwords use a salted scrypt verifier and never compare plaintext directly (85.345291ms)
-✔ sessions are stored hashed, expire, rotate CSRF and are revoked on logout (42.542208ms)
-✔ repeated wrong staff passwords lock the single operator window even against a later correct password (145.529042ms)
-✔ staff auth refuses missing or malformed verifier configuration (0.341458ms)
-ℹ tests 4
+✔ staff passwords use a salted scrypt verifier and never compare plaintext directly (84.331458ms)
+✔ sessions are stored hashed, verify CSRF and are revoked on logout (44.097333ms)
+✔ repeated wrong staff passwords lock the single operator window even against a later correct password (145.988084ms)
+✔ staff auth refuses missing or malformed verifier configuration (0.400875ms)
+✔ sessions expire by clock and separate logins rotate both session and CSRF tokens (66.187541ms)
+✔ malformed verifier variants all fail startup validation (0.24425ms)
+✔ a sign-in challenge is consumed after one CSRF-valid attempt and cannot be replayed (22.883417ms)
+ℹ tests 7
 ℹ suites 0
-ℹ pass 4
+ℹ pass 7
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 377.483958
+ℹ duration_ms 466.585667

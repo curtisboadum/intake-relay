@@ -55,7 +55,7 @@ identical before and after). No model download, spend or external call.
 - `ollama list` and `/api/tags` checked first; model present and reachable.
 - Dataset schema, id uniqueness, label enums, strata counts and synthetic-data
   constraints validated by script before freezing.
-- Independent label review by a second reviewer: PASS, no corrections.
+- Second read within the evaluation track reported PASS, no corrections; no signed note or inter-rater statistic is stored.
 - Frozen protocol includes dataset hash, scoring definitions, strata counts,
   predeclared gate thresholds and model runtime details.
 - Rules baseline dry run done before protocol freeze; official run after freeze.

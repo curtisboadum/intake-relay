@@ -345,3 +345,14 @@ test('direct v1 migration backfills identifiers for a pre-existing v2 contact', 
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM contact_identifiers').get().n, 2);
   } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('capture mode refuses an administrator delivery override outside .test', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'intake-relay-v2-override-'));
+  const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
+  try {
+    assert.throws(() => createPilotService({
+      db, now: () => NOW, captureDir: join(dir, 'capture'),
+      business: { ...business, deliveryRecipientOverride: 'real.person@example.com' },
+    }), /capture delivery override/);
+  } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
+});

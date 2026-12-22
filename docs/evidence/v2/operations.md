@@ -7,7 +7,7 @@ Date: 22 December 2026. All data synthetic. No hosted environment was used.
 - `src/v2/server.ts` emits one JSON request line when a logger is supplied: timestamp, method, normalised route, status and duration.
 - `tests/v2-server.test.ts` sends a customer enquiry, logs in, opens a job and asserts that no customer name, email, phone, message, cookie, staff passphrase or raw job ID appears in the captured log lines.
 - `src/v2/operations.ts` derives counts and timing percentiles from persisted job and delivery timestamps.
-- `tests/v2-operations.test.ts` proves duplicate count, accepted and uncertain delivery counts, approval wait, delivery-after-approval and empty state. Its serialized metrics contain no customer fields.
+- `tests/v2-operations.test.ts` proves duplicate count, accepted and uncertain delivery counts, approval wait and delivery-after-approval. Its serialized metrics contain no customer fields.
 
 ## Retention
 
@@ -19,7 +19,7 @@ Date: 22 December 2026. All data synthetic. No hosted environment was used.
 
 - AES-256-GCM encrypted backup from a consistent `VACUUM INTO` copy; 0600 output; existing output refused.
 - Test coverage proves the ciphertext does not contain the customer email or message, restored SQLite passes integrity and row checks, tampering fails authentication and a wrong key fails.
-- CLI empty-workspace drill: 131,104 encrypted bytes, restored 131,072 bytes, integrity `ok`, worker not started. See `backup-restore.txt`.
+- CLI empty-workspace drill: 155,680 encrypted bytes, restored 155,648 bytes, integrity `ok`, worker not started. See `backup-restore.txt`.
 - No backup key was written to the repository. No backup key escrow, rotation or remote storage was tested.
 
 ## Load smoke

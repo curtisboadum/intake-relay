@@ -11,6 +11,7 @@ import { DatabaseSync } from 'node:sqlite';
 import {
   normalizeEmail,
   normalizePhone,
+  isReservedEmail,
   validateEnquiry,
 } from './public/validation.js';
 
@@ -392,6 +393,9 @@ export function createPilotService(options: PilotServiceOptions) {
   const maxAttempts = Number.isInteger(options.maxAttempts) && options.maxAttempts! > 0 ? options.maxAttempts! : 3;
   if (!options.transport && !options.captureDir) throw new Error('pilot_capture_directory_required');
   let captureDir = options.captureDir;
+  if (captureDir && !options.transport && business.deliveryRecipientOverride && !isReservedEmail(business.deliveryRecipientOverride)) {
+    throw new Error('capture delivery override must use a .test address');
+  }
   if (captureDir) mkdirSync(captureDir, { recursive: true, mode: 0o700 });
   const capturePath = (id: string) => join(captureDir!, `${id}.eml`);
 

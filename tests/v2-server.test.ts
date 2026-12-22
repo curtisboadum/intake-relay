@@ -229,7 +229,7 @@ test('structured request logs contain no customer fields, credentials, cookies o
       assert.equal(parsed.event, 'http.request');
       assert.ok(['method', 'route', 'status', 'durationMs', 'ts'].every((key) => key in parsed));
     }
-    for (const secret of ['Jordan', 'jordan.miles@example.test', '07700900101', 'leak under', 'should-not-appear', 'a long staff passphrase', jobId]) {
+    for (const secret of ['Jordan', 'jordan.miles@example.test', '+447700900101', '07700 900101', 'leak under', 'should-not-appear', 'a long staff passphrase', jobId]) {
       assert.equal(joined.includes(secret), false, `log leaked ${secret}`);
     }
     assert.match(joined, /"route":"\/staff\/jobs\/:job"/);

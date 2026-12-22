@@ -163,8 +163,13 @@ export function restoreBackup(input: { inPath: string; outPath: string; key: Buf
     throw new Error('backup authentication failed');
   }
   mkdirSync(dirname(input.outPath), { recursive: true, mode: 0o700 });
+  let created = false;
   try {
-    writeFileSync(input.outPath, plain, { flag: 'wx', mode: 0o600 });
+    // Set created only after our exclusive open succeeds. A racing EEXIST must
+    // never delete a file another process owns.
+    const fd = openSync(input.outPath, 'wx', 0o600);
+    created = true;
+    try { writeFileSync(fd, plain); } finally { closeSync(fd); }
     const db = new DatabaseSync(input.outPath);
     try {
       const row = db.prepare('PRAGMA integrity_check').get() as any;
@@ -175,8 +180,10 @@ export function restoreBackup(input: { inPath: string; outPath: string; key: Buf
       return { integrity, bytes: plain.length };
     } finally { db.close(); }
   } catch (error) {
-    for (const suffix of ['', '-wal', '-shm', '-journal']) {
-      try { unlinkSync(input.outPath + suffix); } catch { /* sidecar may not exist */ }
+    if (created) {
+      for (const suffix of ['', '-wal', '-shm', '-journal']) {
+        try { unlinkSync(input.outPath + suffix); } catch { /* sidecar may not exist */ }
+      }
     }
     throw error;
   }
