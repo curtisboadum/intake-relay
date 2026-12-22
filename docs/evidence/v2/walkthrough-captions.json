@@ -1,0 +1,213 @@
+{
+  "generatedAt": "2026-12-22T18:59:40.115Z",
+  "source": "docs/media/v2/demo.vtt",
+  "totalDuration": 79.076,
+  "cues": [
+    {
+      "index": 1,
+      "sceneId": "problem",
+      "text": "An enquiry comes in, and the customer hears nothing.",
+      "start": 0.37,
+      "end": 3.55,
+      "words": 9,
+      "matchedWords": 9
+    },
+    {
+      "index": 2,
+      "sceneId": "problem",
+      "text": "A regular customer is treated like a stranger.",
+      "start": 3.75,
+      "end": 6.31,
+      "words": 8,
+      "matchedWords": 8
+    },
+    {
+      "index": 3,
+      "sceneId": "problem",
+      "text": "Or two people pick up the same job.",
+      "start": 6.53,
+      "end": 8.63,
+      "words": 8,
+      "matchedWords": 8
+    },
+    {
+      "index": 4,
+      "sceneId": "outcome",
+      "text": "Intake Relay version two changes that.",
+      "start": 9.329,
+      "end": 11.609,
+      "words": 6,
+      "matchedWords": 6
+    },
+    {
+      "index": 5,
+      "sceneId": "customer",
+      "text": "The customer fills in the form once.",
+      "start": 12.22,
+      "end": 14.2,
+      "words": 7,
+      "matchedWords": 7
+    },
+    {
+      "index": 6,
+      "sceneId": "customer",
+      "text": "They send it, and the screen gives them a reference they can quote.",
+      "start": 14.62,
+      "end": 17.92,
+      "words": 13,
+      "matchedWords": 13
+    },
+    {
+      "index": 7,
+      "sceneId": "team",
+      "text": "Only the team can open the staff inbox.",
+      "start": 18.784,
+      "end": 20.864,
+      "words": 8,
+      "matchedWords": 8
+    },
+    {
+      "index": 8,
+      "sceneId": "team",
+      "text": "Inside is one job, with the customer's message and a prepared reply.",
+      "start": 21.444,
+      "end": 25.264,
+      "words": 12,
+      "matchedWords": 11
+    },
+    {
+      "index": 9,
+      "sceneId": "team",
+      "text": "A member of staff checks that reply, then approves the exact wording.",
+      "start": 25.604,
+      "end": 29.704,
+      "words": 12,
+      "matchedWords": 12
+    },
+    {
+      "index": 10,
+      "sceneId": "record",
+      "text": "Here, the reply is saved locally for testing.",
+      "start": 30.529,
+      "end": 33.289,
+      "words": 8,
+      "matchedWords": 8
+    },
+    {
+      "index": 11,
+      "sceneId": "record",
+      "text": "No email goes to a customer.",
+      "start": 33.509,
+      "end": 35.209,
+      "words": 6,
+      "matchedWords": 6
+    },
+    {
+      "index": 12,
+      "sceneId": "record",
+      "text": "Once that record is saved, the team can close the job.",
+      "start": 35.389,
+      "end": 38.649,
+      "words": 11,
+      "matchedWords": 11
+    },
+    {
+      "index": 13,
+      "sceneId": "repeat",
+      "text": "An immediate resend returns the same reference and no second job.",
+      "start": 39.341,
+      "end": 43.061,
+      "words": 11,
+      "matchedWords": 9
+    },
+    {
+      "index": 14,
+      "sceneId": "repeat",
+      "text": "A repeat customer can still ask for something new.",
+      "start": 43.161,
+      "end": 46.121,
+      "words": 9,
+      "matchedWords": 9
+    },
+    {
+      "index": 15,
+      "sceneId": "online-test",
+      "text": "The separate online test went further.",
+      "start": 47.018,
+      "end": 49.238,
+      "words": 6,
+      "matchedWords": 6
+    },
+    {
+      "index": 16,
+      "sceneId": "online-test",
+      "text": "One made-up message was sent through Gmail to a throwaway test inbox,",
+      "start": 49.478,
+      "end": 53.098,
+      "words": 12,
+      "matchedWords": 11
+    },
+    {
+      "index": 17,
+      "sceneId": "online-test",
+      "text": "using a temporary secure web address.",
+      "start": 53.418,
+      "end": 55.758,
+      "words": 6,
+      "matchedWords": 6
+    },
+    {
+      "index": 18,
+      "sceneId": "online-test",
+      "text": "It was not a permanent public website, a real customer, or a paid provider.",
+      "start": 56.098,
+      "end": 60.838,
+      "words": 14,
+      "matchedWords": 14
+    },
+    {
+      "index": 19,
+      "sceneId": "limit",
+      "text": "If a reply's outcome is unclear, the job is held for a person and not sent again automatically.",
+      "start": 61.774,
+      "end": 66.974,
+      "words": 18,
+      "matchedWords": 17
+    },
+    {
+      "index": 20,
+      "sceneId": "limit",
+      "text": "That safety was tested locally, not in a live run.",
+      "start": 67.434,
+      "end": 70.674,
+      "words": 10,
+      "matchedWords": 10
+    },
+    {
+      "index": 21,
+      "sceneId": "close",
+      "text": "One request. One job. One approved reply.",
+      "start": 71.564,
+      "end": 74.784,
+      "words": 7,
+      "matchedWords": 7
+    },
+    {
+      "index": 22,
+      "sceneId": "close",
+      "text": "A clear record of what happened.",
+      "start": 75.004,
+      "end": 76.644,
+      "words": 6,
+      "matchedWords": 6
+    }
+  ],
+  "alignment": {
+    "scriptWords": 207,
+    "directLexicalMatches": 202,
+    "reviewedDifferences": [
+      "ASR variants/normalisation around \"made-up\", \"resend\", \"reply's\" and \"prepared\" were aligned by sequence; the cue text remains the reviewed script"
+    ],
+    "method": "Per-scene Whisper word timestamps aligned to scripted words; VTT cues checked against final audio and actual MP4 frames."
+  }
+}

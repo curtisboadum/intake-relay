@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>v1.1.0 walkthrough (history) · Intake Relay</title>
+    <meta name="description" content="Historical v1.1.0 narrated walkthrough, kept for reference. Not evidence for Intake Relay v2.0." />
+    <link rel="canonical" href="https://curtisboadum.github.io/intake-relay/v1.html" />
+    <style>
+      @font-face {
+        font-family: 'Fraunces';
+        src: url('media/fonts/fraunces.woff2') format('woff2');
+        font-style: normal;
+        font-weight: 400 900;
+      }
+
+      @font-face {
+        font-family: 'Public Sans';
+        src: url('media/fonts/public-sans.woff2') format('woff2');
+        font-style: normal;
+        font-weight: 300 900;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background-color: #f4f1e9;
+        color: #113d34;
+        font-family: 'Public Sans', sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        min-width: 0;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      button {
+        border: none;
+        background: none;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: inherit;
+        color: inherit;
+      }
+
+      header {
+        background-color: #113d34;
+        color: #ffffff;
+        padding: 0.75rem 1rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+      }
+
+      header .logo {
+        font-family: 'Fraunces', serif;
+        font-weight: 700;
+        font-size: 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      header svg {
+        fill: #ffffff;
+        height: 24px;
+        width: 24px;
+      }
+
+      nav {
+        display: flex;
+        gap: 1.5rem;
+        font-family: 'Public Sans', sans-serif;
+        font-weight: 600;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      nav a:hover,
+      nav a:focus-visible {
+        color: #ffcc80;
+        outline-offset: 2px;
+      }
+
+      main {
+        max-width: 1180px;
+        margin: 2rem auto;
+        padding: 0 1.5rem;
+      }
+
+      .intro .eyebrow {
+        font-family: 'Public Sans', sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #8a4b38;
+        font-size: 0.75rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+        display: block;
+      }
+
+      h1 {
+        font-family: 'Fraunces', serif;
+        font-weight: 700;
+        line-height: 1.1;
+        font-size: clamp(2rem, 5vw, 3.5rem);
+        margin-bottom: 1rem;
+      }
+
+      .dek {
+        font-family: 'Public Sans', sans-serif;
+        font-weight: 400;
+        color: #113d34;
+        max-width: 60ch;
+        margin-bottom: 2rem;
+      }
+
+      .note {
+        font-size: 0.85rem;
+        color: #555;
+        max-width: 60ch;
+        margin: -1rem 0 1.5rem;
+      }
+
+      article.viewer {
+        display: flex;
+        gap: 0;
+        align-items: stretch;
+      }
+
+      #full {
+        position: relative;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4/3;
+        background-color: #e0e0e0;
+        overflow: hidden;
+      }
+
+      #shot {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .rail {
+        flex: 0 0 320px;
+        background-color: #e8f1ea;
+        padding: 2rem;
+        border-left: 1px solid rgba(17, 61, 52, 0.1);
+      }
+
+      .rail h2 {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        font-size: 1.5rem;
+        margin-bottom: 1rem;
+        color: #113d34;
+      }
+
+      #title {
+        font-family: 'Fraunces', serif;
+        font-weight: 700;
+      }
+
+      #body {
+        margin-bottom: 2rem;
+      }
+
+      .counter {
+        font-family: 'Public Sans', sans-serif;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.85rem;
+        color: #113d34;
+        margin-bottom: 1rem;
+        display: block;
+      }
+
+      #count {
+        font-weight: 700;
+        color: #113d34;
+      }
+
+      #steps {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0.5rem;
+        margin-bottom: 2rem;
+      }
+
+      .step-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        aspect-ratio: 1;
+        border-radius: 4px;
+        font-family: 'Public Sans', sans-serif;
+        font-weight: 600;
+        font-size: 0.8rem;
+        color: #113d34;
+        background-color: rgba(17, 61, 52, 0.05);
+        transition: none;
+      }
+
+      .step-btn:hover,
+      .step-btn:focus-visible {
+        background-color: #ffcc80;
+        color: #113d34;
+        outline-offset: 2px;
+      }
+
+      [aria-current='step'] {
+        background-color: #113d34;
+        color: #ffffff;
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: auto;
+      }
+
+      #prev,
+      #next {
+        font-family: 'Fraunces', serif;
+        font-weight: 700;
+        font-size: 1rem;
+        padding: 0.5rem 1rem;
+        border-radius: 4px;
+        background-color: rgba(17, 61, 52, 0.1);
+        color: #113d34;
+      }
+
+      #prev:hover,
+      #next:hover {
+        background-color: rgba(17, 61, 52, 0.2);
+      }
+
+      #prev:focus-visible,
+      #next:focus-visible {
+        outline-offset: 2px;
+        box-shadow: 0 0 0 3px rgba(17, 61, 52, 0.2);
+      }
+
+      .hint {
+        font-size: 0.8rem;
+        color: #555;
+      }
+
+      details {
+        width: 100%;
+        margin-top: 2rem;
+        border-top: 1px solid rgba(17, 61, 52, 0.1);
+        padding-top: 1rem;
+      }
+
+      summary {
+        font-family: 'Fraunces', serif;
+        font-weight: 600;
+        cursor: pointer;
+        outline-offset: 2px;
+      }
+
+      video {
+        width: 100%;
+        margin-top: 1rem;
+        border-radius: 4px;
+      }
+
+      .film {
+        margin-top: 0;
+        margin-bottom: 2rem;
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      .film summary {
+        display: block;
+        width: 100%;
+        padding: 0.9rem 1.25rem;
+        border-radius: 4px;
+        background-color: #113d34;
+        color: #ffffff;
+        text-align: center;
+      }
+
+      .film summary:hover {
+        background-color: #225a47;
+      }
+
+      .film summary:focus-visible {
+        outline: 3px solid #bf582c;
+        outline-offset: 2px;
+      }
+
+      .film-note {
+        margin-top: 0.75rem;
+        font-size: 0.8rem;
+        color: #555;
+      }
+
+      footer {
+        max-width: 1180px;
+        margin: 4rem auto 2rem;
+        padding: 2rem 1.5rem;
+        background-color: #113d34;
+        color: #ffffff;
+        text-align: center;
+      }
+
+      footer a {
+        color: #ffcc80;
+        font-weight: 600;
+        margin: 0 0.5rem;
+      }
+
+      footer svg {
+        fill: #ffcc80;
+        height: 16px;
+        width: 16px;
+        vertical-align: middle;
+      }
+
+      @media (max-width: 860px) {
+        article.viewer {
+          flex-direction: column;
+        }
+
+        .rail {
+          flex: 0 0 auto;
+          width: 100%;
+          border-left: none;
+          border-top: 1px solid rgba(17, 61, 52, 0.1);
+          padding: 1.5rem;
+        }
+
+        #full {
+          height: auto;
+          aspect-ratio: auto;
+        }
+
+        nav {
+          gap: 1rem;
+          font-size: 0.8rem;
+        }
+
+        header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .logo {
+          margin-bottom: 0.5rem;
+        }
+      }
+      header {
+        padding: 1rem max(1.2rem, (100% - 1132px)/2);
+        border-bottom: 3px solid #f0c879;
+      }
+      nav,
+      .controls,
+      footer {
+        flex-wrap: wrap;
+      }
+      header .logo {
+        margin: 0;
+      }
+      #full {
+        display: block;
+        min-width: 0;
+        overflow: visible;
+        align-self: center;
+        background-color: #f4f1e9;
+        cursor: zoom-in;
+      }
+      #shot {
+        height: auto;
+      }
+      article.viewer {
+        border: 1px solid #cdd6cc;
+        background: #f4f1e9;
+      }
+      .rail {
+        background: #e0e8df;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 0;
+      }
+      .rail h2 {
+        font-size: 1.85rem;
+        line-height: 1.2;
+      }
+      .step-btn {
+        aspect-ratio: auto;
+        min-height: 42px;
+      }
+      .controls {
+        margin: 0;
+        gap: 0.25rem;
+      }
+      #body {
+        min-height: 8em;
+        margin-bottom: 1rem;
+      }
+      button:disabled {
+        cursor: default;
+        opacity: 0.58;
+      }
+      #next:enabled {
+        background: #113d34;
+        color: white;
+      }
+      #next:enabled:hover {
+        background: #225a47;
+      }
+      :is(a, button, summary):focus-visible {
+        outline: 3px solid #bf582c;
+        outline-offset: 2px;
+      }
+      nav a:focus-visible,
+      footer a:focus-visible {
+        outline-color: #f0c879;
+      }
+      footer a,
+      details a {
+        text-decoration: underline;
+        text-underline-offset: 0.2em;
+      }
+      footer {
+        margin: 2rem auto 0;
+        max-width: none;
+      }
+      details {
+        padding: 1.2rem 0;
+      }
+      summary {
+        cursor: pointer;
+      }
+      .hint {
+        display: block;
+        font-size: 0.8rem;
+        margin-top: 1rem;
+      }
+      @media (max-width: 860px) {
+        header {
+          gap: 0.55rem;
+        }
+        main {
+          padding: 0 1rem;
+          margin: 1.4rem auto;
+        }
+        #body {
+          min-height: 0;
+        }
+        .rail {
+          padding: 1.25rem;
+        }
+        #steps {
+          margin-bottom: 1.25rem;
+        }
+        #full {
+          width: 100%;
+        }
+        nav {
+          font-size: 0.72rem;
+        }
+        .dek {
+          margin-bottom: 1.2rem;
+        }
+        #prev,
+        #next {
+          padding: 0.55rem 0.65rem;
+        }
+        footer a {
+          display: inline-block;
+          padding: 0.2rem 0;
+        }
+      }
+      @media (max-width: 410px) {
+        header {
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+        nav {
+          gap: 0.55rem;
+          font-size: 0.68rem;
+          letter-spacing: 0.02em;
+          max-width: 100%;
+        }
+        nav a {
+          white-space: nowrap;
+        }
+        .rail h2 {
+          font-size: 1.5rem;
+        }
+        .hint {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside style="background:#10382b;color:#f8f4e9;padding:1rem 1.25rem;text-align:center;font-family:'Public Sans',sans-serif;line-height:1.5">
+      <strong>Intake Relay v1.1.0 history.</strong> This is the earlier narrated film, kept for reference. It is not evidence for v2.0.
+      <a style="color:#f0c879;text-decoration:underline;text-underline-offset:3px" href="./">Watch the v2.0 walkthrough</a>.
+    </aside>
+    <header>
+      <span class="logo"
+        ><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true">
+          <path fill="#f0c879" d="M4,6 L10,12 L4,18 Z M12,6 L18,12 L12,18 Z M20,6 L26,12 L20,18 Z" /></svg
+        ><strong>Intake Relay</strong></span
+      >
+      <nav>
+        <a href="metrics.html">Timing report</a>
+        <a href="https://github.com/curtisboadum/intake-relay/blob/main/docs/customer-form.md">Try the form</a>
+        <a href="engineering.html">Workflow map</a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <div class="eyebrow">Alder &amp; Pine Home Services · Synthetic data</div>
+        <h1>Did my enquiry go through?</h1>
+        <p class="dek">When Jordan sends the same request twice, the plumbing team only needs one job. But what if his next message asks for a price?</p>
+        <p class="note">Recorded replay with fictional details. The form and inbox ran locally. This page can’t send email.</p>
+      </section>
+      <details class="film" open>
+        <summary>Watch the workflow · 67 seconds</summary>
+        <div class="video-container">
+          <video controls playsinline aria-label="Intake Relay with narration and visible captions" preload="none" poster="media/cover.png">
+            <source src="media/demo.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <p class="film-note">Narrated with my ElevenLabs voice clone. Captions appear in the video.</p>
+        <p><a href="media/transcript.txt">Read transcript</a> · <a download href="media/captions.vtt">Download captions</a></p>
+      </details>
+      <article class="viewer">
+        <a id="full" href="media/screenshots/01-enquiry.png" title="Open full-size screenshot">
+          <img
+            width="1320"
+            height="990"
+            id="shot"
+            src="media/screenshots/01-enquiry.png"
+            alt="Alder &amp; Pine Home Services website form with Jordan's leak repair request. The reply permission box is unticked."
+          />
+        </a>
+
+        <section class="rail">
+          <div class="counter" aria-live="polite" id="count">01 / 08</div>
+          <h2 id="title" aria-live="polite">A leak under the sink</h2>
+          <p id="body">Jordan selects Leak repair and asks for a plumber. The office hasn’t received anything yet.</p>
+          <div id="steps" role="group" aria-label="Choose a step"></div>
+          <div class="controls">
+            <button id="prev" aria-label="Previous step">&larr; Previous</button>
+            <button id="next" aria-label="Next step">Next &rarr;</button>
+          </div>
+          <small class="hint">Use the left and right arrow keys to change steps outside the video.</small>
+        </section>
+      </article>
+    </main>
+    <footer>
+      <a href="https://github.com/curtisboadum/intake-relay/blob/main/docs/business.md">Local guide</a>
+      <a href="media/transcript.txt">Transcript</a>
+      <a href="engineering.html#model">Model results</a>
+      <a href="https://github.com/curtisboadum/intake-relay">Source</a>
+      <a href="https://github.com/curtisboadum/intake-relay/blob/main/docs/case-study.md">Case study</a>
+      <a href="https://github.com/curtisboadum/intake-relay/blob/main/docs/limits.md">Limits</a>
+    </footer>
+    <script>
+      const steps = [
+        {
+          name: '01-enquiry',
+          title: "A leak under the sink",
+          body: "Jordan selects Leak repair and asks for a plumber. The office hasn’t received anything yet.",
+          alt: "Alder & Pine Home Services website form with Jordan's leak repair request. The reply permission box is unticked.",
+        },
+        {
+          name: '02-validation',
+          title: "Permission to reply",
+          body: "Jordan tries to send the form. The website asks him to tick the consent box first. The queue is still empty.",
+          alt: 'The form holds the request at the reply permission box. Jobs 0 and captured mail 0.',
+        },
+        {
+          name: '03-sending',
+          title: "From the form to n8n",
+          body: "Jordan agrees to a reply. The gateway signs his request and n8n passes it to the TypeScript service I built.",
+          alt: 'The form shows Sending the enquiry… after a valid submission.',
+        },
+        {
+          name: '04-plumbing',
+          title: "One job for plumbing",
+          body: "The service Jordan picked sends his job to plumbing. Qwen3 4B suggested NEW_ENQUIRY. My rules classified it as SUPPORT.",
+          alt: 'One plumbing job. The rules say SUPPORT and the local model qwen3:4b in Ollama suggests NEW_ENQUIRY.',
+        },
+        {
+          name: '05-inbox',
+          title: "Jordan’s confirmation",
+          body: "The test mail server accepted the email 3.232 seconds after the service received the request. It confirms the leak repair enquiry and leaves the appointment open.",
+          alt: "The test inbox shows 1 captured email with a confirmation for Jordan's leak repair enquiry.",
+        },
+        {
+          name: '06-repeat',
+          title: "What if he sends it twice?",
+          body: "Jordan sends the same details again. The desk spots a match, so the team still has one job and the inbox still holds one email.",
+          alt: 'The repeat submission is blocked. One job and one captured email remain.',
+        },
+        {
+          name: '07-question',
+          title: "Same leak, new question",
+          body: "“How much would it cost to fix the leak under my kitchen sink?” Jordan’s contact details haven’t changed, but the message has.",
+          alt: 'Jordan asks for a leak repair price in the same form. The job count is still 1 before posting.',
+        },
+        {
+          name: '08-hold',
+          title: "A decision for the team",
+          body: "The desk opens a second job for review. The team can check the draft before anyone replies. No price has been quoted and the inbox still shows one message.",
+          alt: 'The approval view shows two jobs and one captured email, with the price enquiry awaiting operator review.',
+        },
+      ];
+      const el = (id) => document.getElementById(id);
+      let current = 0;
+      function show(i) {
+        const clamped = Math.max(0, Math.min(i, 7));
+        current = clamped;
+
+        el('shot').src = 'media/screenshots/' + steps[current].name + '.png';
+        el('full').href = 'media/screenshots/' + steps[current].name + '.png';
+        el('shot').alt = steps[current].alt;
+
+        el('title').textContent = steps[current].title;
+        el('body').textContent = steps[current].body;
+        el('count').textContent = (current + 1).toString().padStart(2, '0') + ' / 08';
+
+        buttons.forEach((btn, idx) => {
+          if (idx === current) {
+            btn.setAttribute('aria-current', 'step');
+          } else {
+            btn.removeAttribute('aria-current');
+          }
+        });
+
+        el('prev').disabled = current === 0;
+        el('next').disabled = current === 7;
+      }
+      const buttons = steps.map((step, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'step-btn';
+        btn.textContent = (i + 1).toString().padStart(2, '0');
+        btn.setAttribute('aria-label', `Step ${i + 1}, ${step.title}`);
+        btn.onclick = () => show(i);
+        el('steps').appendChild(btn);
+        return btn;
+      });
+
+      el('prev').onclick = () => show(current - 1);
+      el('next').onclick = () => show(current + 1);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const active = document.activeElement;
+        const isControl =
+          active instanceof Element &&
+          active.closest('video, summary, .film button, a[href], input, select, textarea, [contenteditable="true"]');
+        if (isControl) return;
+        e.preventDefault();
+        show(e.key === 'ArrowLeft' ? current - 1 : current + 1);
+      });
+
+      const film = document.querySelector('details.film');
+      film.addEventListener('toggle', () => {
+        if (!film.open) film.querySelector('video').pause();
+      });
+      show(0);
+    </script>
+  </body>
+</html>

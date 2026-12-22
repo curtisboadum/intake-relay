@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-22T18:39:03.829Z",
+  "captureStartedAt": "2026-12-22T18:39:01.066Z",
+  "commit": "c8e4f62eabdb2d99d9902821c4c57681c2bf0ef1",
+  "synthetic": true,
+  "automatedCapture": true,
+  "humanUsabilityStudy": false,
+  "liveEmail": false,
+  "mode": "local-capture",
+  "business": "Alder & Pine Home Services",
+  "customer": {
+    "name": "Jordan Miles",
+    "email": "jordan.miles@example.test",
+    "phone": "07700 900101"
+  },
+  "reference": "req-fb023105-c576-49fe-8600-f445138ccb70",
+  "outcome": "customer form accepted -> staff sign-in -> staff approved exact reply -> local capture accepted -> closed -> immediate replay stayed one job and one delivery",
+  "persisted": {
+    "createdAt": "2026-12-22T18:39:01.776Z",
+    "firstStaffActionAt": "2026-12-22T18:39:02.613Z",
+    "approvedAt": "2026-12-22T18:39:02.613Z",
+    "deliveryAcceptedAt": "2026-12-22T18:39:02.961Z",
+    "closedAt": "2026-12-22T18:39:03.430Z",
+    "deliveryState": "accepted",
+    "deliveryAttempts": 1
+  },
+  "measuredMs": {
+    "createdAtToFirstStaffAction": 837,
+    "createdAtToClosed": 1654,
+    "approvedToDeliveryAccepted": 348,
+    "deliveryAcceptedToClosed": 469
+  },
+  "replay": {
+    "sameReference": {
+      "status": 200,
+      "returnedReference": "req-fb023105-c576-49fe-8600-f445138ccb70",
+      "matchedOriginal": true
+    },
+    "identicalNewReference": {
+      "status": 200,
+      "returnedReference": "req-fb023105-c576-49fe-8600-f445138ccb70",
+      "matchedOriginal": true
+    },
+    "countsAfterReplay": {
+      "jobs": 1,
+      "deliveries": 1,
+      "requests": 1,
+      "requestAliases": 1
+    },
+    "localCaptureFiles": 1
+  },
+  "auditActions": [
+    "request.created",
+    "job.approved",
+    "delivery.queued",
+    "delivery.accepted",
+    "job.closed",
+    "request.replayed",
+    "request.duplicate_blocked"
+  ],
+  "browser": {
+    "name": "Chromium",
+    "version": "161.0.8219.4",
+    "viewport": "1440x1000",
+    "deviceScaleFactor": 2
+  },
+  "screenshots": [
+    {
+      "file": "01-form-empty.png",
+      "bytes": 221090,
+      "sha256": "25002a3e1a885999a6fb6cee96fb7042206d3faab4db0c92f1505a56a5ef3d3f"
+    },
+    {
+      "file": "02-form-filled.png",
+      "bytes": 260813,
+      "sha256": "3dd64ffe0a2ff827f8b77443a7328d03a95f2130fbe2015a387bb79b6ce5116f"
+    },
+    {
+      "file": "03-receipt-full.png",
+      "bytes": 319635,
+      "sha256": "872fa75b7973607f4b52f9a4a94e650ce33d7a89fe8dd976a09f4432c077fe66"
+    },
+    {
+      "file": "04-receipt-panel.png",
+      "bytes": 56199,
+      "sha256": "4e248a98c56109d4d6aaa21658e6c28e8199cd7963a31989a67558de3c5c747a"
+    },
+    {
+      "file": "05-staff-login.png",
+      "bytes": 78921,
+      "sha256": "2c579655ef654fd69b90e66a64f02f72a8c4926713e0d75db845932602740f38"
+    },
+    {
+      "file": "06-staff-jobs.png",
+      "bytes": 95834,
+      "sha256": "e0b2782aefc800e17ae6f338587b2e760f1f59f07b62712d9a4b14841b5b8c74"
+    },
+    {
+      "file": "07-review-full.png",
+      "bytes": 396678,
+      "sha256": "8dbe1f54979465512daf821174e6756248bb65631bc50d4b3c1c01befc089c9b"
+    },
+    {
+      "file": "08-review-top.png",
+      "bytes": 178393,
+      "sha256": "aede4e3de60357ed50c8d989621b4b241ce466d9faea58158edd6536dbdf2dea"
+    },
+    {
+      "file": "09-approve-action.png",
+      "bytes": 8176,
+      "sha256": "049d533f685f191431fb1741117886f8b7ffcbd1ecfdc865bafcee37203b6a86"
+    },
+    {
+      "file": "10-accepted-full.png",
+      "bytes": 503249,
+      "sha256": "5c47603dfc3503ab06aeb97dc69db45f12af4c657545c0e6c1277759bcf2c778"
+    },
+    {
+      "file": "11-accepted-head.png",
+      "bytes": 19457,
+      "sha256": "9231b9137bb06494b8815c313170c0b5259dbe917fa92d3c7667dbccb94c428a"
+    },
+    {
+      "file": "12-delivery-accepted.png",
+      "bytes": 76134,
+      "sha256": "da1f29a7f0f99071b774ab8fa45a23781c4dc5157eee575b97da8c2c6be60a3e"
+    },
+    {
+      "file": "13-closed-full.png",
+      "bytes": 503417,
+      "sha256": "a8196e40b3566b5b248e57662cd8f2941e61f7ce19b9578cb25abd0ce5992470"
+    },
+    {
+      "file": "14-closed-head.png",
+      "bytes": 18858,
+      "sha256": "05c105d10936b95686825b776baa612030499d864925f3fab8956013dbde4304"
+    },
+    {
+      "file": "15-closed-delivery.png",
+      "bytes": 76134,
+      "sha256": "da1f29a7f0f99071b774ab8fa45a23781c4dc5157eee575b97da8c2c6be60a3e"
+    },
+    {
+      "file": "16-closed-audit.png",
+      "bytes": 176736,
+      "sha256": "1706213a69821a46d24410210c00ea3471e590a7b9b218f18fc8402d0732ee59"
+    }
+  ],
+  "pageErrors": [],
+  "limits": "One automated synthetic loopback run. Local capture only: the reply was saved locally for testing, not sent to a customer. No live delayed-reply test was run. Not a human usability study, provider acceptance, inbox receipt or customer outcome."
+}

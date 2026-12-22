@@ -1,6 +1,13 @@
 # Changelog
 
-## 2.0.0-rc.1 · unreleased
+## 2.0.1 · 22 December 2026
+
+- Added the 79-second plain-English Intake Relay v2.0 walkthrough with fresh synthetic local captures, a neutral local narration and burned-in captions.
+- Recorded replay/no-duplicate evidence in the captured run and labelled the separate online Gmail test, local capture and unverified live limits in the film and on the Pages landing page.
+- Moved the earlier v1.1.0 film to `docs/v1.html` as clearly labelled history and replaced the Pages landing page with the v2 walkthrough.
+- Added walkthrough capture, audio, caption, render and media-check scripts plus humanizer, independent review and QA evidence. No product behaviour changed.
+
+## 2.0.0 · 22 December 2026
 
 - Added the separate v2 Contact, Request, Job and Appointment service while preserving the v1 core and its 778 tests.
 - Added a protected single-operator staff inbox with server-rendered HTML, vanilla JavaScript, scrypt auth, hashed sessions, CSRF checks, rate limits and an audit trail.

@@ -1,5 +1,17 @@
 # Intake Relay v2.0 checkpoint
 
+## v2.0.1 plain-English walkthrough (in progress, 22 December 2026)
+
+- Branch: `feat/v2-plain-english-video` from `main` at `c8e4f62`; tag `v2.0.0` remains untouched.
+- Script gate: 207 words, independent read PASS after one revision, humanizer pass recorded.
+- Capture: fresh synthetic local workspace, reference `req-fb023105-c576-49fe-8600-f445138ccb70`; accepted to first staff action 837 ms, approved to local acceptance 348 ms, acceptance to closed 469 ms, accepted to closed 1,654 ms; replay left 1 job, 1 delivery, 1 request.
+- Voice: approved v1 voice setup unavailable; neutral macOS narration fallback used; no v1 audio or images reused.
+- Media: `docs/media/v2/demo.mp4` 79.076 s, 1920x1080 24 fps, H.264/AAC, 22 captions, poster/VTT/transcript; local checks and two full decodes pass. Final media SHA-256 `e11f9ffdcbd2755ec37ce7c3e4efb43c0f51ddd510342a8f30c21d5d48ec1ca4`.
+- Pages: `docs/index.html` now the v2 landing page; old film archived at `docs/v1.html` as history.
+- Local checks: `make verify` 821/821 tests + 4/4 mutants + repository check; `make verify-browser` 10/10; customer-site test 1/1; page axe 4/4; browser playback and MP4 range check PASS; media check PASS.
+- Independent QA/claims: PASS after one revision (stale QA media numbers and limits-card wording fixed before final render); record at `docs/reviews/walkthrough-claims.md`.
+- Pending: commit and push, remote CI, fast-forward main, tag/release `v2.0.1`, live Pages/video hash verification.
+
 ## Goal
 
 A pilot-ready v2.0 for one synthetic business and one authenticated operator: public HTTPS enquiry intake, safe domain records, a protected staff inbox, evidence-based approval, one real provider email when Tier B access exists, delivery status, and a closed job with measured timings.

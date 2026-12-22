@@ -1,0 +1,21 @@
+Intake Relay v2.0 plain-English walkthrough: transcript
+
+Synthetic local test and separately labelled online test. Narrated with a neutral local synthetic voice.
+
+[00:00.4] An enquiry comes in, and the customer hears nothing. A regular customer is treated like a stranger. Or two people pick up the same job.
+
+[00:09.3] Intake Relay version two changes that.
+
+[00:12.2] The customer fills in the form once. They send it, and the screen gives them a reference they can quote.
+
+[00:18.8] Only the team can open the staff inbox. Inside is one job, with the customer's message and a prepared reply. A member of staff checks that reply, then approves the exact wording.
+
+[00:30.5] Here, the reply is saved locally for testing. No email goes to a customer. Once that record is saved, the team can close the job.
+
+[00:39.3] An immediate resend returns the same reference and no second job. A repeat customer can still ask for something new.
+
+[00:47.0] The separate online test went further. One made-up message was sent through Gmail to a throwaway test inbox, using a temporary secure web address. It was not a permanent public website, a real customer, or a paid provider.
+
+[01:01.8] If a reply's outcome is unclear, the job is held for a person and not sent again automatically. That safety was tested locally, not in a live run.
+
+[01:11.6] One request. One job. One approved reply. A clear record of what happened.

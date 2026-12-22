@@ -2,7 +2,18 @@
 
 A customer sends an enquiry, gets no acknowledgement, and sends it again. Two people can end up handling the same job. Or a genuine repeat customer is blocked because the system remembers their phone number. Intake Relay v2 keeps the customer, each request and each job separate so the team can review the work once and know what happened next.
 
-**v2 pilot candidate, not yet published.** The current public release is [v1.1.0](https://github.com/curtisboadum/intake-relay/releases/tag/v1.1.0). This branch adds a local, protected staff workflow and a browser-checked customer form. It has not sent through a real email provider or run on a public host.
+**v2.0.1 is published.** [Watch the 79-second plain-English walkthrough](https://curtisboadum.github.io/intake-relay/) or open the [v2.0.1 release](https://github.com/curtisboadum/intake-relay/releases/tag/v2.0.1). The v2.0.0 product tag remains at `c8e4f62`; v2.0.1 adds the walkthrough and the updated Pages landing page.
+
+## Watch the v2.0 walkthrough
+
+[![Watch the 79-second Intake Relay v2.0 plain-English walkthrough](docs/media/v2/demo-poster.png)](docs/media/v2/demo.mp4)
+
+A 79-second walkthrough with a fictional customer, Jordan Miles. It shows the customer form, the reference, one protected staff job, approval of the exact reply, the local test record and the closed job. No technical knowledge is assumed.
+
+- [Watch the MP4](docs/media/v2/demo.mp4) · [Read the transcript](docs/media/v2/demo-transcript.txt) · [Download captions](docs/media/v2/demo.vtt) · [Read the narration script](docs/media/v2/demo-script.md)
+- [Walkthrough checks and capture evidence](docs/evidence/v2/walkthrough-qa.md)
+
+The local footage is a test run: **the reply is saved locally for testing and no email is sent to a customer**. A separate online test sent one made-up message through Gmail to a throwaway test inbox over a temporary secure web address. It did not use a real customer, a paid provider or a permanent public website. No live test of an unclear reply outcome was run; resending was checked locally and in the separate online test, and the unclear-outcome safety was tested locally only.
 
 ## What v2 does
 
@@ -39,6 +50,14 @@ These measurements come from [one automated synthetic journey](docs/evidence/v2/
 - Persisted intake-to-first-staff-action time: 32 ms for this one run.
 
 A separate [bounded load smoke](docs/evidence/v2/load-smoke.json) sent 120 synthetic requests at concurrency 12: 120 responses were `201`, p50 latency was 5.95 ms and p95 was 21.38 ms on an Apple M4 Pro with Node 26.13.1. This is one local run, not an SLA or hosted capacity claim.
+
+The [walkthrough capture run](docs/evidence/v2/walkthrough-run.json) came from a fresh synthetic local workspace on 22 December 2026. These times include browser automation and screenshot capture, so they are not human response times or hosted performance:
+
+- Form accepted to first staff action: 837 ms.
+- Approval to local capture acceptance: 348 ms.
+- Local capture acceptance to closed: 469 ms.
+- Form accepted to closed: 1,654 ms.
+- Same-reference replay and an identical fresh request reference both returned the original reference. Jobs stayed at 1, deliveries at 1 and requests at 1.
 
 ## Verified and not verified
 
@@ -82,14 +101,18 @@ npm ci --ignore-scripts
 npx playwright install chromium
 make verify-browser   # desktop + mobile Chromium, keyboard/layout checks and axe scans
 make v2-load-smoke
+node scripts/check_v2_walkthrough.mjs   # FFprobe, two full decodes, audio, captions and capture evidence
 ```
 
 The v2 runtime uses Node built-ins. The full `make verify` suite also exercises the legacy v1 checks, so it needs git, `python3` and Poppler `pdftotext` on `PATH` in addition to Node 26. Browser checks are a separate command and CI job with pinned `playwright` and `@axe-core/playwright` versions in `package-lock.json`.
 
-Evidence by slice is in [docs/evidence/v2](docs/evidence/v2). Six synthetic screenshots are in [docs/media/v2](docs/media/v2), covering the desktop form, receipt, staff review, accepted delivery, closed job and mobile form. No new narrated walkthrough was produced; the reproducible local demo is the current demo path. The earlier AI-voiced v1.1.0 walkthrough remains historical and is not evidence for v2.
+Evidence by slice is in [docs/evidence/v2](docs/evidence/v2). `docs/media/v2` contains the [79-second v2.0 walkthrough](docs/media/v2/demo.mp4), its [poster](docs/media/v2/demo-poster.png), [captions](docs/media/v2/demo.vtt), [transcript](docs/media/v2/demo-transcript.txt) and the earlier synthetic screenshots. The walkthrough uses a fresh local run with synthetic data; the [walkthrough QA record](docs/evidence/v2/walkthrough-qa.md) lists the measured run, checks and limits. The earlier AI-voiced v1.1.0 film is kept on the [history page](https://curtisboadum.github.io/intake-relay/v1.html); its narration and images are not evidence for v2.
 
 ## Documents
 
+- [Walkthrough checks and capture evidence](docs/evidence/v2/walkthrough-qa.md)
+- [Walkthrough narration script](docs/media/v2/demo-script.md)
+- [Walkthrough transcript](docs/media/v2/demo-transcript.txt)
 - [Pilot guide](docs/pilot.md)
 - [v2 security model](docs/v2-security.md)
 - [v2 operations](docs/v2-operations.md)
@@ -106,4 +129,4 @@ Versions 1.0.0 and 1.1.0 remain available with their tags, releases, walkthrough
 
 ## Licence
 
-The MIT licence covers the original code and workflow JSON. Earlier recordings include an AI version of the author’s voice; the code licence excludes narration. Third-party terms are in [the v1 security notes](docs/security.md).
+The MIT licence covers the original code and workflow JSON. Earlier recordings include an AI version of the author’s voice; the code licence excludes narration. The v2.0 walkthrough uses a fresh neutral local synthetic narration and does not reuse the v1.1.0 voice or images. Third-party terms are in [the v1 security notes](docs/security.md).

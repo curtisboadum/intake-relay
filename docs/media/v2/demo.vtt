@@ -1,0 +1,102 @@
+WEBVTT
+
+NOTE Burned-in captions are present in demo.mp4; this file is the accessible text track.
+
+1
+00:00:00.370 --> 00:00:03.550
+An enquiry comes in, and
+the customer hears nothing.
+
+2
+00:00:03.750 --> 00:00:06.310
+A regular customer is treated like a stranger.
+
+3
+00:00:06.530 --> 00:00:08.630
+Or two people pick up the same job.
+
+4
+00:00:09.329 --> 00:00:11.609
+Intake Relay version two changes that.
+
+5
+00:00:12.220 --> 00:00:14.200
+The customer fills in the form once.
+
+6
+00:00:14.620 --> 00:00:17.920
+They send it, and the screen gives
+them a reference they can quote.
+
+7
+00:00:18.784 --> 00:00:20.864
+Only the team can open the staff inbox.
+
+8
+00:00:21.444 --> 00:00:25.264
+Inside is one job, with the customer's
+message and a prepared reply.
+
+9
+00:00:25.604 --> 00:00:29.704
+A member of staff checks that reply,
+then approves the exact wording.
+
+10
+00:00:30.529 --> 00:00:33.289
+Here, the reply is saved locally for testing.
+
+11
+00:00:33.509 --> 00:00:35.209
+No email goes to a customer.
+
+12
+00:00:35.389 --> 00:00:38.649
+Once that record is saved,
+the team can close the job.
+
+13
+00:00:39.341 --> 00:00:43.061
+An immediate resend returns the
+same reference and no second job.
+
+14
+00:00:43.161 --> 00:00:46.121
+A repeat customer can still
+ask for something new.
+
+15
+00:00:47.018 --> 00:00:49.238
+The separate online test went further.
+
+16
+00:00:49.478 --> 00:00:53.098
+One made-up message was sent through
+Gmail to a throwaway test inbox,
+
+17
+00:00:53.418 --> 00:00:55.758
+using a temporary secure web address.
+
+18
+00:00:56.098 --> 00:01:00.838
+It was not a permanent public website,
+a real customer, or a paid provider.
+
+19
+00:01:01.774 --> 00:01:06.974
+If a reply's outcome is unclear, the job is held
+for a person and not sent again automatically.
+
+20
+00:01:07.434 --> 00:01:10.674
+That safety was tested
+locally, not in a live run.
+
+21
+00:01:11.564 --> 00:01:14.784
+One request. One job. One approved reply.
+
+22
+00:01:15.004 --> 00:01:16.644
+A clear record of what happened.
