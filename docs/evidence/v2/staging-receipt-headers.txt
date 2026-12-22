@@ -1,0 +1,30 @@
+Staging received-message verification
+Test mailbox: eyokljrc@guerrillamailblock.com
+Source SHA-256: 204f8bf1783ce3e6048f8d75170dc284c192812bdde75e880bd4756b1fb00809
+Message reference: req-163dedc0-64dd-49a3-b642-ff9ab9aa30d0
+Receiving UI: Guerrilla Mail Show Original (mail id 358905052)
+
+Independent checks against the received source and DNS:
+dkim_signature_present: True
+dkim_cryptographic_verify: PASS
+dkim_domain: gmail.com; selector: 20260707; algorithm: rsa-sha256
+spf_sender_ip_from_received_header: 209.85.128.43
+spf_published_gmail_policy: v=spf1 redirect=_spf.google.com
+spf_google_policy: v=spf1 ip4:74.125.0.0/16 ip4:192.178.47.0/24 ip4:192.179.92.0/22 ip4:209.85.128.0/17 ip6:2001:4860:4864::/56 ip6:2404:6800:4864::/56 ip6:2607:f8b0:4864::/56 ip6:2800:3f0:4864::/56 ip6:2a00:1450:4864::/56 ip6:2c0f:fb50:4864::/56 ~all
+spf_ip_in_published_range: PASS
+dmarc_record: v=DMARC1; p=none; sp=quarantine; rua=mailto:mailauth-reports@google.com
+dmarc_alignment: PASS (From domain gmail.com matches verified DKIM d=gmail.com)
+receiver_authentication_results_header: absent (the receiving demo service does not add Authentication-Results; checks above are independent)
+
+Received headers (DKIM signature body omitted):
+Received: from 209.85.128.43 ([209.85.128.43]) by guerrillamailblock.com with ESMTPS id fb6af8a2eae3dc40c00061832886c991@guerrillamailblock.com; Tue, 22 Dec 2026 17:52:14 +0000
+Received: by mail-wm1-f43.google.com with SMTP id 5b1f17b1804b1-4bdc46187d0so7603115e9.3 for <eyokljrc@guerrillamailblock.com>; Tue, 22 Dec 2026 09:52:14 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=gmail.com; s=20260707; t=1797961934; h=mime-version:content-transfer-encoding:content-type:date:message-id :subject:to:from:from:to:cc:subject:date:message-id:reply-to :content-type
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=1e100.net; s=20260707; t=1797961934; h=mime-version:content-transfer-encoding:content-type:date:message-id :subject:to:from:x-gm-gg:x-gm-message-state:from:to:cc:subject:date :message-id:reply-to:content-type
+Return-Path: <<owner>@gmail.com>
+Received: from localhost ([2a0a:ef40:85f:7f01:94b2:f591:b518:6b78]) by smtp.gmail.com with ESMTPSA id 5b1f17b1804b1-4bdb5d3a5f4sm251156385e9.15.2026.12.22.09.52.13 for <eyokljrc@guerrillamailblock.com> (version=TLS1_2 cipher=ECDHE-ECDSA-CHACHA20-POLY1305 bits=256/256); Tue, 22 Dec 2026 09:52:13 -0800 (PST)
+From: <owner>@gmail.com
+To: eyokljrc@guerrillamailblock.com
+Subject: Your leak repair request
+Message-ID: <intake-relay.a6446507f3f15b58870f1ecd23c1d334@gmail.com>
+Date: Tue, 22 Dec 2026 17:52:12 -0000

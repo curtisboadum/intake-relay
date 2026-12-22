@@ -1,0 +1,18 @@
+{
+  "startedAt": "2026-12-22T17:52:10.874Z",
+  "completedAt": "2026-12-22T17:52:14.664Z",
+  "publicUrl": "https://7842f84498f66448-81-79-44-140.serveousercontent.com",
+  "tunnel": "Serveo free SSH HTTPS tunnel (browser warning accepted)",
+  "reference": "req-163dedc0-64dd-49a3-b642-ff9ab9aa30d0",
+  "name": "Morgan Hale mxz04191",
+  "recipient": "eyokljrc@guerrillamailblock.com",
+  "deliveryState": "accepted",
+  "jobState": "closed",
+  "screenshots": [
+    "docs/media/v2/07-staging-review.png",
+    "docs/media/v2/08-staging-delivery-accepted.png",
+    "docs/media/v2/09-staging-job-closed.png"
+  ],
+  "browser": "Playwright Chromium headless over public HTTPS",
+  "synthetic": true
+}

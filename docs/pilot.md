@@ -124,9 +124,9 @@ node scripts/operator_journey.ts
 
 Recorded outputs are under `docs/evidence/v2/`. The synthetic operator journey is automated, not a human usability study.
 
-## Free Tier B path (owner credentials still required)
+## Free Tier B path (verified 22 December 2026)
 
-The zero-cost path uses free Gmail SMTP for one message and a Cloudflare Quick Tunnel for a temporary public HTTPS URL. It needs no paid service and no custom domain.
+The zero-cost path uses free Gmail SMTP for one message and a temporary public HTTPS tunnel. It needs no paid service and no custom domain. Cloudflare Quick Tunnel DNS failed during the verification, so the recorded run and `staging_free.sh` now use a free Serveo SSH tunnel. The steps below remain the rerun path.
 
 1. In a Google account you control, enable 2-Step Verification and create a free App Password. Keep it out of chat and git.
 2. Choose one test mailbox address you can read. A second free Gmail address works; the business sender and test recipient may also be the same account for this single test.
@@ -166,7 +166,7 @@ chmod 600 "$HOME/.intake-relay-v2-staging.env"
 bash scripts/staging_free.sh "$HOME/.intake-relay-v2-staging.env" "$STAGING_DIR"
 ```
 
-The script prints a temporary `https://*.trycloudflare.com` URL. Submit a synthetic `.test` enquiry, sign in, approve one reply, confirm receipt in the test mailbox, and preserve the message headers for SPF, DKIM and DMARC. Stop with Ctrl+C. The tunnel has no account-level bot service; the application still enforces body limits, origin checks, validation and per-client rate limits. Do not send to any address other than the configured test mailbox.
+If the Cloudflare hostname is not resolvable, use a free Serveo SSH tunnel against the running loopback service: `ssh -R 80:localhost:15871 serveo.net`. Submit a synthetic `.test` enquiry, sign in, approve one reply, confirm receipt in the test mailbox, and preserve the received raw source for DKIM, SPF and DMARC verification. Stop the server and tunnel when finished. The free tunnel has no account-level bot service; the application still enforces body limits, origin checks, validation and per-client rate limits. Do not send to any address other than the configured test mailbox.
 
 ## Tier B checklist (not yet verified)
 

@@ -52,8 +52,8 @@ A separate [bounded load smoke](docs/evidence/v2/load-smoke.json) sent 120 synth
 | Staff authentication | **Real; required in every mode; missing configuration fails startup** |
 | Browser E2E and automated WCAG 2.2 AA checks | **10 Playwright runs pass on desktop and mobile Chromium, including keyboard-only completion; axe is not a manual audit** |
 | Metrics, encrypted backup, restore and retention | **Local tests and evidence** |
-| Real email provider acceptance and inbox receipt | **SMTP bridge implemented; not live-verified. Awaiting the owner’s free Gmail App Password and test mailbox outside chat** |
-| Public HTTPS staging | **Free Cloudflare Quick Tunnel script prepared; live run awaits owner credentials and approval** |
+| Real email provider acceptance and inbox receipt | **Verified 22 December 2026 through Gmail SMTP to an external free test mailbox; received source hash and DKIM/SPF/DMARC checks recorded** |
+| Public HTTPS staging | **Verified on a temporary free Serveo HTTPS tunnel; not a durable production hostname** |
 | Production staff identity provider | **Not part of v2; one local password-authenticated operator only** |
 | Human operator usability | **Not tested with a person** |
 | Host disk encryption / database at rest | **Not verified; depends on the chosen host** |
@@ -72,7 +72,7 @@ A frozen set of 70 synthetic enquiries was scored before comparing `qwen3:4b` wi
 - The v1 778-test path remains intact. Its contact-wide suppression still applies when someone runs the v1 demo; v2 routes do not use it.
 - The form does not accept attachments. Do not submit real customer data to a local or staging run.
 - Retention is explicit and destructive only with `--apply`. Encrypted backups need a separately held 32-byte key; this repository does not manage that key.
-- No provider account, DNS change or public deployment is included.
+- No paid provider account, custom domain, DNS change or durable public deployment is included. The verified staging path used a free temporary tunnel and disposable mailbox.
 
 ## Checks
 
@@ -93,6 +93,7 @@ Evidence by slice is in [docs/evidence/v2](docs/evidence/v2). Six synthetic scre
 - [Pilot guide](docs/pilot.md)
 - [v2 security model](docs/v2-security.md)
 - [v2 operations](docs/v2-operations.md)
+- [Tier B staging evidence](docs/evidence/v2/tier-b-evidence.md)
 - [Frozen AI evaluation and rules-first decision](docs/evidence/v2/ai-evaluation.md)
 - [v2 evidence](docs/evidence/v2)
 - [v1.1.0 evidence](EVIDENCE.md)

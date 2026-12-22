@@ -1,36 +1,18 @@
 # Tier B staging status
 
-**Status: blocked on owner-supplied access. No live deploy or provider send was attempted.**
+**Status: verified on a free temporary staging path, 22 December 2026.**
 
-## What is missing
+See [tier-b-evidence.md](tier-b-evidence.md) for the controlled journey, received-message hash, DKIM/SPF/DMARC checks, replay result and limits.
 
-The Tier A work does not include any of the following:
+## Verified
 
-- a host account or deployment path with a persistent volume;
-- an HTTPS hostname or reverse-proxy route;
-- a mail-provider test account, SMTP credentials or verified sender domain;
-- one authorised test mailbox and a way to export its received `.eml`;
-- owner approval to deploy and send one test message;
-- owner confirmation of the at-rest control and whether DNS changes are permitted.
+- Separate workspace pinned to `staging`, never reused from capture mode.
+- Public HTTPS customer form through a free Serveo SSH tunnel, with synthetic-test notice and noindex.
+- Staff sign-in and approval through the public HTTPS route.
+- One real Gmail SMTP reply accepted and received in an external disposable test mailbox.
+- DKIM cryptographically verified from the received message; SPF sender IP checked against Gmail's published range; DMARC alignment checked against the published Gmail record.
+- Replay and identical duplicate returned the original receipt; delivery count remained 1.
 
-No credentials were requested in chat. No account was created. No DNS record, public host or external address was changed or contacted.
+## Limits
 
-## What the v2 build does and does not contain
-
-The v2 server has a `staging` mode label with secure-cookie defaults, a separate pinned workspace mode, a public-form synthetic notice and noindex metadata. The CLI refuses a capture workspace reused as staging and requires explicit live-send flags, SMTP settings and one test recipient. The SMTP bridge reuses the reviewed v1 adapter and enforces the single-recipient allowlist immediately before sending. A free Cloudflare Quick Tunnel script provides temporary HTTPS without an account.
-
-No real-provider send or public tunnel run has been performed because the Gmail App Password/test mailbox have not been supplied. Treating local capture acceptance as provider acceptance would be false evidence.
-
-## Evidence that remains unverified
-
-The following exit-gate criteria are **not** satisfied and must not be claimed:
-
-- public HTTPS form to protected staff inbox on a host;
-- provider acceptance through a real mail provider;
-- received-message SPF, DKIM and DMARC headers;
-- no duplicate receipt under replay or timeout with a live provider;
-- host disk encryption or equivalent at-rest control.
-
-## What would unblock it
-
-Supply the items under [Tier B checklist](../../pilot.md#tier-b-checklist-not-yet-verified) outside chat, approve a controlled test window, and approve the exact deployment and single test-recipient send. Tier A results remain valid as local evidence only.
+The disposable receiving service does not emit a receiver `Authentication-Results` header, so the three checks were performed independently from the received source and live DNS. The tunnel URL was temporary and had no edge bot service. A live provider timeout was not forced; timeout quarantine is covered by tests. No durable public host, paid account, custom domain or DNS change was used. No publication occurred.

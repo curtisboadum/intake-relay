@@ -1,0 +1,17 @@
+{
+  "reference": "req-163dedc0-64dd-49a3-b642-ff9ab9aa30d0",
+  "replayStatus": 200,
+  "replayBody": {
+    "status": "received",
+    "requestId": "req-163dedc0-64dd-49a3-b642-ff9ab9aa30d0"
+  },
+  "duplicateStatus": 200,
+  "duplicateBody": {
+    "status": "received",
+    "requestId": "req-163dedc0-64dd-49a3-b642-ff9ab9aa30d0"
+  },
+  "deliveriesBefore": 1,
+  "deliveriesAfter": 1,
+  "jobsAfter": 1,
+  "noDuplicateSend": true
+}
