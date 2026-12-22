@@ -150,7 +150,7 @@ export function renderJob(input: { business: PilotBusiness; job: any; csrfToken:
   const id = encodeURIComponent(job.id);
   const base = `/staff/jobs/${id}`;
   const canReview = job.status === 'awaiting_review';
-  const canClose = job.status === 'rejected' || (job.status === 'approved' && job.deliveries.some((d: any) => d.state === 'accepted'));
+  const canClose = job.status === 'rejected' || (job.status === 'approved' && job.deliveries.some((d: any) => d.state === 'accepted' || d.state === 'failed'));
   const canAppointment = !['closed', 'rejected', 'migrated'].includes(job.status);
   const deliveryRows = job.deliveries.length === 0
     ? '<p class="muted">No reply has been queued. Delivery starts only after an explicit approval.</p>'
@@ -182,7 +182,7 @@ export function renderJob(input: { business: PilotBusiness; job: any; csrfToken:
 <button class="button secondary" type="submit">Save appointment</button></form></details>` : '';
 
   const reviewActions = canReview ? `<section class="panel" aria-labelledby="decision-heading"><h2 id="decision-heading">Decision</h2>
-<p class="lede">Approval queues the reply shown above. You can close the job after delivery is accepted. Rejecting queues nothing.</p>
+<p class="lede">Approval queues the reply shown above. You can close the job after delivery is accepted or terminally failed. Rejecting queues nothing.</p>
 <div class="action-row">${actionForm(`${base}/approve`, csrfToken, 'Approve and queue reply', 'primary')}</div>
 <form method="post" action="${base}/reject" class="stack-form">
 <input type="hidden" name="csrf" value="${escapeHtml(csrfToken)}">

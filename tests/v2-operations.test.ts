@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { createCipheriv, randomBytes } from 'node:crypto';
 import { DatabaseSync } from 'node:sqlite';
 import { openPilotDatabase, createPilotService } from '../src/v2/domain.ts';
 import { encryptBackup, restoreBackup, runRetention, summarizePilotMetrics, parseBackupKey } from '../src/v2/operations.ts';
@@ -64,8 +65,21 @@ test('encrypted backup decrypts to an intact database, refuses overwrite and doe
   try {
     s.service.submit(request);
     const key = parseBackupKey(Buffer.alloc(32, 7).toString('base64'));
-    const backup = join(s.dir, 'pilot.backup.enc');
-    encryptBackup({ db: s.db, outPath: backup, key });
+    const shared = join(s.dir, 'preexisting-0755');
+    mkdirSync(shared);
+    chmodSync(shared, 0o755);
+    const backup = join(shared, 'pilot.backup.enc');
+    let observedTempDirMode = -1;
+    const probeDb = {
+      exec(sql: string) {
+        const match = sql.match(/'([^']*snapshot\.sqlite)'/);
+        if (match) observedTempDirMode = statSync(dirname(match[1])).mode & 0o777;
+        return (s.db as any).exec(sql);
+      },
+    };
+    encryptBackup({ db: probeDb as any, outPath: backup, key });
+    assert.equal(observedTempDirMode & 0o077, 0);
+    assert.deepEqual(readdirSync(shared).filter((name) => name.startsWith('.ir-backup-')), []);
     assert.equal(statSync(backup).mode & 0o077, 0);
     const bytes = readFileSync(backup);
     assert.equal(bytes.includes(Buffer.from('jordan.miles@example.test')), false);
@@ -87,26 +101,49 @@ test('encrypted backup decrypts to an intact database, refuses overwrite and doe
   } finally { s.close(); }
 });
 
+test('a decryptable but invalid restore database is removed instead of left at the output path', () => {
+  const s = setup();
+  try {
+    const key = Buffer.alloc(32, 9);
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', key, iv);
+    const magic = Buffer.from('IRB2');
+    cipher.setAAD(magic);
+    const encrypted = Buffer.concat([cipher.update(Buffer.alloc(512, 120)), cipher.final()]);
+    const input = join(s.dir, 'not-a-database.enc');
+    writeFileSync(input, Buffer.concat([magic, iv, cipher.getAuthTag(), encrypted]), { mode: 0o600 });
+    const out = join(s.dir, 'rejected.sqlite');
+    assert.throws(() => restoreBackup({ inPath: input, outPath: out, key }), /database|integrity/i);
+    assert.deepEqual(readdirSync(s.dir).filter((name) => name.startsWith('rejected.sqlite')), []);
+  } finally { s.close(); }
+});
+
 test('retention dry-run reports candidates and apply removes only eligible closed work and orphaned contacts', () => {
-  const s = setup((msg: any) => ({ outcome: 'accepted', providerMessageId: 'test:1' }));
+  const s = setup();
   try {
     const old = s.service.submit(request);
+    const oldRequestId = old.requestId;
     s.service.approve(old.jobId, 'operator:test');
     s.service.runDueDeliveries();
     s.service.closeJob(old.jobId, 'Done', 'operator:test');
     s.advance(366 * 24 * 60 * 60 * 1000);
     const active = s.service.submit({ ...request, requestId: 'req-0000000000000002', phone: '+447700900202', email: 'active@example.test', message: 'Another active enquiry that must never be deleted.' });
     const cutoff = s.now();
-    const dry = runRetention(s.db, { nowMs: cutoff, apply: false, closedDays: 365, rejectedDays: 180 });
+    const captureDir = join(s.dir, 'capture');
+    assert.equal(readdirSync(captureDir).length, 1);
+    const dry = runRetention(s.db, { nowMs: cutoff, apply: false, closedDays: 365, rejectedDays: 180, captureDir });
     assert.equal(dry.apply, false);
     assert.equal(dry.jobs, 1);
     assert.equal(s.db.prepare('SELECT COUNT(*) AS n FROM jobs').get().n, 2);
-    const applied = runRetention(s.db, { nowMs: cutoff, apply: true, closedDays: 365, rejectedDays: 180 });
+    assert.throws(() => runRetention(s.db, { nowMs: cutoff, apply: true, closedDays: 365, rejectedDays: 180 }), /capture directory/i);
+    const applied = runRetention(s.db, { nowMs: cutoff, apply: true, closedDays: 365, rejectedDays: 180, captureDir });
     assert.equal(applied.apply, true);
     assert.equal(applied.jobs, 1);
     assert.equal(s.db.prepare('SELECT COUNT(*) AS n FROM jobs').get().n, 1);
     assert.equal(s.db.prepare('SELECT COUNT(*) AS n FROM contacts').get().n, 1);
     assert.equal(s.service.getJob(active.jobId).status, 'awaiting_review');
     assert.deepEqual(s.db.prepare('PRAGMA foreign_key_check').all(), []);
+    assert.equal(readdirSync(captureDir).length, 0);
+    assert.equal(s.db.prepare('SELECT COUNT(*) AS n FROM job_events WHERE request_id = ?').get(oldRequestId).n, 0);
   } finally { s.close(); }
 });

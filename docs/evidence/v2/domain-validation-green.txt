@@ -1,6 +1,6 @@
-(node:61256) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts is not specified and it doesn't parse as CommonJS.
+(node:61256) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$REPO/tests/v2-domain.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /Users/curtis/Code/intake-relay-v2/package.json.
+To eliminate this warning, add "type": "module" to $REPO/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
 ✔ a repeat customer with a new request keeps one contact and opens a new job (16.649375ms)
 ✔ the same request id and unchanged content replay the original job and never resend (4.044916ms)
@@ -12,9 +12,9 @@ To eliminate this warning, add "type": "module" to /Users/curtis/Code/intake-rel
 ✔ a job cannot close before its approved delivery is terminal and appointments belong to the job (3.369792ms)
 ✔ v1 migration is additive, idempotent, preserves every stored intake and creates no delivery work (3.46025ms)
 ✔ a transport timeout is uncertain, is never auto-resent, and needs explicit reconciliation (3.392291ms)
-(node:61257) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/curtis/Code/intake-relay-v2/tests/v2-validation.test.ts is not specified and it doesn't parse as CommonJS.
+(node:61257) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$REPO/tests/v2-validation.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /Users/curtis/Code/intake-relay-v2/package.json.
+To eliminate this warning, add "type": "module" to $REPO/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
 ✔ shared validation normalizes supported emails and UK/international phones deterministically (0.569917ms)
 ✔ one enquiry validator returns field-level errors and normalized values (0.307125ms)

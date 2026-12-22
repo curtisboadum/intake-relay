@@ -36,7 +36,7 @@ curl -fsS http://127.0.0.1:15870/healthz
 3. Check the provider dashboard or test mailbox for the subject, recipient and job reference. For capture mode, look for the delivery ID in the capture file.
 4. Record what you checked in the job's reconciliation form.
 5. Choose **accepted** only with evidence the message left the system. Choose **failed** only when evidence shows it was not accepted. When evidence is absent, leave it uncertain.
-6. If failed and the business still wants a reply, a new send needs a separately reviewed recovery path; this build does not offer an automatic resend after uncertainty.
+6. If failed and the business still wants a reply, a new send needs a separately reviewed recovery path; this build does not offer an automatic resend after uncertainty. A delivery marked failed is terminal, so the operator may close the job with a note after deciding not to resend. A queued, in-flight or uncertain delivery still blocks closure.
 
 ## Backup drill
 

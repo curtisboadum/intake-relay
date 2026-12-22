@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-22T16:50:19.477Z",
+  "generatedAt": "2026-12-22T16:57:48.026Z",
   "synthetic": true,
   "automatedOperator": true,
   "humanUsabilityStudy": false,
   "liveEmail": false,
-  "reference": "req-journey-7f0f2f70-6d95-4e8c-96a9-90a7c33f70e9",
+  "reference": "req-journey-247b7062-c03b-41c9-95b9-4759f3734dcf",
   "jobStatus": "closed",
   "outcome": "submitted -> authenticated staff review -> approved -> capture delivery accepted -> closed",
   "clientMilestonesMs": {
     "customerAccepted": 11,
-    "staffSignedIn": 36,
-    "staffApproved": 38.84,
-    "deliveryAccepted": 66.52,
-    "jobClosed": 67.51
+    "staffSignedIn": 36.49,
+    "staffApproved": 39.67,
+    "deliveryAccepted": 66.57,
+    "jobClosed": 67.53
   },
   "persistedJob": {
-    "firstStaffActionAt": "2026-12-22T16:50:19.447Z",
-    "approvedAt": "2026-12-22T16:50:19.447Z",
-    "closedAt": "2026-12-22T16:50:19.476Z"
+    "firstStaffActionAt": "2026-12-22T16:57:47.998Z",
+    "approvedAt": "2026-12-22T16:57:47.998Z",
+    "closedAt": "2026-12-22T16:57:48.026Z"
   },
   "auditActions": [
     "request.created",
@@ -27,19 +27,19 @@
     "job.closed"
   ],
   "delivery": {
-    "id": "del_47b70321-6593-4ff0-920b-8c76b73bbe49",
+    "id": "del_d491cb22-7e9f-45b6-98bc-a6bfde285137",
     "state": "accepted",
     "recipient": "jordan.miles@example.test",
     "subject": "Your leak repair request",
     "attemptCount": 1,
-    "idempotencyKey": "job:job_2b1c7900-847e-49e2-a135-2777b1ae2cc8:reply:1",
-    "providerMessageId": "capture:del_47b70321-6593-4ff0-920b-8c76b73bbe49",
-    "acceptedAt": "2026-12-22T16:50:19.461Z",
+    "idempotencyKey": "job:job_517e2cfb-4dc0-4ab0-a020-234c8b821c05:reply:1",
+    "providerMessageId": "capture:del_d491cb22-7e9f-45b6-98bc-a6bfde285137",
+    "acceptedAt": "2026-12-22T16:57:48.010Z",
     "lastErrorCode": null
   },
   "captureFiles": 1,
   "metrics": {
-    "generatedAt": "2026-12-22T16:50:19.477Z",
+    "generatedAt": "2026-12-22T16:57:48.026Z",
     "counts": {
       "jobs": 1,
       "awaitingReview": 0,
@@ -57,23 +57,23 @@
     "timings": {
       "intakeToFirstStaffActionMs": {
         "count": 1,
-        "p50": 31,
-        "p95": 31
+        "p50": 32,
+        "p95": 32
       },
       "approvalWaitMs": {
         "count": 1,
-        "p50": 31,
-        "p95": 31,
+        "p50": 32,
+        "p95": 32,
         "samples": [
-          31
+          32
         ]
       },
       "deliveryAfterApprovalMs": {
         "count": 1,
-        "p50": 14,
-        "p95": 14,
+        "p50": 12,
+        "p95": 12,
         "samples": [
-          14
+          12
         ]
       },
       "intakeToClosedMs": {

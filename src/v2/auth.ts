@@ -25,6 +25,22 @@ function sameHex(a: string, b: string): boolean {
   return timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 }
 
+
+interface ParsedVerifier { N: number; r: number; p: number; salt: Buffer; hash: Buffer; }
+function parseVerifier(verifier: string): ParsedVerifier | undefined {
+  if (typeof verifier !== 'string' || !VERIFIER.test(verifier)) return undefined;
+  const parts = verifier.split('$');
+  const N = Number(parts[1]); const r = Number(parts[2]); const p = Number(parts[3]);
+  if (N !== SCRYPT_N || r !== SCRYPT_R || p !== SCRYPT_P) return undefined;
+  try {
+    const salt = Buffer.from(parts[4], 'base64url');
+    const hash = Buffer.from(parts[5], 'base64url');
+    if (salt.length !== 16 || hash.length !== KEY_BYTES) return undefined;
+    if (salt.toString('base64url') !== parts[4] || hash.toString('base64url') !== parts[5]) return undefined;
+    return { N, r, p, salt, hash };
+  } catch { return undefined; }
+}
+
 function derivedCsrf(token: string, purpose: 'staff' | 'login'): string {
   return sha(`${purpose}-csrf:${token}`);
 }
@@ -41,18 +57,12 @@ export function hashPassword(password: string): string {
 }
 
 export function verifyPassword(password: string, verifier: string): boolean {
-  if (typeof password !== 'string' || typeof verifier !== 'string' || password.length > 512 || !VERIFIER.test(verifier)) return false;
-  const parts = verifier.split('$');
-  const N = Number(parts[1]);
-  const r = Number(parts[2]);
-  const p = Number(parts[3]);
-  if (N !== SCRYPT_N || r !== SCRYPT_R || p !== SCRYPT_P) return false;
+  if (typeof password !== 'string' || password.length > 512) return false;
+  const parsed = parseVerifier(verifier);
+  if (!parsed) return false;
   try {
-    const salt = Buffer.from(parts[4], 'base64url');
-    const expected = Buffer.from(parts[5], 'base64url');
-    if (salt.length !== 16 || expected.length !== KEY_BYTES) return false;
-    const actual = scryptSync(password, salt, KEY_BYTES, { N, r, p, maxmem: 64 * 1024 * 1024 });
-    return timingSafeEqual(actual, expected);
+    const actual = scryptSync(password, parsed.salt, KEY_BYTES, { N: parsed.N, r: parsed.r, p: parsed.p, maxmem: 64 * 1024 * 1024 });
+    return timingSafeEqual(actual, parsed.hash);
   } catch {
     return false;
   }
@@ -97,12 +107,7 @@ export interface StaffAuth {
 
 export function createStaffAuth(options: { db: DatabaseSync; passwordHash: string; now?: () => number }): StaffAuth {
   if (!options?.db) throw new Error('staff auth database required');
-  if (typeof options.passwordHash !== 'string' || !VERIFIER.test(options.passwordHash) || !verifyPassword.length) {
-    throw new Error('valid staff password hash required');
-  }
-  // Validate the encoded parameters once without needing the original password.
-  const parsed = options.passwordHash.split('$');
-  if (Number(parsed[1]) !== SCRYPT_N || Number(parsed[2]) !== SCRYPT_R || Number(parsed[3]) !== SCRYPT_P) {
+  if (!parseVerifier(options.passwordHash)) {
     throw new Error('valid staff password hash required');
   }
   const db = options.db;

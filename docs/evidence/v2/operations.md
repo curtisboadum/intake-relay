@@ -24,7 +24,7 @@ Date: 22 December 2026. All data synthetic. No hosted environment was used.
 
 ## Load smoke
 
-`load-smoke.json` records 120 synthetic requests at concurrency 12 on 22 December 2026: all 120 returned `201`, 120 jobs were created, p50 5.26 ms, p95 19.90 ms, elapsed 76.83 ms, database 458,752 bytes, Node 26.13.1 on Apple M4 Pro (arm64, 14 logical CPUs, 24 GiB memory reported by Node).
+`load-smoke.json` records 120 synthetic requests at concurrency 12 on 22 December 2026: all 120 returned `201`, 120 jobs were created, p50 5.95 ms, p95 21.38 ms, elapsed 82.75 ms, database 491520 bytes, Node 26.13.1 on Apple M4 Pro (arm64, 14 logical CPUs, 24 GiB memory reported by Node).
 
 This is one local capture-mode run through loopback HTTP. It excludes TLS, reverse-proxy overhead, hosted disks, bot protection and real mail. It is not a capacity or SLA promise.
 
@@ -36,7 +36,7 @@ This is one local capture-mode run through loopback HTTP. It excludes TLS, rever
 
 ## Synthetic operator journey
 
-`operator-journey.json` records one automated HTTP journey: customer accepted, staff sign-in, approval, capture accepted and closure. Milestones were 11, 36, 38.84, 66.52 and 67.51 ms from script start. One capture file was created and the audit contains request, approval, queue, acceptance and closure actions. This is not a human usability or live-email result.
+`operator-journey.json` records one automated HTTP journey: customer accepted, staff sign-in, approval, capture accepted and closure. Milestones were 11, 36.49, 39.67, 66.57 and 67.53 ms from script start. One capture file was created and the audit contains request, approval, queue, acceptance and closure actions. This is not a human usability or live-email result.
 
 ## Limits
 

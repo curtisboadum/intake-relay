@@ -5,9 +5,10 @@ import {
   createCipheriv, createDecipheriv, randomBytes, randomUUID,
 } from 'node:crypto';
 import {
-  existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync,
+  chmodSync, closeSync, existsSync, fsyncSync, mkdirSync, mkdtempSync, openSync, readFileSync,
+  rmSync, unlinkSync, writeFileSync, writeSync,
 } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
 const MAGIC = Buffer.from('IRB2');
@@ -110,11 +111,16 @@ export function encryptBackup(input: { db: DatabaseSync; outPath: string; key: B
   const key = input.key;
   if (!Buffer.isBuffer(key) || key.length !== 32) throw new Error('backup key must be 32 bytes');
   if (existsSync(input.outPath)) throw new Error('backup output already exists');
-  mkdirSync(dirname(input.outPath), { recursive: true, mode: 0o700 });
-  const temporary = `${input.outPath}.plain-${randomUUID()}.sqlite`;
+  const parent = dirname(input.outPath);
+  mkdirSync(parent, { recursive: true, mode: 0o700 });
+  // A fresh 0700 directory means an existing 0755 backup folder cannot expose
+  // the plaintext SQLite snapshot to another local user.
+  const tempDir = mkdtempSync(join(parent, '.ir-backup-'));
   try {
+    const temporary = join(tempDir, 'snapshot.sqlite');
     const escaped = temporary.replace(/'/g, "''");
     input.db.exec(`VACUUM INTO '${escaped}'`);
+    chmodSync(temporary, 0o600);
     const plain = readFileSync(temporary);
     const iv = randomBytes(12);
     const cipher = createCipheriv('aes-256-gcm', key, iv);
@@ -122,10 +128,19 @@ export function encryptBackup(input: { db: DatabaseSync; outPath: string; key: B
     const encrypted = Buffer.concat([cipher.update(plain), cipher.final()]);
     const tag = cipher.getAuthTag();
     const output = Buffer.concat([MAGIC, iv, tag, encrypted]);
-    writeFileSync(input.outPath, output, { flag: 'wx', mode: 0o600 });
+    const fd = openSync(input.outPath, 'wx', 0o600);
+    try {
+      writeSync(fd, output);
+      fsyncSync(fd);
+    } catch (error) {
+      try { closeSync(fd); } catch { /* already closed */ }
+      try { unlinkSync(input.outPath); } catch { /* no partial output */ }
+      throw error;
+    }
+    closeSync(fd);
     return { bytes: output.length, outPath: input.outPath };
   } finally {
-    try { unlinkSync(temporary); } catch { /* no temporary file or already removed */ }
+    rmSync(tempDir, { recursive: true, force: true });
   }
 }
 
@@ -149,13 +164,22 @@ export function restoreBackup(input: { inPath: string; outPath: string; key: Buf
   }
   mkdirSync(dirname(input.outPath), { recursive: true, mode: 0o700 });
   writeFileSync(input.outPath, plain, { flag: 'wx', mode: 0o600 });
-  const db = new DatabaseSync(input.outPath);
   try {
-    const row = db.prepare('PRAGMA integrity_check').get() as any;
-    const integrity = String(row?.integrity_check ?? 'unknown');
-    if (integrity !== 'ok') throw new Error('restored database integrity check failed');
-    return { integrity, bytes: plain.length };
-  } finally { db.close(); }
+    const db = new DatabaseSync(input.outPath);
+    try {
+      const row = db.prepare('PRAGMA integrity_check').get() as any;
+      const integrity = String(row?.integrity_check ?? 'unknown');
+      if (integrity !== 'ok') throw new Error('restored database integrity check failed');
+      const fk = db.prepare('PRAGMA foreign_key_check').all();
+      if (fk.length !== 0) throw new Error('restored database foreign key check failed');
+      return { integrity, bytes: plain.length };
+    } finally { db.close(); }
+  } catch (error) {
+    for (const suffix of ['', '-wal', '-shm', '-journal']) {
+      try { unlinkSync(input.outPath + suffix); } catch { /* sidecar may not exist */ }
+    }
+    throw error;
+  }
 }
 
 export interface RetentionOptions {
@@ -210,6 +234,9 @@ export function runRetention(db: DatabaseSync, options: RetentionOptions = {}): 
   const deliveries = jobs.length === 0 ? [] : db.prepare(
     `SELECT id FROM deliveries WHERE job_id IN (${jobs.map(() => '?').join(',')})`,
   ).all(...jobs.map((job) => String(job.id))) as any[];
+  if (apply && deliveries.length > 0 && !options.captureDir) {
+    throw new Error('capture directory required when deleting deliveries');
+  }
   const report: RetentionReport = {
     apply, jobs: jobs.length, contacts: orphanContacts.length,
     expiredSessions, expiredChallenges, oldRateLimits, captureFiles: deliveries.length,
@@ -221,13 +248,15 @@ export function runRetention(db: DatabaseSync, options: RetentionOptions = {}): 
     for (const job of jobs) {
       const jobId = String(job.id);
       db.prepare('DELETE FROM migration_map WHERE job_id = ?').run(jobId);
-      db.prepare('DELETE FROM job_events WHERE job_id = ?').run(jobId);
+      db.prepare('DELETE FROM request_aliases WHERE job_id = ? OR request_id = ?').run(jobId, String(job.request_id));
+      db.prepare('DELETE FROM job_events WHERE job_id = ? OR request_id = ?').run(jobId, String(job.request_id));
       db.prepare('DELETE FROM appointments WHERE job_id = ?').run(jobId);
       db.prepare('DELETE FROM deliveries WHERE job_id = ?').run(jobId);
       db.prepare('DELETE FROM jobs WHERE id = ?').run(jobId);
       db.prepare('DELETE FROM requests WHERE id = ?').run(String(job.request_id));
     }
     for (const contactId of orphanContacts) {
+      db.prepare('DELETE FROM contact_identifiers WHERE contact_id = ?').run(contactId);
       db.prepare(
         `DELETE FROM contacts WHERE id = ?
          AND NOT EXISTS (SELECT 1 FROM jobs WHERE contact_id = contacts.id)
@@ -247,7 +276,9 @@ export function runRetention(db: DatabaseSync, options: RetentionOptions = {}): 
   if (options.captureDir) {
     for (const delivery of deliveries) {
       const file = `${options.captureDir}/${String(delivery.id)}.eml`;
-      try { unlinkSync(file); } catch { /* already removed */ }
+      try { unlinkSync(file); } catch (error: any) {
+        if (error?.code !== 'ENOENT') throw error;
+      }
     }
   }
   return report;

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.0-rc.1 · unreleased
+
+- Added the separate v2 Contact, Request, Job and Appointment service while preserving the v1 core and its 778 tests.
+- Added a protected single-operator staff inbox with server-rendered HTML, vanilla JavaScript, scrypt auth, hashed sessions, CSRF checks, rate limits and an audit trail.
+- Added a shared browser/server validation module, retry-safe request references, pinned Playwright and axe checks, and desktop/mobile CI.
+- Added structured redacted request logs, persisted timing metrics, encrypted backup and restore, dry-run retention, a bounded load smoke and synthetic screenshots.
+- Added an additive read-only migration for stored v1 intakes. It creates no delivery work and cannot recover requests v1 suppressed.
+- Recorded Tier B staging as blocked on owner-supplied host, HTTPS, provider, mailbox and approval. No public deployment or real provider send is claimed.
+
 ## 1.1.0 · 22 December 2026
 
 - Added a customer-only form and North Studio profile. Email delivery runs in a worker for the private server, so a slow mail handshake leaves it free to accept new enquiries.

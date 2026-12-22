@@ -1,10 +1,10 @@
 # Encrypted backup and restore drill (synthetic empty workspace)
-date: 2026-12-22T16:49:56Z
+date: 2026-12-22T16:57:47Z
 {"ok":true,"workspace":"<private-temp>/workspace","mode":"local-capture","business":"Alder & Pine Home Services"}
-{"ok":true,"bytes":131104,"outPath":"<private>/pilot.backup.enc"}
-{"ok":true,"restored":"<private>/restored.sqlite","integrity":"ok","bytes":131072,"workerStarted":false}
+{"ok":true,"bytes":155680,"outPath":"<private>/pilot.backup.enc"}
+{"ok":true,"restored":"<private>/restored.sqlite","integrity":"ok","bytes":155648,"workerStarted":false}
 {"ok":true,"apply":false,"jobs":0,"contacts":0,"expiredSessions":0,"expiredChallenges":0,"oldRateLimits":0,"captureFiles":0}
 ciphertext_contains_pilot_sqlite_header: 0
 restored_integrity: ok
 worker_started: false
-limit: drill used an empty synthetic workspace; populated round-trip, tamper and plaintext checks are covered by tests/v2-operations.test.ts.
+limit: drill used an empty synthetic workspace; populated round-trip, tamper, temporary-permission and plaintext checks are covered by tests/v2-operations.test.ts.

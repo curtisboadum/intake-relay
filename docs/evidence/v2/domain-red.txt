@@ -21,9 +21,9 @@
 test at tests/v2-domain.test.ts:59:1
 ✖ a repeat customer with a new request keeps one contact and opens a new job (0.641ms)
   Error: not_implemented
-      at openPilotDatabase (file:///Users/curtis/Code/intake-relay-v2/src/v2/domain.ts:4:9)
-      at setup (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:42:14)
-      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:60:13)
+      at openPilotDatabase (file://$REPO/src/v2/domain.ts:4:9)
+      at setup (file://$REPO/tests/v2-domain.test.ts:42:14)
+      at TestContext.<anonymous> (file://$REPO/tests/v2-domain.test.ts:60:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -32,9 +32,9 @@ test at tests/v2-domain.test.ts:59:1
 test at tests/v2-domain.test.ts:78:1
 ✖ the same request id and unchanged content replay the original job and never resend (0.517792ms)
   Error: not_implemented
-      at openPilotDatabase (file:///Users/curtis/Code/intake-relay-v2/src/v2/domain.ts:4:9)
-      at setup (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:42:14)
-      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:79:13)
+      at openPilotDatabase (file://$REPO/src/v2/domain.ts:4:9)
+      at setup (file://$REPO/tests/v2-domain.test.ts:42:14)
+      at TestContext.<anonymous> (file://$REPO/tests/v2-domain.test.ts:79:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -45,9 +45,9 @@ test at tests/v2-domain.test.ts:78:1
 test at tests/v2-domain.test.ts:94:1
 ✖ reusing an old request id with changed content returns a conflict and changes nothing (0.165375ms)
   Error: not_implemented
-      at openPilotDatabase (file:///Users/curtis/Code/intake-relay-v2/src/v2/domain.ts:4:9)
-      at setup (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:42:14)
-      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:95:13)
+      at openPilotDatabase (file://$REPO/src/v2/domain.ts:4:9)
+      at setup (file://$REPO/tests/v2-domain.test.ts:42:14)
+      at TestContext.<anonymous> (file://$REPO/tests/v2-domain.test.ts:95:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -58,9 +58,9 @@ test at tests/v2-domain.test.ts:94:1
 test at tests/v2-domain.test.ts:106:1
 ✖ a materially identical new request inside the window returns the original job and records the block (0.34025ms)
   Error: not_implemented
-      at openPilotDatabase (file:///Users/curtis/Code/intake-relay-v2/src/v2/domain.ts:4:9)
-      at setup (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:42:14)
-      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:107:13)
+      at openPilotDatabase (file://$REPO/src/v2/domain.ts:4:9)
+      at setup (file://$REPO/tests/v2-domain.test.ts:42:14)
+      at TestContext.<anonymous> (file://$REPO/tests/v2-domain.test.ts:107:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -71,9 +71,9 @@ test at tests/v2-domain.test.ts:106:1
 test at tests/v2-domain.test.ts:119:1
 ✖ the same request after the window opens a new job for a legitimate repeat (0.155792ms)
   Error: not_implemented
-      at openPilotDatabase (file:///Users/curtis/Code/intake-relay-v2/src/v2/domain.ts:4:9)
-      at setup (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:42:14)
-      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:120:13)
+      at openPilotDatabase (file://$REPO/src/v2/domain.ts:4:9)
+      at setup (file://$REPO/tests/v2-domain.test.ts:42:14)
+      at TestContext.<anonymous> (file://$REPO/tests/v2-domain.test.ts:120:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -84,9 +84,9 @@ test at tests/v2-domain.test.ts:119:1
 test at tests/v2-domain.test.ts:132:1
 ✖ identifiers matching different contacts stop for operator resolution rather than merging people (0.104834ms)
   Error: not_implemented
-      at openPilotDatabase (file:///Users/curtis/Code/intake-relay-v2/src/v2/domain.ts:4:9)
-      at setup (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:42:14)
-      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:133:13)
+      at openPilotDatabase (file://$REPO/src/v2/domain.ts:4:9)
+      at setup (file://$REPO/tests/v2-domain.test.ts:42:14)
+      at TestContext.<anonymous> (file://$REPO/tests/v2-domain.test.ts:133:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -97,9 +97,9 @@ test at tests/v2-domain.test.ts:132:1
 test at tests/v2-domain.test.ts:155:1
 ✖ approval is idempotent, reject queues nothing, and capture delivery is recorded once (0.287917ms)
   Error: not_implemented
-      at openPilotDatabase (file:///Users/curtis/Code/intake-relay-v2/src/v2/domain.ts:4:9)
-      at setup (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:42:14)
-      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:156:13)
+      at openPilotDatabase (file://$REPO/src/v2/domain.ts:4:9)
+      at setup (file://$REPO/tests/v2-domain.test.ts:42:14)
+      at TestContext.<anonymous> (file://$REPO/tests/v2-domain.test.ts:156:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -110,9 +110,9 @@ test at tests/v2-domain.test.ts:155:1
 test at tests/v2-domain.test.ts:182:1
 ✖ a job cannot close before its approved delivery is terminal and appointments belong to the job (0.293667ms)
   Error: not_implemented
-      at openPilotDatabase (file:///Users/curtis/Code/intake-relay-v2/src/v2/domain.ts:4:9)
-      at setup (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:42:14)
-      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:183:13)
+      at openPilotDatabase (file://$REPO/src/v2/domain.ts:4:9)
+      at setup (file://$REPO/tests/v2-domain.test.ts:42:14)
+      at TestContext.<anonymous> (file://$REPO/tests/v2-domain.test.ts:183:13)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -123,8 +123,8 @@ test at tests/v2-domain.test.ts:182:1
 test at tests/v2-domain.test.ts:201:1
 ✖ v1 migration is additive, idempotent, preserves every stored intake and creates no delivery work (0.238875ms)
   Error: not_implemented
-      at openPilotDatabase (file:///Users/curtis/Code/intake-relay-v2/src/v2/domain.ts:4:9)
-      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts:203:14)
+      at openPilotDatabase (file://$REPO/src/v2/domain.ts:4:9)
+      at TestContext.<anonymous> (file://$REPO/tests/v2-domain.test.ts:203:14)
       at Test.runInAsyncScope (node:async_hooks:226:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

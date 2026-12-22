@@ -141,3 +141,27 @@ test('mobile layouts do not overflow the page, report field errors inline and ex
   expect(staffWidth.doc).toBeLessThanOrEqual(staffWidth.viewport + 1);
   await axeClean(page);
 });
+
+test('a customer can complete the form using only the keyboard', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('Full name')).toBeFocused();
+  await page.keyboard.type(unique('Keyboard Customer'));
+  await page.keyboard.press('Tab');
+  await page.keyboard.type(`keyboard.${randomUUID().slice(0, 8)}@example.test`);
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('07700 900405');
+  await page.keyboard.press('Tab'); // service select keeps its valid default
+  await page.keyboard.press('Tab');
+  await expect(page.getByLabel('What has happened?')).toBeFocused();
+  await page.keyboard.type('The bathroom tap drips all night and the sink is staining.');
+  await page.keyboard.press('Tab'); // checked reply choice
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Mornings are easier.');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Send enquiry' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Enquiry received' })).toBeVisible();
+});

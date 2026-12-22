@@ -1,19 +1,21 @@
-[WebServer] (node:64257) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (node:67720) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 [WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
 
-Running 8 tests using 1 worker
+Running 10 tests using 1 worker
 
-(node:64258) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(node:67721) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  1 [desktop-chromium] › tests/browser/pilot.spec.ts:36:1 › customer validates, submits and an operator approves, delivers and closes the job (839ms)
-  ✓  2 [desktop-chromium] › tests/browser/pilot.spec.ts:74:1 › retry after 503 keeps the same request id and the same details (192ms)
-  ✓  3 [desktop-chromium] › tests/browser/pilot.spec.ts:100:1 › a terminal 409 resets the request id before the next send (215ms)
-  ✓  4 [desktop-chromium] › tests/browser/pilot.spec.ts:127:1 › mobile layouts do not overflow the page, report field errors inline and expose no axe violations (506ms)
-(node:64272) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+  ✓   1 [desktop-chromium] › tests/browser/pilot.spec.ts:36:1 › customer validates, submits and an operator approves, delivers and closes the job (890ms)
+  ✓   2 [desktop-chromium] › tests/browser/pilot.spec.ts:74:1 › retry after 503 keeps the same request id and the same details (190ms)
+  ✓   3 [desktop-chromium] › tests/browser/pilot.spec.ts:100:1 › a terminal 409 resets the request id before the next send (199ms)
+  ✓   4 [desktop-chromium] › tests/browser/pilot.spec.ts:127:1 › mobile layouts do not overflow the page, report field errors inline and expose no axe violations (524ms)
+  ✓   5 [desktop-chromium] › tests/browser/pilot.spec.ts:145:1 › a customer can complete the form using only the keyboard (155ms)
+(node:67734) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
 (Use `node --trace-warnings ...` to show where the warning was created)
-  ✓  5 [mobile-chromium] › tests/browser/pilot.spec.ts:36:1 › customer validates, submits and an operator approves, delivers and closes the job (1.2s)
-  ✓  6 [mobile-chromium] › tests/browser/pilot.spec.ts:74:1 › retry after 503 keeps the same request id and the same details (268ms)
-  ✓  7 [mobile-chromium] › tests/browser/pilot.spec.ts:100:1 › a terminal 409 resets the request id before the next send (314ms)
-  ✓  8 [mobile-chromium] › tests/browser/pilot.spec.ts:127:1 › mobile layouts do not overflow the page, report field errors inline and expose no axe violations (557ms)
+  ✓   6 [mobile-chromium] › tests/browser/pilot.spec.ts:36:1 › customer validates, submits and an operator approves, delivers and closes the job (1.2s)
+  ✓   7 [mobile-chromium] › tests/browser/pilot.spec.ts:74:1 › retry after 503 keeps the same request id and the same details (315ms)
+  ✓   8 [mobile-chromium] › tests/browser/pilot.spec.ts:100:1 › a terminal 409 resets the request id before the next send (297ms)
+  ✓   9 [mobile-chromium] › tests/browser/pilot.spec.ts:127:1 › mobile layouts do not overflow the page, report field errors inline and expose no axe violations (559ms)
+  ✓  10 [mobile-chromium] › tests/browser/pilot.spec.ts:145:1 › a customer can complete the form using only the keyboard (168ms)
 
-  8 passed (5.1s)
+  10 passed (5.5s)

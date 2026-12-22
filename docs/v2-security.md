@@ -4,17 +4,17 @@ This describes the v2 pilot service in local capture mode. Public hosting and a 
 
 ## Trust boundaries
 
-- **Public customer input** is untrusted JSON over the public form route. It is length-bounded, validated with the shared browser/server module and stored as data. It never controls recipient, sender, host, file path or SQL.
+- **Public customer input** is untrusted JSON over the public form route. It is length-bounded, validated with the shared browser/server module and stored as data. It never controls sender, host, file path or SQL. The customer's submitted email becomes the intended reply recipient after staff approval when no administrator-configured delivery override is set. Local capture limits that address to `.test`. A staging test-recipient allowlist is required by the Tier B checklist but is not implemented or verified in this build.
 - **Staff browser** is untrusted until authenticated. Every staff page and mutation requires an opaque session cookie; every mutation also requires a CSRF token derived from that session.
-- **Operator process** loads the business profile, database path, staff verifier and backup key from private configuration. These are never accepted from the customer form.
-- **Delivery worker** uses stored delivery rows and the configured transport. It does not accept a recipient from a browser form or audit note.
+- **Operator process** loads the business profile, database path, staff verifier, optional delivery override and backup key from private configuration. These are never accepted from the customer form.
+- **Delivery worker** reads the stored delivery row. That row is copied from the approved job, whose recipient came from the customer email or the administrator-configured override. An audit note cannot change it.
 
 ## Staff authentication
 
 - One operator passphrase is represented by a salted scrypt verifier (`N=16384`, `r=8`, `p=1`, 32-byte output). Plaintext is never stored.
 - Session tokens are 32 random bytes. SQLite stores only their SHA-256 hashes. Sessions expire after eight hours and logout deletes the row.
 - CSRF tokens are derived from the unguessable session token, which is inaccessible to script because the cookie is `HttpOnly`. Comparison is constant-time.
-- Sign-in challenges are one-time, expire in ten minutes and bind the hidden CSRF value to a separate `HttpOnly`, `SameSite=Strict` cookie.
+- Sign-in challenges are consumed after the first CSRF-valid attempt, expire in ten minutes and bind the hidden CSRF value to a separate `HttpOnly`, `SameSite=Strict` cookie. Sign-in page minting is also throttled.
 - Five wrong passwords in fifteen minutes lock sign-in for fifteen minutes. The counter is persisted in SQLite.
 - There is no anonymous inbox. Missing or malformed verifier configuration fails startup in every mode.
 - Cookies carry `Secure` when `cookieSecure` is enabled; staging mode defaults it on. Local loopback HTTP explicitly disables it because the loopback connection is not TLS.
@@ -45,7 +45,7 @@ Limits: rate limiting is in the application database, not an upstream bot-protec
 
 ## Data and identity
 
-Contacts are unique by normalized email and by normalized phone. Intake attaches to one contact only when the identifiers resolve consistently. If email and phone point to different existing contacts, the request stops with `CONTACT_AMBIGUOUS`; records are not merged.
+A separate identifier table enforces uniqueness for every normalized email and phone, including identifiers first supplied on a later request. Intake attaches to one contact only when the incoming identifiers resolve consistently. If email and phone point to different contacts, the request stops with `CONTACT_AMBIGUOUS`; records are not merged. Job detail shows the identity supplied on that request, not only the contact's first stored values.
 
 Requests are immutable. A request reference can never be reused for different content. The semantic dedupe window suppresses only an identical new request for the same contact inside the configured window. After the window, the same contact can open a new job. This replaces the v1 contact-wide behaviour only on v2 routes.
 

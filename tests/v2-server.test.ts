@@ -55,10 +55,13 @@ async function login(base: string) {
     body: new URLSearchParams({ csrf, password: 'a long staff passphrase' }),
   });
   assert.equal(res.status, 303);
+  const setCookie = String(res.headers.get('set-cookie') ?? '');
+  assert.match(setCookie, /HttpOnly/);
+  assert.match(setCookie, /SameSite=Strict/);
   return cookieFrom(res);
 }
 
-test('unauthenticated staff routes reveal no jobs and login sets a hardened session cookie', async () => {
+test('unauthenticated staff routes reveal no jobs and login challenges are single-use', async () => {
   const s = await setup();
   try {
     const submit = await fetch(s.base + '/api/enquiries', {
@@ -73,13 +76,21 @@ test('unauthenticated staff routes reveal no jobs and login sets a hardened sess
     const html = await loginPage.text();
     assert.match(html, /name="csrf"/);
     assert.match(String(loginPage.headers.get('content-security-policy')), /default-src 'none'/);
+    const challengeCookie = cookieFrom(loginPage);
+    const challengeCsrf = csrfFrom(html);
     const bad = await fetch(base(s), {
       method: 'POST', redirect: 'manual',
-      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: cookieFrom(loginPage) },
-      body: new URLSearchParams({ csrf: csrfFrom(html), password: 'wrong' }),
+      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: challengeCookie },
+      body: new URLSearchParams({ csrf: challengeCsrf, password: 'wrong' }),
     });
     assert.equal(bad.status, 401);
     assert.equal((await bad.text()).includes('Jordan'), false);
+    const replay = await fetch(base(s), {
+      method: 'POST', redirect: 'manual',
+      headers: { 'content-type': 'application/x-www-form-urlencoded', cookie: challengeCookie },
+      body: new URLSearchParams({ csrf: challengeCsrf, password: 'a long staff passphrase' }),
+    });
+    assert.equal(replay.status, 403);
   } finally { await s.close(); }
 });
 
@@ -172,6 +183,9 @@ test('customer endpoint returns field errors and handles created, replay and con
     const replay = await fetch(s.base + '/api/enquiries', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(good) });
     assert.equal(replay.status, 200);
     assert.equal((await replay.json()).requestId, good.requestId);
+    const duplicate = await fetch(s.base + '/api/enquiries', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...good, requestId: 'req-0000000000000002' }) });
+    assert.equal(duplicate.status, 200);
+    assert.equal((await duplicate.json()).requestId, good.requestId);
     const conflict = await fetch(s.base + '/api/enquiries', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...good, message: 'This is a different request entirely.' }) });
     assert.equal(conflict.status, 409);
     assert.equal((await conflict.json()).error, 'REQUEST_ID_REUSED');
@@ -222,7 +236,7 @@ test('structured request logs contain no customer fields, credentials, cookies o
   } finally { await s.close(); }
 });
 
-test('intake rate limit returns 429 with Retry-After and oversized JSON is rejected', async () => {
+test('intake rate limit returns 429 with Retry-After', async () => {
   const s = await setup(undefined, { intakeLimit: 2, intakeWindowMs: 60_000 });
   try {
     for (let i = 0; i < 2; i++) {
@@ -250,5 +264,42 @@ test('oversized JSON bodies are rejected before parsing', async () => {
     });
     assert.equal(oversized.status, 413);
     assert.equal(s.service.listJobs().length, 0);
+  } finally { await s.close(); }
+});
+
+test('staging labels the form noindex, warns against real data and defaults staff cookies to Secure', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'intake-relay-v2-staging-label-'));
+  const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
+  ensureAuthTables(db);
+  const service = createPilotService({ db, business, captureDir: join(dir, 'capture') });
+  const auth = createStaffAuth({ db, passwordHash: hashPassword('a long staff passphrase') });
+  const staging = await startPilotServer({ service, auth, business, mode: 'staging', port: 0, host: '127.0.0.1' });
+  try {
+    const page = await fetch(staging.url + '/');
+    const html = await page.text();
+    assert.match(html, /Test deployment/);
+    assert.match(html, /noindex,nofollow/);
+    assert.match(html, /Do not enter real personal or customer information/);
+    const loginPage = await fetch(staging.url + '/staff/login');
+    assert.match(String(loginPage.headers.get('set-cookie')), /; Secure/);
+    const staff = await fetch(staging.url + '/staff/jobs', { redirect: 'manual' });
+    assert.equal(staff.status, 303);
+  } finally {
+    await staging.close(); db.close(); rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('jsonp media type is rejected and local-capture refuses a non-loopback bind', async () => {
+  const s = await setup();
+  try {
+    const res = await fetch(s.base + '/api/enquiries', {
+      method: 'POST', headers: { 'content-type': 'application/jsonp' }, body: JSON.stringify(good),
+    });
+    assert.equal(res.status, 415);
+    assert.equal(s.service.listJobs().length, 0);
+    await assert.rejects(() => startPilotServer({
+      service: s.service, auth: createStaffAuth({ db: s.db, passwordHash: hashPassword('a long staff passphrase') }),
+      business, mode: 'local-capture', host: '0.0.0.0', port: 0,
+    }), /loopback/);
   } finally { await s.close(); }
 });

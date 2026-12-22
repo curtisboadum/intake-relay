@@ -131,7 +131,9 @@ function formBody(text: string): Record<string, string> {
 function clientKey(req: IncomingMessage, trustProxy: boolean): string {
   const socket = req.socket.remoteAddress ?? 'unknown';
   if (trustProxy && (socket === '127.0.0.1' || socket === '::1' || socket === '::ffff:127.0.0.1')) {
-    const forwarded = String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim();
+    // Trust the rightmost hop appended by the loopback proxy, never the
+    // client-controlled leftmost value.
+    const forwarded = String(req.headers['x-forwarded-for'] ?? '').split(',').at(-1)?.trim() ?? '';
     if (forwarded && forwarded.length <= 64 && /^[0-9a-fA-F:.]+$/.test(forwarded)) return forwarded;
   }
   return socket;
@@ -149,6 +151,9 @@ export async function startPilotServer(options: PilotServerOptions): Promise<{ u
     );
   `);
   const host = options.host ?? '127.0.0.1';
+  if (options.mode === 'local-capture' && !['127.0.0.1', '::1', 'localhost'].includes(host)) {
+    throw new Error('local-capture server must bind to loopback');
+  }
   const port = options.port ?? 0;
   const trustProxy = options.trustProxy === true;
   const cookieSecure = options.cookieSecure ?? options.mode !== 'local-capture';
@@ -225,7 +230,8 @@ export async function startPilotServer(options: PilotServerOptions): Promise<{ u
           try { originHost = new URL(origin).host; } catch { originHost = ''; }
           if (!originHost || originHost !== req.headers.host) { json(res, 403, { error: 'ORIGIN_REJECTED' }); return; }
         }
-        if (!String(req.headers['content-type'] ?? '').toLowerCase().startsWith('application/json')) {
+        const mediaType = String(req.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase();
+        if (mediaType !== 'application/json') {
           json(res, 415, { error: 'CONTENT_TYPE_REQUIRED' }); return;
         }
         const limited = rateLimit(`intake:${ip}`, intakeLimit, intakeWindowMs);
@@ -251,7 +257,7 @@ export async function startPilotServer(options: PilotServerOptions): Promise<{ u
             json(res, 201, { status: 'received', requestId: result.requestId }); return;
           }
           if (result.kind === 'replay' || result.kind === 'duplicate') {
-            json(res, 200, { status: 'received', requestId: input.requestId }); return;
+            json(res, 200, { status: 'received', requestId: result.requestId }); return;
           }
           if (result.kind === 'conflict') {
             json(res, 409, {
@@ -273,7 +279,11 @@ export async function startPilotServer(options: PilotServerOptions): Promise<{ u
         return;
       }
 
-      if (path === '/staff/login' && method === 'GET') { loginPage(res); return; }
+      if (path === '/staff/login' && method === 'GET') {
+        const limited = rateLimit(`login-page:${ip}`, 60, 10 * 60_000);
+        if (!limited.allowed) { send(res, 429, 'text/html; charset=utf-8', renderSimple('Sign-in temporarily limited', 'Reload after a few minutes.'), { 'Retry-After': String(limited.retryAfter) }); return; }
+        loginPage(res); return;
+      }
       if (path === '/staff/login' && method === 'POST') {
         let form: Record<string, string>;
         try { form = formBody(await readBody(req, MAX_LOGIN_BYTES)); } catch { loginPage(res, 400, 'The sign-in request could not be read.'); return; }
@@ -282,6 +292,9 @@ export async function startPilotServer(options: PilotServerOptions): Promise<{ u
           send(res, 403, 'text/html; charset=utf-8', renderSimple('Sign-in page expired', 'Reload the staff sign-in page and try again.'));
           return;
         }
+        // A CSRF-valid sign-in attempt consumes its challenge even when the
+        // password is wrong, so one challenge cannot be replayed.
+        options.auth.consumeLoginChallenge(challenge!);
         const result = options.auth.login(form.password ?? '', ip);
         if (!result.ok) {
           loginPage(res, result.reason === 'locked' ? 429 : 401,
@@ -289,7 +302,6 @@ export async function startPilotServer(options: PilotServerOptions): Promise<{ u
             result.reason === 'locked');
           return;
         }
-        options.auth.consumeLoginChallenge(challenge!);
         const headers: string[] = [];
         headers.push(cookie(SESSION_COOKIE, result.sessionToken, { secure: cookieSecure, maxAge: SESSION_COOKIE_MAX_AGE }));
         headers.push(cookie(LOGIN_COOKIE, '', { secure: cookieSecure, maxAge: 0 }));

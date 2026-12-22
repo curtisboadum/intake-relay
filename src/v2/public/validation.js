@@ -2,7 +2,6 @@
 // Keep this file free of Node-only imports and framework syntax.
 
 const SIMPLE_EMAIL = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/i;
-const RESERVED_SUFFIXES = ['.test', '.invalid', '.example', '.localhost'];
 
 export function collapse(value) {
   return typeof value === 'string' ? value.trim().replace(/\s+/g, ' ') : '';
@@ -20,7 +19,7 @@ export function isReservedEmail(email) {
   const normalized = normalizeEmail(email);
   if (!normalized) return false;
   const domain = normalized.slice(normalized.lastIndexOf('@') + 1);
-  return domain === 'localhost' || RESERVED_SUFFIXES.some((suffix) => domain.endsWith(suffix));
+  return domain.endsWith('.test');
 }
 
 export function normalizePhone(value, defaultCountry = 'GB') {

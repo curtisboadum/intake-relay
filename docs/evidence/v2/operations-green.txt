@@ -1,6 +1,6 @@
-(node:61228) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/curtis/Code/intake-relay-v2/tests/v2-operations.test.ts is not specified and it doesn't parse as CommonJS.
+(node:61228) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file://$REPO/tests/v2-operations.test.ts is not specified and it doesn't parse as CommonJS.
 Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
-To eliminate this warning, add "type": "module" to /Users/curtis/Code/intake-relay-v2/package.json.
+To eliminate this warning, add "type": "module" to $REPO/package.json.
 (Use `node --trace-warnings ...` to show where the warning was created)
 ✔ metrics report persisted timings, duplicate blocks and delivery outcomes without customer fields (8.949542ms)
 ✔ encrypted backup decrypts to an intact database, refuses overwrite and does not contain plaintext customer fields (6.236875ms)

@@ -11,7 +11,7 @@ A customer sends an enquiry, gets no acknowledgement, and sends it again. Two pe
 3. The same contact with a new request opens a new job. An identical request within 30 minutes returns the original job. Reusing a request reference with changed details returns a conflict.
 4. One authenticated operator opens the protected inbox, reads the request and draft, then approves, rejects or closes it.
 5. Approval queues one reply. A capture-mode worker records acceptance in a local `.eml` file. A timeout becomes `uncertain` and is never resent automatically.
-6. The job can close only after a rejection or an accepted delivery. Every action is in the audit trail.
+6. The job can close only after a rejection or a terminal accepted/failed delivery. Every action is in the audit trail.
 
 The direct Node 26 service, SQLite database and worker are the v2 path. n8n remains for the v1 demo and integration smoke checks.
 
@@ -32,13 +32,13 @@ A persistent workspace, encrypted backup, retention and migration commands are i
 These measurements come from [one automated synthetic journey](docs/evidence/v2/operator-journey.json) on 22 December 2026: HTTP form submission, staff sign-in, approval, capture acceptance and closure. It was not a human usability session or a real customer outcome.
 
 - Customer accepted: 11 ms from script start.
-- Staff signed in: 36 ms.
-- Staff approved: 38.84 ms.
-- Capture delivery accepted: 66.52 ms.
-- Job closed: 67.51 ms.
-- Persisted intake-to-first-staff-action time: 31 ms for this one run.
+- Staff signed in: 36.49 ms.
+- Staff approved: 39.67 ms.
+- Capture delivery accepted: 66.57 ms.
+- Job closed: 67.53 ms.
+- Persisted intake-to-first-staff-action time: 32 ms for this one run.
 
-A separate [bounded load smoke](docs/evidence/v2/load-smoke.json) sent 120 synthetic requests at concurrency 12: 120 responses were `201`, p50 latency was 5.26 ms and p95 was 19.90 ms on an Apple M4 Pro with Node 26.13.1. This is one local run, not an SLA or hosted capacity claim.
+A separate [bounded load smoke](docs/evidence/v2/load-smoke.json) sent 120 synthetic requests at concurrency 12: 120 responses were `201`, p50 latency was 5.95 ms and p95 was 21.38 ms on an Apple M4 Pro with Node 26.13.1. This is one local run, not an SLA or hosted capacity claim.
 
 ## Verified and not verified
 
@@ -50,14 +50,18 @@ A separate [bounded load smoke](docs/evidence/v2/load-smoke.json) sent 120 synth
 | Capture delivery and timeout quarantine | **Real, local file transport** |
 | v1 database migration | **Tested on synthetic v1 data; imported jobs are read-only and create no mail** |
 | Staff authentication | **Real; required in every mode; missing configuration fails startup** |
-| Browser E2E and automated WCAG 2.2 AA checks | **8 Playwright runs pass on desktop and mobile Chromium; axe is not a manual audit** |
+| Browser E2E and automated WCAG 2.2 AA checks | **10 Playwright runs pass on desktop and mobile Chromium, including keyboard-only completion; axe is not a manual audit** |
 | Metrics, encrypted backup, restore and retention | **Local tests and evidence** |
 | Real email provider acceptance and inbox receipt | **Not verified; Tier B access was not supplied** |
 | Public HTTPS staging | **Not verified; no host or deployment access was supplied** |
 | Production staff identity provider | **Not part of v2; one local password-authenticated operator only** |
 | Human operator usability | **Not tested with a person** |
 | Host disk encryption / database at rest | **Not verified; depends on the chosen host** |
-| Runtime AI assistance | **See the frozen evaluation report before claiming any model benefit** |
+| Runtime AI assistance | **Rules-first. The frozen 70-case evaluation rejected local qwen3:4b from the runtime path (see report)** |
+
+## AI decision
+
+A frozen set of 70 synthetic enquiries was scored before comparing `qwen3:4b` with a rules baseline. The model returned valid JSON for all 70, but improved present-field extraction by 0.76 percentage points against a predeclared 10-point requirement, filled 59 of 148 absent fields against 2 for rules, and recorded more unsafe errors (6 against 3). It is not in the v2 intake path. Intake and approval stay rules-first; see the [evaluation report](docs/evidence/v2/ai-evaluation.md).
 
 ## Limits
 
@@ -89,6 +93,7 @@ Evidence by slice is in [docs/evidence/v2](docs/evidence/v2). Six synthetic scre
 - [Pilot guide](docs/pilot.md)
 - [v2 security model](docs/v2-security.md)
 - [v2 operations](docs/v2-operations.md)
+- [Frozen AI evaluation and rules-first decision](docs/evidence/v2/ai-evaluation.md)
 - [v2 evidence](docs/evidence/v2)
 - [v1.1.0 evidence](EVIDENCE.md)
 - [v1 limits](docs/limits.md)

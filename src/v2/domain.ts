@@ -137,6 +137,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_contacts_email_norm
   ON contacts(email_norm) WHERE email_norm <> '';
 CREATE UNIQUE INDEX IF NOT EXISTS idx_contacts_phone_norm
   ON contacts(phone_norm) WHERE phone_norm <> '';
+CREATE TABLE IF NOT EXISTS contact_identifiers (
+  contact_id TEXT NOT NULL REFERENCES contacts(id),
+  kind TEXT NOT NULL CHECK(kind IN ('email','phone')),
+  value TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY(kind, value)
+);
+CREATE INDEX IF NOT EXISTS idx_contact_identifiers_contact ON contact_identifiers(contact_id);
 CREATE TABLE IF NOT EXISTS requests (
   id TEXT PRIMARY KEY,
   contact_id TEXT NOT NULL REFERENCES contacts(id),
@@ -151,6 +159,14 @@ CREATE TABLE IF NOT EXISTS requests (
 );
 CREATE INDEX IF NOT EXISTS idx_requests_contact_content
   ON requests(contact_id, content_hash, created_at);
+CREATE TABLE IF NOT EXISTS request_aliases (
+  alias_id TEXT PRIMARY KEY,
+  request_id TEXT NOT NULL REFERENCES requests(id),
+  job_id TEXT NOT NULL REFERENCES jobs(id),
+  content_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_request_aliases_job ON request_aliases(job_id);
 CREATE TABLE IF NOT EXISTS jobs (
   id TEXT PRIMARY KEY,
   contact_id TEXT NOT NULL REFERENCES contacts(id),
@@ -352,6 +368,8 @@ export function validatePilotBusiness(service: PilotBusiness): PilotBusiness {
 export function createPilotService(options: PilotServiceOptions) {
   if (!options?.db) throw new Error('pilot_database_required');
   const db = options.db;
+  db.prepare("INSERT OR IGNORE INTO contact_identifiers(contact_id, kind, value, created_at) SELECT id, 'email', email_norm, created_at FROM contacts WHERE email_norm <> ''").run();
+  db.prepare("INSERT OR IGNORE INTO contact_identifiers(contact_id, kind, value, created_at) SELECT id, 'phone', phone_norm, created_at FROM contacts WHERE phone_norm <> ''").run();
   const business = validatePilotBusiness(options.business);
   const now = options.now ?? (() => Date.now());
   const maxAttempts = Number.isInteger(options.maxAttempts) && options.maxAttempts! > 0 ? options.maxAttempts! : 3;
@@ -409,9 +427,20 @@ export function createPilotService(options: PilotServiceOptions) {
         recordAttempt(input.requestId, 'conflict', String(old.job_id), 'REQUEST_ID_REUSED', at);
         return { kind: 'conflict', code: 'REQUEST_ID_REUSED' };
       }
+      const alias = db.prepare('SELECT * FROM request_aliases WHERE alias_id = ?').get(input.requestId) as any;
+      if (alias) {
+        if (String(alias.content_hash) === hash) {
+          const owner = db.prepare('SELECT contact_id FROM requests WHERE id = ?').get(String(alias.request_id)) as any;
+          return { kind: 'replay', jobId: String(alias.job_id), requestId: String(alias.request_id), contactId: String(owner?.contact_id ?? '') };
+        }
+        recordAttempt(input.requestId, 'conflict', String(alias.job_id), 'REQUEST_ID_REUSED', at);
+        return { kind: 'conflict', code: 'REQUEST_ID_REUSED' };
+      }
 
-      const byEmail = input.email ? db.prepare('SELECT * FROM contacts WHERE email_norm = ?').get(input.email) as any : undefined;
-      const byPhone = input.phone ? db.prepare('SELECT * FROM contacts WHERE phone_norm = ?').get(input.phone) as any : undefined;
+      const emailOwner = input.email ? db.prepare("SELECT contact_id FROM contact_identifiers WHERE kind = 'email' AND value = ?").get(input.email) as any : undefined;
+      const phoneOwner = input.phone ? db.prepare("SELECT contact_id FROM contact_identifiers WHERE kind = 'phone' AND value = ?").get(input.phone) as any : undefined;
+      const byEmail = emailOwner ? { id: String(emailOwner.contact_id) } : undefined;
+      const byPhone = phoneOwner ? { id: String(phoneOwner.contact_id) } : undefined;
       if (byEmail && byPhone && byEmail.id !== byPhone.id) {
         recordAttempt(input.requestId, 'conflict', null, 'CONTACT_AMBIGUOUS', at);
         return { kind: 'conflict', code: 'CONTACT_AMBIGUOUS' };
@@ -428,6 +457,8 @@ export function createPilotService(options: PilotServiceOptions) {
       } else {
         contactId = String(contact.id);
       }
+      db.prepare("INSERT OR IGNORE INTO contact_identifiers(contact_id, kind, value, created_at) VALUES (?, 'email', ?, ?)").run(contactId, input.email, at);
+      db.prepare("INSERT OR IGNORE INTO contact_identifiers(contact_id, kind, value, created_at) VALUES (?, 'phone', ?, ?)").run(contactId, input.phone, at);
 
       const windowStart = iso(atMs - Number(business.dedupeWindowMinutes) * 60_000);
       const original = db.prepare(
@@ -439,11 +470,13 @@ export function createPilotService(options: PilotServiceOptions) {
       ).get(contactId, fingerprint, windowStart, at) as any;
       if (original) {
         recordAttempt(input.requestId, 'duplicate', String(original.job_id), 'SAME_REQUEST_IN_WINDOW', at);
+        db.prepare('INSERT INTO request_aliases(alias_id, request_id, job_id, content_hash, created_at) VALUES (?, ?, ?, ?, ?)')
+          .run(input.requestId, String(original.request_id), String(original.job_id), hash, at);
         addEvent(db, at, 'system:intake', 'request.duplicate_blocked', {
           original_request_id: String(original.request_id),
         }, String(original.job_id), input.requestId);
         return {
-          kind: 'duplicate', jobId: String(original.job_id), requestId: input.requestId,
+          kind: 'duplicate', jobId: String(original.job_id), requestId: String(original.request_id),
           contactId, originalRequestId: String(original.request_id),
         };
       }
@@ -495,7 +528,7 @@ export function createPilotService(options: PilotServiceOptions) {
     return {
       id: String(row.id), requestId: String(row.request_id), serviceType: String(row.service_type),
       title: String(row.title), status: String(row.status), version: Number(row.version),
-      contact: { id: String(row.contact_id), name: String(row.contact_name), email: String(row.contact_email), phone: String(row.contact_phone) },
+      contact: { id: String(row.contact_id), name: String(payload.name ?? row.contact_name), email: String(payload.email ?? row.contact_email), phone: String(payload.phone ?? row.contact_phone) },
       message: String(payload.message ?? ''), contactPreference: String(payload.contactPreference ?? ''),
       appointmentPreference: String(payload.appointmentPreference ?? ''),
       draft: { recipient: String(row.recipient), subject: String(row.draft_subject), body: String(row.draft_body) },
@@ -510,22 +543,22 @@ export function createPilotService(options: PilotServiceOptions) {
     const rows = status
       ? db.prepare(
           `SELECT j.id, j.contact_id, j.request_id, j.status, j.service_type, j.title, j.created_at, j.updated_at,
-                  c.name AS contact_name, d.state AS delivery_state
-           FROM jobs j JOIN contacts c ON c.id = j.contact_id
+                  c.name AS contact_name, r.payload_json, d.state AS delivery_state
+           FROM jobs j JOIN contacts c ON c.id = j.contact_id JOIN requests r ON r.id = j.request_id
            LEFT JOIN deliveries d ON d.job_id = j.id
            WHERE j.status = ? ORDER BY j.created_at DESC, j.id DESC`,
         ).all(status)
       : db.prepare(
           `SELECT j.id, j.contact_id, j.request_id, j.status, j.service_type, j.title, j.created_at, j.updated_at,
-                  c.name AS contact_name, d.state AS delivery_state
-           FROM jobs j JOIN contacts c ON c.id = j.contact_id
+                  c.name AS contact_name, r.payload_json, d.state AS delivery_state
+           FROM jobs j JOIN contacts c ON c.id = j.contact_id JOIN requests r ON r.id = j.request_id
            LEFT JOIN deliveries d ON d.job_id = j.id
            ORDER BY j.created_at DESC, j.id DESC`,
         ).all();
     return rows.map((r: any) => ({
       id: String(r.id), contactId: String(r.contact_id), requestId: String(r.request_id),
       status: String(r.status), serviceType: String(r.service_type), title: String(r.title),
-      contactName: String(r.contact_name), createdAt: String(r.created_at), updatedAt: String(r.updated_at),
+      contactName: String((() => { try { return JSON.parse(String(r.payload_json)).name || r.contact_name; } catch { return r.contact_name; } })()), createdAt: String(r.created_at), updatedAt: String(r.updated_at),
       deliveryState: r.delivery_state ?? null,
     }));
   }
@@ -594,7 +627,7 @@ export function createPilotService(options: PilotServiceOptions) {
       if (job.status === 'awaiting_review') return { kind: 'conflict', reason: 'DECISION_REQUIRED' };
       if (job.status === 'approved') {
         const delivery = db.prepare('SELECT state FROM deliveries WHERE job_id = ?').get(jobId) as any;
-        if (!delivery || delivery.state !== 'accepted') return { kind: 'conflict', reason: 'DELIVERY_NOT_TERMINAL' };
+        if (!delivery || !['accepted', 'failed'].includes(String(delivery.state))) return { kind: 'conflict', reason: 'DELIVERY_NOT_TERMINAL' };
       }
       db.prepare(
         `UPDATE jobs SET status = 'closed', version = version + 1, close_reason = ?, closed_at = ?, updated_at = ? WHERE id = ?`,
@@ -766,6 +799,7 @@ export function migrateV1Database(db: DatabaseSync): MigrationReport {
   const report: MigrationReport = { migrated: 0, skippedBlocked: 0, alreadyMigrated: 0 };
   if (!hasV1) return report;
   const rows = db.prepare('SELECT intake_id, status, raw_json, COALESCE(updated_at, received_at) AS at FROM intake_events ORDER BY received_at, intake_id').all() as any[];
+  transaction(db, () => {
   for (const row of rows) {
     const sourceId = String(row.intake_id);
     if (String(row.status) === 'BLOCKED') { report.skippedBlocked += 1; continue; }
@@ -781,11 +815,10 @@ export function migrateV1Database(db: DatabaseSync): MigrationReport {
     const serviceType = 'legacy';
     const message = collapse(typeof payload.message === 'string' ? payload.message : '').slice(0, TEXT_FIELDS.message);
     const at = new Date(String(row.at ?? '')).toISOString();
-    transaction(db, () => {
-      const byEmail = email ? db.prepare('SELECT * FROM contacts WHERE email_norm = ?').get(email) as any : undefined;
-      const byPhone = phone ? db.prepare('SELECT * FROM contacts WHERE phone_norm = ?').get(phone) as any : undefined;
-      if (byEmail && byPhone && byEmail.id !== byPhone.id) throw new Error(`MIGRATION_UNREPRESENTABLE:${sourceId}`);
-      let contact = byEmail || byPhone;
+      const emailOwner = email ? db.prepare("SELECT contact_id FROM contact_identifiers WHERE kind = 'email' AND value = ?").get(email) as any : undefined;
+      const phoneOwner = phone ? db.prepare("SELECT contact_id FROM contact_identifiers WHERE kind = 'phone' AND value = ?").get(phone) as any : undefined;
+      if (emailOwner && phoneOwner && String(emailOwner.contact_id) !== String(phoneOwner.contact_id)) throw new Error(`MIGRATION_UNREPRESENTABLE:${sourceId}`);
+      const contact = (emailOwner && { id: String(emailOwner.contact_id) }) || (phoneOwner && { id: String(phoneOwner.contact_id) });
       let contactId: string;
       if (!contact) {
         contactId = `con_${randomUUID()}`;
@@ -794,6 +827,8 @@ export function migrateV1Database(db: DatabaseSync): MigrationReport {
            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
         ).run(contactId, name, email, email, phone, phone, at, at);
       } else contactId = String(contact.id);
+      if (email) db.prepare("INSERT OR IGNORE INTO contact_identifiers(contact_id, kind, value, created_at) VALUES (?, 'email', ?, ?)").run(contactId, email, at);
+      if (phone) db.prepare("INSERT OR IGNORE INTO contact_identifiers(contact_id, kind, value, created_at) VALUES (?, 'phone', ?, ?)").run(contactId, phone, at);
       const requestId = `v1:${sourceId}`;
       const jobId = `job_v1_${sha(sourceId).slice(0, 24)}`;
       const stored = { name, email, phone, serviceType, message, contactPreference: '', appointmentPreference: '' };
@@ -811,8 +846,8 @@ export function migrateV1Database(db: DatabaseSync): MigrationReport {
          VALUES ('v1_intake', ?, ?, ?, ?, ?)`,
       ).run(sourceId, contactId, requestId, jobId, iso(Date.now()));
       addEvent(db, iso(Date.now()), 'system:migration', 'v1.migrated', { source_id: sourceId }, jobId, requestId);
-    });
     report.migrated += 1;
   }
+  });
   return report;
 }

@@ -253,3 +253,78 @@ test('a transport timeout is uncertain, is never auto-resent, and needs explicit
     assert.equal(service.closeJob(a.jobId, 'Done', 'operator:test').kind, 'closed');
   } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a terminally failed delivery can be closed without pretending it was accepted', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'intake-relay-v2-failed-'));
+  const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
+  try {
+    const service = createPilotService({ db, business, now: () => NOW, transport: () => ({ outcome: 'fatal' }) });
+    const a = service.submit(base());
+    service.approve(a.jobId, 'operator:test');
+    assert.equal(service.runDueDeliveries().failed, 1);
+    assert.equal(service.listDeliveries(a.jobId)[0].state, 'failed');
+    assert.equal(service.closeJob(a.jobId, 'Provider rejected the address after operator review.', 'operator:test').kind, 'closed');
+  } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('contact identifiers added on a later request are tracked and surfaced without splitting one phone across contacts', () => {
+  const s = setup();
+  try {
+    const first = s.service.submit(base());
+    s.advance(60_000);
+    const second = s.service.submit(base({
+      requestId: 'req-0000000000000002', phone: '07700 900303',
+      message: 'The upstairs radiator valve is leaking onto the carpet.',
+    }));
+    assert.equal(second.kind, 'created');
+    assert.equal(second.contactId, first.contactId);
+    assert.equal(s.service.getJob(second.jobId).contact.phone, '+447700900303');
+    s.advance(60_000);
+    const third = s.service.submit(base({
+      requestId: 'req-0000000000000003', email: 'new.person@example.test', phone: '07700 900303',
+      message: 'A different request from a household member using the same phone.',
+    }));
+    assert.equal(third.kind, 'created');
+    assert.equal(third.contactId, first.contactId);
+    assert.equal(s.service.listJobs().filter((j: any) => j.contactId === first.contactId).length, 3);
+  } finally { s.close(); }
+});
+
+test('a duplicate receipt carries the original durable reference even after the dedupe window', () => {
+  const s = setup();
+  try {
+    const first = s.service.submit(base());
+    s.advance(10 * 60_000);
+    const duplicate = s.service.submit(base({ requestId: 'req-0000000000000002' }));
+    assert.equal(duplicate.kind, 'duplicate');
+    assert.equal(duplicate.requestId, first.requestId);
+    s.advance(31 * 60_000);
+    const later = s.service.submit(base({ requestId: 'req-0000000000000002' }));
+    assert.equal(later.kind, 'replay');
+    assert.equal(later.jobId, first.jobId);
+    assert.equal(later.requestId, first.requestId);
+    const changed = s.service.submit(base({ requestId: 'req-0000000000000002', message: 'Changed content under the duplicate reference.' }));
+    assert.deepEqual(changed, { kind: 'conflict', code: 'REQUEST_ID_REUSED' });
+    assert.equal(s.service.listJobs().length, 1);
+  } finally { s.close(); }
+});
+
+test('v1 migration rolls back the whole run when one row is unrepresentable', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'intake-relay-v2-migrate-atomic-'));
+  const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
+  try {
+    db.exec(`CREATE TABLE intake_events (intake_id TEXT PRIMARY KEY, status TEXT NOT NULL, raw_json TEXT NOT NULL, received_at TEXT NOT NULL, updated_at TEXT NOT NULL)`);
+    const now = '2026-12-20T10:00:00.000Z';
+    db.prepare("INSERT INTO contacts(id,name,email,email_norm,phone,phone_norm,created_at,updated_at) VALUES ('c1','One','one@example.test','one@example.test','+447700900111','+447700900111',?,?)").run(now, now);
+    db.prepare("INSERT INTO contacts(id,name,email,email_norm,phone,phone_norm,created_at,updated_at) VALUES ('c2','Two','two@example.test','two@example.test','+447700900222','+447700900222',?,?)").run(now, now);
+    db.prepare("INSERT INTO contact_identifiers VALUES ('c1','email','one@example.test',?),('c1','phone','+447700900111',?),('c2','email','two@example.test',?),('c2','phone','+447700900222',?)").run(now, now, now, now);
+    const insert = db.prepare('INSERT INTO intake_events VALUES (?, ?, ?, ?, ?)');
+    insert.run('int_ok', 'AWAITING_APPROVAL', JSON.stringify({ payload: { name: 'Valid', email: 'valid@example.test', phone: '+447700900333', service_type: 'plumbing', message: 'First valid row.' } }), now, now);
+    insert.run('int_bad', 'AWAITING_APPROVAL', JSON.stringify({ payload: { name: 'Ambiguous', email: 'one@example.test', phone: '+447700900222', service_type: 'plumbing', message: 'Conflicting identity row.' } }), now, now);
+    assert.throws(() => migrateV1Database(db), /MIGRATION_UNREPRESENTABLE:int_bad/);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM jobs').get().n, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM requests').get().n, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM migration_map').get().n, 0);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM contacts').get().n, 2);
+  } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
+});

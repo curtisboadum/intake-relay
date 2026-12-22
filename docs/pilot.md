@@ -65,7 +65,7 @@ Staging mode in this build checks for an HTTPS public URL and an explicit test r
 3. Check the request, contact details and draft. The draft is generated deterministically; the operator approves that exact text.
 4. **Approve and queue reply** creates one delivery row and audit event. Double clicking or replaying the form does not create another row.
 5. The local worker runs once a second and captures the `.eml` file under the workspace `capture/` directory. Reload the job to see **Accepted**.
-6. Add a closing note after acceptance and close the job.
+6. Add a closing note after acceptance (or after a terminal failed delivery) and close the job.
 7. **Reject request** records a reason and queues nothing. The job can then be closed.
 8. A delivery marked **Uncertain** requires a note and an explicit reconciliation decision. Only then can an approved job close.
 
