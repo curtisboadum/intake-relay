@@ -1,34 +1,34 @@
-Intake Relay · Recorded walkthrough
-Synthetic data · Local test mode · Scripted operator · Silent screen recording
+Intake Relay · How a quote request becomes a draft reply
+A synthetic enquiry with scripted approval, a local test inbox and a CRM dry run. Narration uses the builder's AI voice clone.
 
-00:00   A leaking heater?
-Jordan's water heater is leaking. The website enquiry asks for a replacement quote.
-On screen — Website form for a water heater quote. Urgency is high and consent is unticked.
+00:00   Why I built Intake Relay
+I built Intake Relay to take a new enquiry and get a reply ready for the team to check.
+On screen — The map follows the n8n route for a quote request. A script plays the operator in this synthetic example.
 
-00:06   Consent comes first.
-The form needs consent. Once Jordan ticks the box, a signed request goes to local n8n.
-On screen — A submission stops at the unchecked consent box.
+00:07   Jordan's enquiry
+So here, Jordan's asking for a quote to replace a leaking water heater. He's missed the consent box, so nothing gets submitted until he ticks it.
+On screen — The website stops the submission until Jordan consents to a reply.
 
-00:14   Why 90 points?
-Local Qwen3 suggests a category. Fixed rules give the enquiry 90 points, including 20 for urgency.
-On screen — A quote request awaits approval. Service 35, urgency 20, contacts 15, source 5, consent 15.
+00:17   Checking for a duplicate
+Once he does, the request gets signed and sent to n8n. From there it goes to a TypeScript service I wrote that checks the database to see if we've had this enquiry before.
+On screen — The gateway signs the request. n8n calls the TypeScript service, which checks SQLite for a match.
 
-00:24   Review the reply.
-The reply confirms receipt without quoting a price. A script plays the operator and approves this draft.
-On screen — The operator can approve the test reply or reject the draft.
+00:29   How the score works
+This one's new, so a local AI model suggests a category, and my rules work out the priority. Of the ninety points you see here, twenty come from urgency alone.
+On screen — The record shows 90 out of 100. Service adds 35, urgency 20, contact details 15, source 5 and consent 15.
 
-00:36   One test delivery.
-The simulator records one reply. The CRM runs a dry check without writing to a live account.
-On screen — The record shows Delivered Test and CRM Dry run.
+00:40   Reviewing the draft
+Now, because Jordan's asked for a quote, the workflow waits for approval. I've scripted that part for the demo.
+On screen — The approval queue shows the proposed reply. The scripted decision lets n8n resume.
 
-00:45   Read the clock.
-Time to draft excludes the wait for approval. First response includes both, plus the simulated delivery.
-On screen — The draft took 1,167 ms. Scripted approval took 22,803 ms. The first response took 23,997 ms.
+00:48   Test delivery
+The reply goes into a test inbox and I run the CRM update in test mode.
+On screen — The enquiry status changes to DELIVERED TEST. The CRM field reads Dry run.
 
-00:54   Same request again.
-Send the same enquiry again and the original record returns. The delivery count stays at one.
-On screen — Duplicate blocked. One duplicate appears on the existing record.
+00:53   Where the time went
+You can see the draft took just over a second, but we waited nearly twenty-three seconds for approval.
+On screen — Drafting took 1.167 s and the scripted wait took 22.803 s. Total time to the test reply was 23.997 s.
 
-01:04   A different number.
-A new phone number conflicts with the email on file. The desk stops for review and leaves the record unchanged.
-On screen — Contact details need review. The form asks the operator to check the email and phone.
+00:59   Submitting the same enquiry again
+And when I put the same form through again, the duplicate count goes up, but there's still only one reply.
+On screen — The duplicate count rises from zero to one. A separate n8n check confirms one intake, one test inbox reply and one CRM dry run in SQLite.

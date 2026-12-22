@@ -54,3 +54,37 @@ test('water-heater-quote-rejection-and-idempotency', (t) => {
   assert.equal(relay.db.prepare('SELECT count(*) AS n FROM delivery_attempts').get().n, 0);
   assert.equal(relay.db.prepare('SELECT count(*) AS n FROM outbox').get().n, 0);
 });
+
+test('Approval is valid one millisecond before the one-hour limit', (t) => {
+  let now = Date.now();
+
+  const relay = createRelay({ now: () => now });
+  t.after(() => relay.close());
+
+  const r = relay.receive(fixture());
+  assert.equal(r.status, 'AWAITING_APPROVAL');
+  now += 3_599_999;
+
+  const result = relay.decide(r.intake_id, r.approval_token!, 'approved');
+
+  assert.equal(result.ok, true);
+});
+
+test('Approval expires at the one-hour limit without queuing delivery', (t) => {
+  let now = Date.now();
+
+  const relay = createRelay({ now: () => now });
+  t.after(() => relay.close());
+
+  const r = relay.receive(fixture());
+  assert.equal(r.status, 'AWAITING_APPROVAL');
+  now += 3_600_000;
+
+  const result = relay.decide(r.intake_id, r.approval_token!, 'approved');
+  assert.equal(result.ok, false);
+  assert.equal(result.reason_code, 'TOKEN_EXPIRED');
+  const deliverResult = relay.deliver(r.intake_id);
+  assert.equal(deliverResult.ok, false);
+  const { n } = relay.db.prepare('SELECT count(*) AS n FROM outbox').get();
+  assert.equal(n, 0);
+});

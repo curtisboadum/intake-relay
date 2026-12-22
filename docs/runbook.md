@@ -82,6 +82,10 @@ The result is one of these.
 - `not_delivered` moves it to `RETRY_WAIT` for a later attempt, or to `DEAD_LETTER` when the attempt cap is reached.
 - Malformed, stale or mismatched evidence changes nothing and returns a `reason_code`.
 
+Check which transport handled the attempt. For a simulator delivery, the local inbox receipt must match the outbox ID, intake ID and exact reply. A `delivered` claim needs that receipt. If the simulator inbox is intact and has no matching row, the operator can submit `not_delivered`.
+
+An injected test transport relies on the operator's statement. It has no local inbox or external provider. If the simulator inbox table is missing, reconciliation returns `DESTINATION_INBOX_UNAVAILABLE`. An attempt with no recorded transport returns `DESTINATION_PROVENANCE_UNKNOWN`.
+
 Verify the behaviour with the synthetic tests.
 
 ```bash
@@ -110,7 +114,17 @@ The local demo gateway does not register that callback, so replay returns `REPLA
 node --test --test-name-pattern='replay recovery' tests/server.test.ts
 ```
 
-Replay rotates the approval token. The old token becomes invalid and the new token goes only to the private callback. The operator must then approve through the ordinary approval path.
+Replay rotates the approval token. The old token becomes invalid and the new token goes only to the private callback. The rotated token gets a fresh one-hour expiry. The operator must then approve through the ordinary approval path.
+
+Replay applies only to a workflow dead letter. A delivery dead letter is refused with `WRONG_STAGE`, even when its reason code is `WORKFLOW_ERROR`.
+
+## Recovery of a failed Wait resume
+
+The core queues delivery when an approval succeeds, then the gateway resumes the n8n Wait. If that resume fails, the gateway keeps one pending Wait entry for the approved intake. The entry holds the identical signed payload, so a retry does not create a second delivery attempt.
+
+`gateway.retryWaiting(intakeId)` is the only recovery action. It is an in-process method on the Gateway object. There is no HTTP retry route and no operator CLI.
+
+It returns `true` only when the entry exists, is at most 120 seconds old, still matches the execution and stored Wait path mappings, the core reports `DELIVERY_QUEUED` and the resume succeeds. The call claims the entry before its first await, so at most one concurrent caller can attempt it. The entry is discarded after one attempt, whether it succeeds or fails. A rejected decision is not retained, and a gateway restart loses the entry.
 
 ## Troubleshooting
 
@@ -127,6 +141,10 @@ Replay rotates the approval token. The old token becomes invalid and the new tok
 | Demo shows identity conflict 409 | The submitted contact duplicates an existing demo contact with different details | Restart the demo with `Ctrl+C` for a clean database |
 | Model mode stays rules | `ALLOW_REAL_MODEL` is unset, `CI` is set, or Ollama is unavailable | Check the flag, the environment and the local model |
 | `/replay` returns `REPLAY_UNAVAILABLE` | The server was started without the private replay callback | Use a process that registers `onReplayApproval` |
+| Approval returns `TOKEN_EXPIRED` | The one-hour approval window has passed | There is no reissue route. Replay applies only to a workflow dead letter with a pending approval |
+| `retryWaiting` returns `false` | No pending entry, it is older than 120 seconds, the mappings changed, the intake is not `DELIVERY_QUEUED`, or the resume failed | Check the core state. The entry allows one attempt and is lost on restart |
+| Reconciliation returns `DESTINATION_INBOX_UNAVAILABLE` | The simulator inbox table is missing | Treat it as store loss. Do not recreate an empty inbox |
+| A repeat enquiry returns as a duplicate after a rejection | Email or phone already belongs to the original intake | There is no reopen or merge action. Investigate the original intake |
 
 ## Evidence and source links
 

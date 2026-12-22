@@ -13,7 +13,8 @@ import { signPost } from '../src/adapters/signed_post.ts';
 const secret = Buffer.alloc(32, 0x5a);
 const signingKey = Buffer.alloc(32, 0x3c);
 const wrongSecret = Buffer.alloc(32, 0x77);
-const bearer = `Bearer ${secret.toString('hex')}`;
+const readKey = Buffer.alloc(32, 0x21);
+const bearer = `Bearer ${readKey.toString('hex')}`;
 
 const readJson = (path: string) => JSON.parse(readFileSync(join(process.cwd(), path), 'utf8'));
 const fixture = () => structuredClone(readJson('fixtures/valid/website-water-heater-quote.json'));
@@ -92,7 +93,7 @@ function wrapper(command: unknown, options: { at?: number; key?: Buffer } = {}) 
 }
 
 async function start(t: TestContext, overrides: Partial<RelayServerOptions> = {}) {
-  const server = await startRelayServer({ port: 0, secret, signingKey, ...overrides });
+  const server = await startRelayServer({ port: 0, secret, signingKey, readKey, ...overrides });
   t.after(async () => { await server.close(); });
   return server;
 }
@@ -306,14 +307,14 @@ test('replayed nonce is rejected and survives a server restart', async (t) => {
   const dir = mkdtempSync(join(process.cwd(), '.test-tmp-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   const filename = join(dir, 'relay.sqlite');
-  const first = await startRelayServer({ port: 0, filename, secret, signingKey });
+  const first = await startRelayServer({ port: 0, filename, secret, signingKey, readKey });
   t.after(async () => { await first.close(); });
   const sent = wrapper({ kind: 'intake', envelope: envelope('plain') });
   assert.equal((await jsonPost(first.url, '/intake', sent)).status, 200);
   assert.equal(count(first, 'SELECT count(*) AS n FROM auth_nonces'), 1);
   await first.close();
 
-  const second = await startRelayServer({ port: 0, filename, secret, signingKey });
+  const second = await startRelayServer({ port: 0, filename, secret, signingKey, readKey });
   t.after(async () => { await second.close(); });
   const replay = await jsonPost(second.url, '/intake', sent);
   assert.equal(replay.status, 401);
@@ -809,4 +810,38 @@ test('concurrent nonce replay is rejected', async (t) => {
   ]);
   assert.deepEqual(results.map((result) => result.status).sort(), [200, 401]);
   assert.equal(count(server, 'SELECT count(*) AS n FROM intake_events'), 1);
+});
+
+test('GET /metrics rejects command and approval keys and accepts dedicated read key', async (t) => {
+  const readKey = Buffer.alloc(32, 0x24);
+  const server = await start(t, { readKey });
+  const responseWrong = await call(server.url, {
+    path: '/metrics',
+    headers: { authorization: 'Bearer ' + signingKey.toString('hex') },
+  });
+  assert.strictEqual(responseWrong.status, 401);
+
+  const commandKey = await call(server.url, {
+    path: '/metrics',
+    headers: { authorization: 'Bearer ' + secret.toString('hex') },
+  });
+  assert.strictEqual(commandKey.status, 401);
+  const responseRight = await call(server.url, {
+    path: '/metrics',
+    headers: { authorization: 'Bearer ' + readKey.toString('hex') },
+  });
+  assert.strictEqual(responseRight.status, 200);
+});
+test('Intake signed with distinct read key is rejected and count remains zero', async (t) => {
+  const readKey = Buffer.alloc(32, 0x15);
+  const server = await start(t, { readKey });
+
+  const response = await jsonPost(
+    server.url,
+    '/intake',
+    wrapper({ kind: 'intake', envelope: envelope('plain') }, { key: readKey }),
+  );
+  assert.strictEqual(response.status, 401);
+  const result = count(server, 'SELECT count(*) AS n FROM intake_events');
+  assert.strictEqual(result, 0);
 });

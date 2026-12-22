@@ -1,0 +1,15 @@
+Wait recovery, green (after src/gateway.ts change)
+node --test --test-name-pattern='wait recovery' tests/gateway.test.ts
+✔ wait recovery retains one failed Wait and retries the identical signed payload once (26.537ms)
+✔ wait recovery concurrent retries claim only one attempt (6.751708ms)
+✔ wait recovery discards a failed batch and never retries it again (6.913583ms)
+✔ wait recovery leaves nothing after a successful resume or a rejected decision (15.768458ms)
+✔ wait recovery is safe for expired, stale and unknown ids (14.962042ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 244.143458

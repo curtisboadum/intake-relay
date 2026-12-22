@@ -32,14 +32,23 @@ The final file rename failed after Chrome closed. The original WebM had already 
 All 1924 source frames decoded. Original WebM SHA-256 follows.
 81805e081bcb3bf3916adc0499599f0436b8e2a89475727738bebc0084258a75  take.webm
 
-Final MP4. The left panel is the original run starting at 0.60 s. The right panel adds captions.
-stream|codec_name=h264|width=1760|height=990|avg_frame_rate=25/1|nb_frames=1900
-format|duration=76.000000
-1900 frames matched, 0.000–75.960s, 40ms each. Last frame ends at 76s. RGB image hashes identical.
-091bf4f08b3e221142ba05d19574429449fc7bbc0b622953f6e6e8edbc2e7fc5  demo.mp4
-No audio stream. Ten native-resolution frames checked visually, including both endpoints and one per chapter.
-Frame indices 0, 25, 209, 485, 735, 1010, 1160, 1490, 1760, 1899. No continuous human viewing.
-For SQLite delivery and CRM counts, see scripts/n8n_demo.ts and docs/evidence/ir05-smoke-n8n.txt.
+Edited walkthrough, 22 December 2026 UTC. The source marks above describe the complete browser recording.
+The film cuts from the generated workflow map to the actual form, enlarges the relevant fields and shows the measured timing chart. The final count comes from a separately labelled n8n verification run. See ir10-smoke.txt.
+
+stream|codec_name=h264|width=1760|height=990|avg_frame_rate=25/1|duration=67.240000|nb_frames=1681
+stream|codec_name=aac|sample_rate=48000|channels=1|avg_frame_rate=0/0|duration=67.240000|nb_frames=3153
+format|duration=67.240000
+1681 frames matched, 0.000–67.200s, 40ms each. Last frame ends at 67.24s. RGB image hashes identical.
+Script matches all 60 non-overlapping cues word for word. Maximum 4 words per frame, counting hyphenated numbers as two.
+All 1681 frame assignments match the caption rail. Minimum cue 0.72 seconds.
+Minimum PSNR over 1681 frames for app 52.96 dB.
+Minimum PSNR over 1681 frames for rail 54.67 dB.
+23dd232172149bb55e236cf8876cce120c5656d940d7428910f620ce10b4ae1b  demo.mp4
+Audio measured -16.3 LUFS integrated, true peak -1.3 dBFS. The longest detected silence was the 0.77 s tail.
+Separate checks covered overlapping listening excerpts across the full narration and sample frames. The final encoded AAC stream matched the reviewed master byte for byte.
+An independent reviewer flagged the separate verification label and small n8n text. Both were enlarged. The reviewer checked the corrections at frames 480, 585 and 1640 and confirmed the unchanged audio.
+Frame comparison is a technical test. No continuous human viewing or human usability study was recorded.
+
 2c2f17c2ce7583153539d7e9efdf6c9ece4878f882048166fc034ab335092f40  docs/media/screenshots/01-enquiry.png
 2a6aad29a8182ab81cd9e593cad86b2c99b6e6c86fffbd301eb41763f2698e36  docs/media/screenshots/02-validation.png
 d9c060ef348b0807578a6fff958e5c6964eaefe40734d7cf95d74657c20b58eb  docs/media/screenshots/03-score.png

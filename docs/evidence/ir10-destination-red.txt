@@ -1,0 +1,146 @@
+$ node --test tests/destination-proof.test.ts
+✖ a present simulator receipt blocks a not_delivered claim and confirms delivery (9.015917ms)
+✖ a delivered claim without a receipt stays unknown, while absence proves not_delivered (2.307375ms)
+✖ a simulator receipt with the wrong reply or intake is rejected as corruption (1.924083ms)
+✖ reopening with a different transport cannot bypass a present receipt (6.5165ms)
+✖ reopening with a different transport cannot attest a missing receipt (6.394792ms)
+✖ legacy attempts without transport provenance fail closed (1.62775ms)
+✔ injected test transports keep the trusted-operator attestation interface (1.637125ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 1
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.110208
+
+✖ failing tests:
+
+test at tests/destination-proof.test.ts:63:1
+✖ a present simulator receipt blocks a not_delivered claim and confirms delivery (9.015917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file://<repo>/tests/destination-proof.test.ts:71:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/destination-proof.test.ts:87:1
+✖ a delivered claim without a receipt stays unknown, while absence proves not_delivered (2.307375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERED_TEST'
+  - 'DELIVERY_UNKNOWN'
+            ^
+
+      at TestContext.<anonymous> (file://<repo>/tests/destination-proof.test.ts:94:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERED_TEST',
+    expected: 'DELIVERY_UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/destination-proof.test.ts:108:1
+✖ a simulator receipt with the wrong reply or intake is rejected as corruption (1.924083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERED_TEST'
+  - 'DELIVERY_UNKNOWN'
+            ^
+
+      at TestContext.<anonymous> (file://<repo>/tests/destination-proof.test.ts:116:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERED_TEST',
+    expected: 'DELIVERY_UNKNOWN',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/destination-proof.test.ts:131:1
+✖ reopening with a different transport cannot bypass a present receipt (6.5165ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'DESTINATION_RECEIPT_CONFLICT'
+
+      at TestContext.<anonymous> (file://<repo>/tests/destination-proof.test.ts:141:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'DESTINATION_RECEIPT_CONFLICT',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/destination-proof.test.ts:146:1
+✖ reopening with a different transport cannot attest a missing receipt (6.394792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'DESTINATION_PROOF_MISSING'
+
+      at TestContext.<anonymous> (file://<repo>/tests/destination-proof.test.ts:156:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'DESTINATION_PROOF_MISSING',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/destination-proof.test.ts:160:1
+✖ legacy attempts without transport provenance fail closed (1.62775ms)
+  Error: no such column: transport_kind
+      at TestContext.<anonymous> (file://<repo>/tests/destination-proof.test.ts:165:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'ERR_SQLITE_ERROR',
+    errcode: 1,
+    errstr: 'SQL logic error'
+  }

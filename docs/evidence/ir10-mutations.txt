@@ -1,0 +1,17 @@
+Approval policy and persisted delivery gate
+The first mutation used to change the branch after the policy was saved.
+With the database check active this produced an unexpected exception instead of an assertion.
+Before retargeting the policy mutation
+mutation 1 baseline: ok - receive issues a token and delivery waits for approval
+FAIL: mutation 1: mutant survived 'receive issues a token and delivery waits for approval' (approval gate forced false) (not ok 1 - receive issues a token and delivery waits for approval | error: 'approval_required' | code: 'ERR_TEST_FAILURE')
+
+After separating policy and database mutations
+mutation 1 baseline: ok - receive issues a token and delivery waits for approval
+mutation 1 killed: not ok (ERR_ASSERTION) - receive issues a token and delivery waits for approval
+mutation 2 baseline: ok - new event id and key with the same contact dedupe to the same intake
+mutation 2 killed: not ok (ERR_ASSERTION) - new event id and key with the same contact dedupe to the same intake
+mutation 3 baseline: ok - fatal transport dead-letters immediately
+mutation 3 killed: not ok (ERR_ASSERTION) - fatal transport dead-letters immediately
+mutation 4 baseline: ok - stored approval requirement cannot be bypassed with a forged or missing flag
+mutation 4 killed: not ok (ERR_ASSERTION) - stored approval requirement cannot be bypassed with a forged or missing flag
+mutation check passed: 4/4 mutants killed

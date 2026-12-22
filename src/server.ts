@@ -30,6 +30,7 @@ export interface RelayServerOptions {
   filename?: string;
   secret: Buffer;
   signingKey?: Buffer;
+  readKey?: Buffer;
   allowRealModel?: boolean;
   smokeFailureEventId?: string;
   onApproval?: (intakeId: string, token: string) => void;
@@ -151,6 +152,11 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
   }
   const secret = options.secret;
   const signingKey = options.signingKey ?? randomBytes(32);
+  const readKey = options.readKey ?? randomBytes(32);
+  if (!Buffer.isBuffer(readKey)) throw new TypeError('readKey must be a Buffer');
+  if (readKey.length < 32) throw new TypeError('readKey must be at least 32 bytes');
+  if (readKey.equals(secret)) throw new TypeError('readKey cannot be equal to secret');
+  if (readKey.equals(signingKey)) throw new TypeError('readKey cannot be equal to signingKey');
   const relay = createRelay({
     filename: options.filename,
     signingKey,
@@ -161,7 +167,7 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
   let port = 0;
   const expectedHost = (): string => `${LOOPBACK}:${port}`;
   const expectedOrigin = (): string => `http://${LOOPBACK}:${port}`;
-  const expectedBearer = secret.toString('hex');
+  const expectedBearer = readKey.toString('hex');
 
   const unauthorized = (): never => {
     throw new HttpError(401, 'UNAUTHORIZED');

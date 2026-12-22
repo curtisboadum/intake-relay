@@ -1,0 +1,41 @@
+Read key separation and approval expiry, green
+node --test tests/server.test.ts tests/approval_adversarial.test.ts
+✔ The exact expiry instant is already too late (10.220708ms)
+✔ water-heater-quote-rejection-and-idempotency (2.598625ms)
+✔ Approval is valid one millisecond before the one-hour limit (1.559375ms)
+✔ Approval expires at the one-hour limit without queuing delivery (1.363208ms)
+✔ health is unauthenticated and reports test mode (9.053083ms)
+✔ signed intake reaches approval, delivery and dry-run CRM (9.75975ms)
+✔ rejection returns no delivery command and delivery stays guarded (4.200791ms)
+✔ duplicate intake returns the original id and no delivery command (4.976166ms)
+✔ concurrent duplicate intake is idempotent (3.902ms)
+✔ tampered, malformed and wrongly keyed wrappers are rejected before mutation (1.855667ms)
+✔ expired and future-dated wrappers are rejected (1.401125ms)
+✔ replayed nonce is rejected and survives a server restart (6.779333ms)
+✔ real model stays off without explicit opt-in (5.2605ms)
+✔ host, origin, forwarded headers, method and path are enforced (3.259875ms)
+✔ command schemas are exact and bound to the path (3.39125ms)
+✔ internal summaries are authenticated and redacted (2.92125ms)
+✔ metrics count intakes, statuses, duplicates and dead letters (3.916292ms)
+✔ error trigger dead-letters and audits once (2.804625ms)
+✔ replay recovery rotates the lost approval, invalidates the old token and never delivers by itself (3.891875ms)
+✔ replay recovery rejects unsigned, forged, expired and malformed commands without mutation (4.099209ms)
+✔ replay recovery refuses a mismatched intake and a non-workflow dead letter (3.294292ms)
+✔ replay recovery fails closed without an operator callback and rolls back when it throws (4.5765ms)
+✔ smoke failure stores the intake, returns 500 and reports the receipt mapping (2.502375ms)
+✔ email accepts a signed detached body and persists provenance once (25.154625ms)
+✔ email rejects bad digest, bad signature and unsupported attachments before ingestion (2.038167ms)
+✔ oversized requests are bounded (2.080291ms)
+✔ approval and outbox are idempotent (2.115125ms)
+✔ deliver never bypasses state guards (2.148916ms)
+✔ concurrent nonce replay is rejected (2.106291ms)
+✔ GET /metrics rejects command and approval keys and accepts dedicated read key (1.845792ms)
+✔ Intake signed with distinct read key is rejected and count remains zero (1.326166ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 278.205625

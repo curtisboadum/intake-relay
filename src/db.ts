@@ -143,6 +143,7 @@ function migrate(db: DatabaseSync): void {
       created_at TEXT NOT NULL,
       created_at_ms INTEGER NOT NULL,
       attempt_number INTEGER NOT NULL CHECK(attempt_number >= 1),
+      transport_kind TEXT,
       UNIQUE(outbox_id, attempt_number),
       FOREIGN KEY(outbox_id) REFERENCES outbox(outbox_id)
     );
@@ -238,6 +239,11 @@ function migrate(db: DatabaseSync): void {
   if (!attemptColumns.some((existing) => existing.name === 'owner_pid')) {
     db.exec('ALTER TABLE delivery_attempts ADD COLUMN owner_pid INTEGER');
   }
+  // Persisted attempt provenance: a legacy row stays NULL and reconciliation
+  // fails closed rather than guessing which transport produced it.
+  if (!attemptColumns.some((existing) => existing.name === 'transport_kind')) {
+    db.exec('ALTER TABLE delivery_attempts ADD COLUMN transport_kind TEXT');
+  }
 }
 
 export interface AuditInput {
@@ -283,9 +289,15 @@ export interface TransitionInput {
 }
 
 export function transition(db: DatabaseSync, intakeId: string, input: TransitionInput): void {
-  const row = db.prepare('SELECT status FROM intake_events WHERE intake_id = ?').get(intakeId) as any;
+  const row = db.prepare('SELECT status, requires_approval FROM intake_events WHERE intake_id = ?').get(intakeId) as any;
   if (!row) throw new Error('intake_not_found');
   if (row.status !== input.from) throw new Error(`transition_state_mismatch:${row.status}->${input.from}`);
+
+  // The persisted policy is authoritative. A caller cannot skip a stored
+  // approval requirement by supplying false or by omitting the flag.
+  if (input.from === 'SCORED' && input.to === 'DELIVERY_QUEUED' && Number(row.requires_approval) === 1) {
+    throw new Error('approval_required');
+  }
 
   const candidate: Record<string, unknown> = {
     from: input.from,

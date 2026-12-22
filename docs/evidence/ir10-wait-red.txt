@@ -1,0 +1,57 @@
+Wait recovery, red (before src/gateway.ts change)
+node --test --test-name-pattern='wait recovery' tests/gateway.test.ts
+✖ wait recovery retains one failed Wait and retries the identical signed payload once (19.652666ms)
+✖ wait recovery concurrent retries claim only one attempt (5.814791ms)
+✖ wait recovery discards a failed batch and never retries it again (4.72475ms)
+✖ wait recovery leaves nothing after a successful resume or a rejected decision (4.506875ms)
+✖ wait recovery is safe for expired, stale and unknown ids (5.257958ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 182.453208
+
+✖ failing tests:
+
+test at tests/gateway.test.ts:975:1
+✖ wait recovery retains one failed Wait and retries the identical signed payload once (19.652666ms)
+  TypeError [Error]: gateway.retryWaiting is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:994:30)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests/gateway.test.ts:1013:1
+✖ wait recovery concurrent retries claim only one attempt (5.814791ms)
+  TypeError [Error]: gateway.retryWaiting is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:1027:46)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:1032:1
+✖ wait recovery discards a failed batch and never retries it again (4.72475ms)
+  TypeError [Error]: gateway.retryWaiting is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:1045:30)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:1051:1
+✖ wait recovery leaves nothing after a successful resume or a rejected decision (4.506875ms)
+  TypeError [Error]: gateway.retryWaiting is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:1061:30)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/gateway.test.ts:1076:1
+✖ wait recovery is safe for expired, stale and unknown ids (5.257958ms)
+  TypeError [Error]: gateway.retryWaiting is not a function
+      at TestContext.<anonymous> (file://<repo>/tests/gateway.test.ts:1089:30)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

@@ -1,0 +1,51 @@
+22 December 2026 UTC, local synthetic checks. Version lines give Node, Poppler and n8n.
+make smoke-ollama
+make smoke-follow-up-desk
+make smoke-n8n ALLOW_REAL_MODEL=1
+
+v26.13.1
+pdftotext version 26.07.0
+2.50.17
+ALLOW_REAL_MODEL=1 node scripts/smoke_ollama.ts
+model: qwen3:4b
+digest: unavailable
+validated: true
+latency_ms: 2271
+follow-up desk smoke: signed loopback contract receiver only (no vendor or sibling deployment), 16 checks
+node --test tests/crm-sync.test.ts
+✔ dry_run persists stable events, qualifies the lead and never uses the network (6.087833ms)
+✔ blocked, unknown, unapproved and unconsented intakes never issue events (1.255667ms)
+✔ a shared contact with different identity is a persisted conflict, not an overwrite (1.158ms)
+✔ signed_webhook posts exact signed events once and memoizes success (14.760125ms)
+✔ signed_webhook requires explicit opt-in, a buffer secret and the exact loopback URL (1.970625ms)
+✔ a 409 stores conflict and stops before the second event (4.757958ms)
+✔ a stale acknowledgement is unknown and is never resent (2.207625ms)
+✔ a timeout is unknown and blocks re-entry sends (603.020542ms)
+✔ idempotent events survive reopening the database (6.575333ms)
+✔ quote.requested is built only from a human approval, never from extracted intent (0.795666ms)
+✔ signed_webhook rejects differing external ids across events and never resends (7.989084ms)
+✔ signed_webhook rejects application/jsonp acknowledgements (2.22025ms)
+✔ an acknowledgement with extra fields is unknown and is never resent (2.567458ms)
+✔ a timeout while reading the acknowledgement is unknown and not resent (603.114375ms)
+✔ shared email or phone with a different contact field is a conflict and repeats are protected (2.363625ms)
+✔ quote.requested requires deterministic classification, consent, approval and status (0.8595ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1393.904458
+bash scripts/n8n_smoke.sh
+n8n-instance: checking loopback ports
+n8n-instance: creating private workspace
+n8n-instance: importing bridge credential
+n8n-instance: importing workflows
+n8n-instance: publishing workflows
+n8n-instance: starting n8n
+n8n-instance: n8n is ready
+SQLite counts after resubmission {"intakes":1,"attempts":1,"crm":1,"inbox":1}
+PASS: approval, Wait, one test delivery, dry-run CRM, duplicate blocked
+PASS: forced workflow failure, one dead letter and one audit record
+Local session closed

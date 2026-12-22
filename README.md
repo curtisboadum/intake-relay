@@ -2,11 +2,13 @@
 
 ## The 90-second path
 
-Jordan Miles submits two identical synthetic requests for a water heater quote to Alder & Pine Home Services. The operator sees one draft to approve. The simulator records one reply.
+I built Intake Relay to get an enquiry in front of the right person with a reply ready to check. In this example, Jordan needs a quote for a leaking water heater. He submits the same form twice.
 
-**0–76 seconds** [Watch the video](docs/media/demo.mp4) or open [the recorded replay](docs/index.html) locally to see what happens on the second submission.
+**First 67 seconds**  [Watch the workflow](https://curtisboadum.github.io/intake-relay/media/demo.mp4) or [step through the enquiry](https://curtisboadum.github.io/intake-relay/). The recording uses synthetic data, a scripted approval and a local test inbox. A separate SQLite check shows one reply after two submissions.
 
-**76–90 seconds** Compare the approval wait below with the [timing dashboard](docs/metrics.html). The [capture log](docs/evidence/ir08-capture.txt) shows the duplicate and the later contact conflict.
+**Next 23 seconds**  [Trace the n8n handoff](https://curtisboadum.github.io/intake-relay/engineering.html#flow), [check the model's suggestions](https://curtisboadum.github.io/intake-relay/engineering.html#model) or [see where the time went](https://curtisboadum.github.io/intake-relay/engineering.html#timing).
+
+The [video](docs/media/demo.mp4), [transcript](docs/media/transcript.txt), [captions](docs/media/captions.vtt), [replay](docs/index.html) and [workflow map](docs/engineering.html) are also in this repository.
 
 ![Timing panel from the recorded walkthrough](docs/media/screenshots/06-timing.png)
 
@@ -18,19 +20,21 @@ Alder & Pine is a fictional UK plumbing and heating company. The operator checks
 
 Intake Relay checks consent and contact details before it creates a task. Local rules classify, score and route the request. An optional Qwen3 model suggests a category. The rules determine what the operator must approve.
 
-For a quote request the operator reviews an acknowledgement with no price in it. After approval the relay records a test reply and updates a local CRM. An uncertain result stops further sends until the operator checks the evidence.
+For a quote request the operator reviews an acknowledgement with no price in it. After approval the relay records a test reply and simulates the CRM update in SQLite. An uncertain result stops further sends until the operator checks the evidence.
+
+This demo treats a matching email or phone as one lead. A returning customer with a different job could be counted as a duplicate. See [identity and recovery limits](docs/limits.md).
 
 ## Proof map
 
 | Claim | Proof command | Repository evidence |
 | --- | --- | --- |
-| Offline acceptance | `make verify` | [scripts/verify.sh](scripts/verify.sh), [287-test verification](docs/evidence/ir08-verify.txt) |
+| Offline acceptance | `make verify` | [scripts/verify.sh](scripts/verify.sh), [release checks](docs/evidence/ir10-verify.txt) |
 | Contract and states | `make contract` | [01_contract/intake.state.json](01_contract/intake.state.json), [src/contract.ts](src/contract.ts) |
 | Workflow fragment parity | `make workflow-check` | [workflows/contract.fragment.json](workflows/contract.fragment.json) |
 | Delivery, uncertainty and recovery | `node --test tests/delivery.test.ts tests/delivery_recovery.test.ts` | [src/outbox.ts](src/outbox.ts), [delivery tests](tests/delivery.test.ts) |
 | CRM dry run and signed receiver | `make smoke-follow-up-desk` | [src/adapters/crm_sync.ts](src/adapters/crm_sync.ts), [CRM tests](tests/crm-sync.test.ts) |
 | Local demo form | `make demo` | [demo/form.html](demo/form.html), [src/gateway.ts](src/gateway.ts) |
-| n8n smoke check | `make smoke-n8n` | [scripts/n8n_smoke.sh](scripts/n8n_smoke.sh), [smoke log](docs/evidence/ir05-smoke-n8n.txt) |
+| n8n smoke check | `make smoke-n8n` | [scripts/n8n_smoke.sh](scripts/n8n_smoke.sh), [smoke log](docs/evidence/ir10-smoke.txt) |
 | Local model smoke check | `make smoke-ollama` | [scripts/smoke_ollama.ts](scripts/smoke_ollama.ts) |
 | Measured timings | `make benchmark` or `make benchmark-ollama` | [docs/benchmark.json](docs/benchmark.json), [docs/metrics.html](docs/metrics.html) |
 
@@ -59,7 +63,7 @@ Requires Node 26 and Poppler `pdftotext` for PDF fixtures.
 make verify
 ```
 
-This is offline. It runs the test suites, workflow parity, mutation checks, metrics parity and checks for broken local links and possible secrets.
+The offline checks run the tests, compare the workflow exports and generated pages with their sources, exercise four code mutations and look for broken local links and exposed credentials.
 
 The n8n package is pinned. Cache it once with network access.
 
@@ -96,7 +100,8 @@ make smoke-follow-up-desk
 - [Operator runbook](docs/runbook.md)
 - [Demo reproduction](docs/demo.md)
 - [Security model](docs/security.md)
-- [Evidence](EVIDENCE.md)
+- [Evidence and acceptance checks](EVIDENCE.md)
+- [Independent review decisions](docs/reviews/dispositions.md)
 - [Benchmark](docs/benchmark.json) and [timing dashboard](docs/metrics.html)
 - [Limits](docs/limits.md)
 - [Licence](LICENSE)
@@ -107,4 +112,4 @@ Use synthetic contacts such as `jordan.miles@example.test` and `+447700900101`. 
 
 ## Licence
 
-The [MIT licence](LICENSE) covers the original code and workflow JSON. The n8n runtime and fonts have separate terms. See the [third-party notices](docs/security.md).
+The [MIT licence](LICENSE) covers the original code and workflow JSON. The recording includes an AI version of my voice. The code licence excludes the narration. The n8n runtime and fonts have separate terms. See the [third-party notices](docs/security.md).

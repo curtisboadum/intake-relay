@@ -87,9 +87,6 @@ const SPAM_POLICIES: ReadonlyArray<RegExp> = [
 ];
 
 const INVOICE_WORDING = /\b(invoice|billing|bill|payment|receipt|charges?|refund|overcharg\w*)\b/i;
-// Past-invoice context outranks price cues. Bare "charge" is deliberately
-// absent: "what would you charge to fit this?" is new work, not billing.
-const BILLING_CONTEXT = /\b(invoice|billing|bill|receipt|payment|refund|overcharg\w*|statement)\b/i;
 const QUOTE_WORDING = /\b(quote|quotation|estimate|pricing?|cost|price|fees?)\b/i;
 const SUPPORT_WORDING = /\b(broken|leak(?:ing)?|urgent|emergency|help|repair|fix|not working|stopped working|fault|issue|problem)\b/i;
 const PARTNER_WORDING = /\b(partner(?:ship)?|collaborat\w*|reseller|affiliate|referral)\b/i;
@@ -107,30 +104,64 @@ function isSpam(text: string): boolean {
   return SPAM_POLICIES.some((pattern) => pattern.test(text));
 }
 
-// Historical card/bill disputes are billing queries, not price questions.
-function isBillingHistory(message: string): boolean {
-  return /\b(?:charged|billed|debited)\s+(?:twice|double|again|incorrectly|wrongly)\b|\b(?:charged|billed|debited)\b.{0,30}\b(?:twice|double|duplicate)\b|\b(?:double|duplicate)\s+(?:charge\w*|debit|billing|payment|invoice)\b|\b(?:paid\s+twice|statement\s+error)\b/i.test(message);
+// One deterministic pricing policy for both the intent label and the approval
+// gate. A message is read clause by clause: money already owed or paid in one
+// clause never cancels a forward-looking price question in another, and a
+// forward-looking question never turns a pure historical bill into a quote.
+export interface PricingIntent {
+  prospective: boolean;
+  retrospective: boolean;
 }
 
-// Any question about an invoice, bill, receipt, payment or refund is about
-// money already owed or paid, so it is billing even when it asks for a price.
-function isBillingContext(message: string): boolean {
-  return isBillingHistory(message) || BILLING_CONTEXT.test(message);
+const CLAUSE_BOUNDARY = /[.!?;\n]+|,|\b(?:and|but|so|then)\b/i;
+
+const BILLING_NOUN =
+  /\b(?:invoices?|billing|bills?|receipts?|payments?|refunds?|statements?|debits?|transactions?|balance|overcharg\w*|credit\s+notes?)\b/i;
+
+// Money already moved. Bare "was" is deliberately absent: "I was wondering
+// how much a boiler swap costs" is still a forward price question.
+const PAST_BILLING =
+  /\b(?:paid|charged|billed|debited|refunded|queried|disputed|disputing|overcharged)\b|\bdid\b[^.!?;]{0,30}\b(?:pay|charge|cost|bill|debit)\b|\b(?:have|has|had)\b[^.!?;]{0,30}\b(?:paid|charged|billed)\b/i;
+
+// A clause that mentions a past bill can still carry a new request. These are
+// explicit forward frames, not case-by-case phrases.
+const FORWARD_PRICE_FRAME =
+  /\b(?:would|will|going\s+to|from\s+now\s+on|future|next\s+time|upcoming)\b|\b(?:current|right\s+now)\b[^.!?;]{0,20}\b(?:rate|rates|charge|charges|price|prices|fee|fees|pricing|cost|costs)\b|\b(?:quote|quotation|estimate)\b|\b(?:can|could)\s+i\s+get\b|\bwhat\s+(?:is|are)\s+your\b/i;
+
+// Transparent classes of price wording, singular and plural. A bare "charges"
+// with no question or request frame is not a price cue: "check the charges on
+// my invoice" is still billing.
+const PRICE_CUES: ReadonlyArray<RegExp> = [
+  /\b(?:quote|quotation|estimate)\b/i,
+  /\bhow\s+(?:much|dear)\b/i,
+  /\b(?:pricing|price\s*list)\b/i,
+  /\bwhat\b[^.!?;]{0,50}\b(?:charg(?:e|es|ed)|costs?|prices?|fees?|rates?)\b/i,
+  /\b(?:what|how\s+much)\b[^.!?;]{0,60}\bset\s+(?:me|us|you|him|her|them|a\s+\w+|an\s+\w+|the\s+\w+)\s+back\b/i,
+  /\b(?:would|will|do|does|can|could)\b[^.!?;]{0,50}\b(?:charge|cost|price|fee|rate)s?\b/i,
+  /\b(?:going|current|typical|standard|hourly|daily)\s+(?:rate|rates|charge|charges|fee|fees|price|prices)\b/i,
+  /\b(?:service|call[\s-]?out)\s+charges?\b/i,
+  /\bcall[\s-]?out\s+(?:charge|charges|fee|fees|rate|rates|cost|costs|price|prices)\b/i,
+  /\byour\s+(?:(?:current|standard|usual|normal|call[\s-]?out|hourly|service)\s+)*(?:rates?|pricing|prices?|fees?|charges?)\b/i,
+  /\b(?:charge|charges|fees?|costs?|prices?|rates?)\s+(?:for|of)\b/i,
+  /\brough\s+(?:idea|estimate|figure|number|guide)\b/i,
+  /\b(?:ballpark|rough\s+figure)\b/i,
+];
+
+function clausePricingIntent(clause: string): PricingIntent {
+  const retrospective = BILLING_NOUN.test(clause) || PAST_BILLING.test(clause);
+  const priceCue = PRICE_CUES.some((pattern) => pattern.test(clause));
+  const forwardFrame = FORWARD_PRICE_FRAME.test(clause);
+  return { prospective: priceCue && (!retrospective || forwardFrame), retrospective };
 }
 
-// Transparent classes of direct and indirect price questions.
-function asksForPrice(message: string): boolean {
-  if (QUOTE_WORDING.test(message)) return true;
-  return [
-    /\bhow\s+much\b/i,
-    /\bhow\s+dear\b/i,
-    /\bwhat\b.{0,30}\bcharge\b/i,
-    /\b(?:what|how\s+much)\b.{0,50}\bset\s+(?:me|us|you|him|her|them|a\s+\w+|an\s+\w+|the\s+\w+)\s+back\b/i,
-    /\brough\s+(?:idea|estimate|figure|number|guide)\b.{0,30}\b(?:fees?|costs?|prices?|rates?|charges?)\b/i,
-    /\b(?:going|current|typical|standard|hourly|daily)\s+rate\b/i,
-    /\byour\s+(?:rates?|pricing|prices?|fees?)\b/i,
-    /\b(?:ballpark|rough\s+figure)\b/i,
-  ].some((pattern) => pattern.test(message));
+export function pricingIntent(message: string): PricingIntent {
+  const intent: PricingIntent = { prospective: false, retrospective: false };
+  for (const clause of message.split(CLAUSE_BOUNDARY)) {
+    const part = clausePricingIntent(clause);
+    intent.prospective = intent.prospective || part.prospective;
+    intent.retrospective = intent.retrospective || part.retrospective;
+  }
+  return intent;
 }
 
 function indirectIntent(text: string): Classification | undefined {
@@ -150,8 +181,9 @@ export function classifyEnquiry(payload: Record<string, any>): Classification {
   const message = asString(payload.message);
   const text = `${asString(payload.service_type)} ${message}`;
   if (isSpam(text)) return 'SPAM';
-  if (isBillingContext(message)) return 'INVOICE_QUERY';
-  if (asksForPrice(message)) return 'QUOTE_REQUEST';
+  const pricing = pricingIntent(message);
+  if (pricing.retrospective) return 'INVOICE_QUERY';
+  if (pricing.prospective) return 'QUOTE_REQUEST';
   for (const [label, pattern] of DIRECT_RULES) if (pattern.test(text)) return label;
   // An explicit quote service with an attachment reference is a quote even
   // when the body has no quote wording. SPAM above always wins.

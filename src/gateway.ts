@@ -22,6 +22,7 @@ const BRIDGE_TIMEOUT_MS = 15_000;
 const BRIDGE_TIMEOUT_LOCAL_MODEL_MS = 60_000;
 const RESUME_ATTEMPTS = 5;
 const RESUME_DELAY_MS = 25;
+const WAIT_RECOVERY_TTL_MS = 120_000;
 const EXECUTION_ID = /^\d{1,32}$/;
 const RESUME_SIGNATURE = /^[a-f0-9]{64}$/;
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
@@ -57,6 +58,8 @@ export interface GatewayOptions {
 export interface Gateway {
   url: string;
   core: RelayServer;
+  /** In-process recovery only. Never routed over HTTP or exposed in the UI. */
+  retryWaiting(intakeId: string): Promise<boolean>;
   close(): Promise<void>;
 }
 
@@ -90,6 +93,13 @@ interface UpstreamResponse {
   status: number;
   headers: Record<string, string | string[] | undefined>;
   text: string;
+}
+
+interface PendingWait {
+  executionId: string;
+  resumePath: string;
+  value: Record<string, unknown>;
+  signedAt: number;
 }
 
 const isRecord = (value: unknown): value is Record<string, any> =>
@@ -247,6 +257,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   if (!validPort(corePort, true)) throw new TypeError('corePort must be a valid TCP port');
 
   const secret = randomBytes(32);
+  const readKey = randomBytes(32);
   const contractVersion = loadContract().version;
   const bridgeTimeoutMs =
     options.allowRealModel === true ? BRIDGE_TIMEOUT_LOCAL_MODEL_MS : BRIDGE_TIMEOUT_MS;
@@ -257,6 +268,14 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   const pendingTokens = new Map<string, string>();
   const deliveredTokens = new Set<string>();
   const resumePaths = new Map<string, string>();
+  const pendingWait = new Map<string, PendingWait>();
+  let closed = false;
+
+  function purgePendingWait(nowMs = Date.now()): void {
+    for (const [intakeId, pending] of pendingWait) {
+      if (nowMs - pending.signedAt > WAIT_RECOVERY_TTL_MS) pendingWait.delete(intakeId);
+    }
+  }
 
   function onReceipt(eventId: string, intakeId: string, executionId?: string): void {
     if (typeof eventId !== 'string' || !eventId.startsWith('evt-')) return;
@@ -296,13 +315,14 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     port: corePort,
     filename: options.filename,
     secret,
+    readKey,
     allowRealModel: options.allowRealModel === true,
     smokeFailureEventId: options.smokeFailureEventId,
     onReceipt,
     onApproval,
   });
   const corePortActual = Number(new URL(core.url).port);
-  const bearer = `Bearer ${secret.toString('hex')}`;
+  const bearer = `Bearer ${readKey.toString('hex')}`;
 
   const signCommand = (command: unknown) => signPost(JSON.stringify(command), secret, Date.now());
 
@@ -538,6 +558,43 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     throw new HttpError(502, 'RESUME_FAILED');
   }
 
+  async function retryWaiting(intakeId: string): Promise<boolean> {
+    purgePendingWait();
+    if (closed) return false;
+    if (typeof intakeId !== 'string' || !INTAKE_ID.test(intakeId)) return false;
+    const pending = pendingWait.get(intakeId);
+    if (!pending) return false;
+    // Claim atomically before the first await so concurrent callers cannot repeat it.
+    pendingWait.delete(intakeId);
+    if (Date.now() - pending.signedAt > WAIT_RECOVERY_TTL_MS) return false;
+    if (intakeToExecution.get(intakeId) !== pending.executionId) return false;
+    const mapped = executionToIntake.get(pending.executionId);
+    if (!mapped || mapped.intakeId !== intakeId) return false;
+    if (resumePaths.get(intakeId) !== pending.resumePath) return false;
+
+    let summary: UpstreamResponse;
+    try {
+      summary = await coreCall('GET', `/intakes/${intakeId}`);
+    } catch {
+      return false;
+    }
+    if (summary.status !== 200) return false;
+    let state: Record<string, any>;
+    try {
+      state = parseJsonObject(summary.text);
+    } catch {
+      return false;
+    }
+    if (state.status !== 'DELIVERY_QUEUED') return false;
+
+    try {
+      await resumeWaiting(pending.executionId, pending.resumePath, pending.value);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
   async function handleDecision(body: Record<string, any>, res: ServerResponse): Promise<void> {
     if (!exactKeys(body, ['intake_id', 'token', 'decision'])) throw new HttpError(400, 'INVALID_REQUEST');
     const intakeId = body.intake_id;
@@ -580,7 +637,28 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     if (isRecord(result.deliveryCommand)) waiting.deliveryCommand = result.deliveryCommand;
     const resumePath = resumePaths.get(intakeId);
     if (!resumePath) throw new HttpError(502, 'RESUME_FAILED');
-    await resumeWaiting(executionId, resumePath, waiting);
+    try {
+      await resumeWaiting(executionId, resumePath, waiting);
+    } catch (error) {
+      const command = waiting.deliveryCommand;
+      if (
+        decision === 'approved' &&
+        error instanceof HttpError &&
+        error.code === 'RESUME_FAILED' &&
+        isRecord(command) &&
+        Number.isSafeInteger(command.timestamp) &&
+        command.timestamp > 0
+      ) {
+        purgePendingWait();
+        pendingWait.set(intakeId, {
+          executionId,
+          resumePath,
+          value: waiting,
+          signedAt: command.timestamp,
+        });
+      }
+      throw error;
+    }
     sendJson(res, 200, { intake_id: intakeId, status: result.status });
   }
 
@@ -747,13 +825,14 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   const address = server.address();
   port = typeof address === 'object' && address ? address.port : 0;
 
-  let closed = false;
   return {
     url: `http://${LOOPBACK}:${port}`,
     core,
+    retryWaiting,
     async close() {
       if (closed) return;
       closed = true;
+      pendingWait.clear();
       const stopped = new Promise<void>((resolve) => server.close(() => resolve()));
       server.closeAllConnections();
       await stopped;

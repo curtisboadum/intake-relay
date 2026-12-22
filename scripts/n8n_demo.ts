@@ -69,6 +69,10 @@ async function checkDelivery(gateway, payload) {
 
   const crmSyncCount = gateway.core.relay.db.prepare('SELECT count(*) AS n FROM crm_sync').get().n;
   assert.equal(crmSyncCount, 1);
+  const inboxCount = gateway.core.relay.db.prepare('SELECT count(*) AS n FROM simulator_inbox').get().n;
+  assert.equal(inboxCount, 1);
+  const counts = { intakes: intakeEventsCount, attempts: countResult.n, crm: crmSyncCount, inbox: inboxCount };
+  console.log('SQLite counts after resubmission', JSON.stringify(counts));
 
   console.log('PASS: approval, Wait, one test delivery, dry-run CRM, duplicate blocked');
 }

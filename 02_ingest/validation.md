@@ -4,7 +4,7 @@
 
 ```ts
 startRelayServer({
-  port?, filename?, secret, signingKey?, allowRealModel?, smokeFailureEventId?,
+  port?, filename?, secret, signingKey?, readKey?, allowRealModel?, smokeFailureEventId?,
   onApproval?, onReplayApproval?, onReceipt?,
 }): Promise<{ url, close, relay }>
 ```
@@ -64,7 +64,7 @@ The relay core passes a fresh approval token through its in-process `onApproval(
 
 ## Internal read surface
 
-All read routes require `Authorization: Bearer <secret.toString('hex')>`, compared in constant time, except `/health`.
+All read routes require `Authorization: Bearer <readKey.toString('hex')>`, compared in constant time, except `/health`. Supply a separate `readKey` buffer of at least 32 bytes when you need access to these routes. The server generates a random read key if you omit it. The read key must differ from the command and approval signing keys.
 
 | Path | Method | Response fields |
 | --- | --- | --- |

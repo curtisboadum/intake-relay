@@ -1,4 +1,4 @@
-// Mutation checker: proves the named tests actually catch three specific faults.
+// Mutation checker: proves the named tests actually catch four specific faults.
 // Each mutant is applied only to a disposable copy of the repository inputs.
 import { spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -30,12 +30,17 @@ const TIMEOUT_MS = 20_000;
 
 const MUTANTS: Mutant[] = [
   {
-    label: 'approval gate forced false',
+    label: 'approval policy forced false',
     file: 'src/state.ts',
     testFile: 'tests/approval.test.ts',
     testName: 'receive issues a token and delivery waits for approval',
     mutate: (source) =>
-      replaceUnique(source, 'if (needsApproval) {', 'if (false) {', 'mutation 1'),
+      replaceUnique(
+        source,
+        "function requiresApproval(lead: Record<string, any>, inferredService = ''): boolean {",
+        "function requiresApproval(lead: Record<string, any>, inferredService = ''): boolean {\n  return false;",
+        'mutation 1',
+      ),
   },
   {
     label: 'idempotency ledger writes disabled',
@@ -62,6 +67,13 @@ const MUTANTS: Mutant[] = [
         'export function recordDeadLetter(db: DatabaseSync, input: DeadLetterInput): number {\n  return 0;',
         'mutation 3',
       ),
+  },
+  {
+    label: 'persisted gate disabled',
+    file: 'src/db.ts',
+    testFile: 'tests/persisted-policy.test.ts',
+    testName: 'stored approval requirement cannot be bypassed with a forged or missing flag',
+    mutate: (source) => replaceUnique(source, 'Number(row.requires_approval) === 1', 'false', 'mutation 4'),
   },
 ];
 

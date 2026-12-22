@@ -1,0 +1,137 @@
+IR-10 release correction CR-06/SR-03 - RED evidence (pre-fix sources, focused)
+Command: node --test tests/persisted-policy.test.ts
+Result: FAIL (expected before the fix)
+
+✖ routine delivery persists requires_approval = 0 (sync) (7.483042ms)
+✔ quote delivery persists requires_approval = 1 and still approves (sync) (2.024208ms)
+✖ routine delivery persists requires_approval = 0 (async) (1.464875ms)
+✔ quote delivery persists requires_approval = 1 and still approves (async) (1.379ms)
+✖ duplicate intake keeps the original requires_approval = 0 (1.39075ms)
+✔ duplicate intake keeps the original requires_approval = 1 (1.319292ms)
+✖ stored approval requirement cannot be bypassed with a forged or missing flag (0.973708ms)
+✔ a stored routine decision allows only the explicit delivery transition (0.994209ms)
+✖ committed async duplicate returns before the counted model stub (1.733041ms)
+✖ committed async identity conflict returns before the counted model stub (1.386792ms)
+✔ concurrent async calls still recheck inside the commit transaction (1.61175ms)
+✔ async intake uses the envelope snapshot taken before the model call (1.127083ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 6
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 140.231959
+
+✖ failing tests:
+
+test at tests/persisted-policy.test.ts:71:3
+✖ routine delivery persists requires_approval = 0 (sync) (7.483042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://<repo>/tests/persisted-policy.test.ts:80:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/persisted-policy.test.ts:71:3
+✖ routine delivery persists requires_approval = 0 (async) (1.464875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://<repo>/tests/persisted-policy.test.ts:80:14)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/persisted-policy.test.ts:108:3
+✖ duplicate intake keeps the original requires_approval = 0 (1.39075ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  1 !== 0
+
+      at TestContext.<anonymous> (file://<repo>/tests/persisted-policy.test.ts:120:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/persisted-policy.test.ts:127:1
+✖ stored approval requirement cannot be bypassed with a forged or missing flag (0.973708ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://<repo>/tests/persisted-policy.test.ts:133:14)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /approval_required/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/persisted-policy.test.ts:201:1
+✖ committed async duplicate returns before the counted model stub (1.733041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/persisted-policy.test.ts:220:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/persisted-policy.test.ts:233:1
+✖ committed async identity conflict returns before the counted model stub (1.386792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  2 !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/persisted-policy.test.ts:253:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+Exit status: 1

@@ -1,0 +1,82 @@
+Read key separation and approval expiry, red
+node --test tests/server.test.ts tests/approval_adversarial.test.ts
+✔ The exact expiry instant is already too late (8.058209ms)
+✔ water-heater-quote-rejection-and-idempotency (3.94075ms)
+✔ Approval is valid one millisecond before the one-hour limit (2.362ms)
+✖ Approval expires at the one-hour limit without queuing delivery (2.085709ms)
+✔ health is unauthenticated and reports test mode (11.718125ms)
+✔ signed intake reaches approval, delivery and dry-run CRM (12.79375ms)
+✔ rejection returns no delivery command and delivery stays guarded (4.334834ms)
+✔ duplicate intake returns the original id and no delivery command (5.621833ms)
+✔ concurrent duplicate intake is idempotent (4.22975ms)
+✔ tampered, malformed and wrongly keyed wrappers are rejected before mutation (2.782875ms)
+✔ expired and future-dated wrappers are rejected (1.807459ms)
+✔ replayed nonce is rejected and survives a server restart (7.780083ms)
+✔ real model stays off without explicit opt-in (6.499ms)
+✔ host, origin, forwarded headers, method and path are enforced (3.686375ms)
+✔ command schemas are exact and bound to the path (3.952208ms)
+✔ internal summaries are authenticated and redacted (3.232959ms)
+✔ metrics count intakes, statuses, duplicates and dead letters (4.758708ms)
+✔ error trigger dead-letters and audits once (3.60875ms)
+✔ replay recovery rotates the lost approval, invalidates the old token and never delivers by itself (5.843292ms)
+✔ replay recovery rejects unsigned, forged, expired and malformed commands without mutation (5.409666ms)
+✔ replay recovery refuses a mismatched intake and a non-workflow dead letter (4.378042ms)
+✔ replay recovery fails closed without an operator callback and rolls back when it throws (5.188959ms)
+✔ smoke failure stores the intake, returns 500 and reports the receipt mapping (3.217125ms)
+✔ email accepts a signed detached body and persists provenance once (47.217417ms)
+✔ email rejects bad digest, bad signature and unsupported attachments before ingestion (3.270208ms)
+✔ oversized requests are bounded (2.729375ms)
+✔ approval and outbox are idempotent (3.383625ms)
+✔ deliver never bypasses state guards (3.002333ms)
+✔ concurrent nonce replay is rejected (2.647542ms)
+✖ GET /metrics rejects command and approval keys and accepts dedicated read key (2.194625ms)
+✔ Intake signed with distinct read key is rejected and count remains zero (2.185875ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 29
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 320.854291
+
+✖ failing tests:
+
+test at tests/approval_adversarial.test.ts:73:1
+✖ Approval expires at the one-hour limit without queuing delivery (2.085709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file://tests/approval_adversarial.test.ts:84:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/server.test.ts:814:1
+✖ GET /metrics rejects command and approval keys and accepts dedicated read key (2.194625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  200 !== 401
+
+      at TestContext.<anonymous> (file://tests/server.test.ts:827:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 401,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

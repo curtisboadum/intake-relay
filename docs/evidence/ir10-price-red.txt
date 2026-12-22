@@ -1,0 +1,379 @@
+IR-10 AV-01 pricing policy - RED evidence (recorded before the fix)
+Command: node --test tests/pricing-policy.test.ts
+Result: FAIL
+
+▶ forward pricing always awaits approval before a quote handoff (sync)
+  ✖ current call-out charges (7.310333ms)
+  ✖ paid bill then boiler swap price (1.623916ms)
+  ✖ plural call-out charges (1.152791ms)
+  ✖ singular service charge (1.172542ms)
+  ✔ replacement boiler cost (2.302667ms)
+  ✔ charge for a callout (1.739375ms)
+  ✔ price for fitting (1.43125ms)
+  ✔ cost of a service (1.4535ms)
+  ✔ standard hourly rate (1.557291ms)
+  ✔ paid bill then charge to replace (1.465833ms)
+  ✔ settled invoice then quote (1.289042ms)
+  ✖ receipt then how much (1.06425ms)
+  ✖ last invoice paid then current charge (0.9425ms)
+✖ forward pricing always awaits approval before a quote handoff (sync) (25.355166ms)
+▶ historical invoice charges stay routine billing (sync)
+  ✔ I queried the cost listed on my last invoice. (1.086375ms)
+  ✔ What did you charge me on that invoice? (1.099291ms)
+  ✔ Can you explain the payment amount on my bill? (1.036208ms)
+  ✔ I was charged twice for the same visit, so I am disputing the payment and want a refund. (1.048417ms)
+  ✔ What was the call-out charge on my previous invoice? (1.065292ms)
+  ✖ How much did the boiler repair cost? (0.983292ms)
+  ✔ I have already paid the invoice for the boiler service. (1.128666ms)
+✖ historical invoice charges stay routine billing (sync) (7.632125ms)
+▶ forward pricing always awaits approval before a quote handoff (async)
+  ✖ current call-out charges (1.065625ms)
+  ✖ paid bill then boiler swap price (0.941167ms)
+  ✖ plural call-out charges (0.94575ms)
+  ✖ singular service charge (0.976458ms)
+  ✔ replacement boiler cost (1.276167ms)
+  ✔ charge for a callout (1.28075ms)
+  ✔ price for fitting (1.545417ms)
+  ✔ cost of a service (1.454833ms)
+  ✔ standard hourly rate (1.347375ms)
+  ✔ paid bill then charge to replace (1.225541ms)
+  ✔ settled invoice then quote (1.247667ms)
+  ✖ receipt then how much (0.880041ms)
+  ✖ last invoice paid then current charge (0.895583ms)
+✖ forward pricing always awaits approval before a quote handoff (async) (15.404833ms)
+▶ historical invoice charges stay routine billing (async)
+  ✔ I queried the cost listed on my last invoice. (1.282583ms)
+  ✔ What did you charge me on that invoice? (1.12175ms)
+  ✔ Can you explain the payment amount on my bill? (1.011042ms)
+  ✔ I was charged twice for the same visit, so I am disputing the payment and want a refund. (0.999958ms)
+  ✔ What was the call-out charge on my previous invoice? (0.956042ms)
+  ✖ How much did the boiler repair cost? (0.950292ms)
+  ✔ I have already paid the invoice for the boiler service. (1.0025ms)
+✖ historical invoice charges stay routine billing (async) (7.640292ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 26
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 178.484583
+
+✖ failing tests:
+
+test at tests/pricing-policy.test.ts:122:15
+✖ current call-out charges (7.310333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:15)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ paid bill then boiler swap price (1.623916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ plural call-out charges (1.152791ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ singular service charge (1.172542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ receipt then how much (1.06425ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ last invoice paid then current charge (0.9425ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:163:15
+✖ How much did the boiler repair cost? (0.983292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'AWAITING_APPROVAL'
+  - 'DELIVERY_QUEUED'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:175:18)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at TestContext.test (node:internal/test_runner/test:400:20)
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:163:15)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'AWAITING_APPROVAL',
+    expected: 'DELIVERY_QUEUED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ current call-out charges (1.065625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ paid bill then boiler swap price (0.941167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ plural call-out charges (0.94575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ singular service charge (0.976458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ receipt then how much (0.880041ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:122:15
+✖ last invoice paid then current charge (0.895583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:135:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:122:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'AWAITING_APPROVAL',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pricing-policy.test.ts:163:15
+✖ How much did the boiler repair cost? (0.950292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'AWAITING_APPROVAL'
+  - 'DELIVERY_QUEUED'
+
+      at TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:175:18)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async TestContext.<anonymous> (<repo>/tests/pricing-policy.test.ts:163:7)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'AWAITING_APPROVAL',
+    expected: 'DELIVERY_QUEUED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

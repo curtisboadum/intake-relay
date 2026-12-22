@@ -5,7 +5,7 @@ import { createHmac, randomBytes, randomUUID, timingSafeEqual } from 'node:crypt
 import { hashHex, nowIso, transaction, transition } from './db.ts';
 import { validateApproval, loadContract } from './contract.ts';
 
-export const APPROVAL_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+export const APPROVAL_TTL_MS = 3_600_000;
 
 function sign(signingKey: Buffer, nonce: string, intakeId: string, expiresAt: string): Buffer {
   return createHmac('sha256', signingKey)

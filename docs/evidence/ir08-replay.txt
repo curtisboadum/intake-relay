@@ -1,3 +1,5 @@
+Historical check of the initial silent export. For the current film see ir08-capture.txt.
+
 1376 OK 8 states with unique titles, real PNGs and full-size links, mouse, keyboard, boundaries and width
 865 OK 8 states with unique titles, real PNGs and full-size links, mouse, keyboard, boundaries and width
 770 OK 8 states with unique titles, real PNGs and full-size links, mouse, keyboard, boundaries and width

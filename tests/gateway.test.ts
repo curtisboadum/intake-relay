@@ -971,3 +971,149 @@ test('status shows timing and counts duplicates for just this enquiry', async (t
   assert.equal(x.json.total_ms, null);
   assert.equal(x.json.approval_wait_ms, null);
 });
+
+test('wait recovery retains one failed Wait and retries the identical signed payload once', async (t) => {
+  const { gateway, n8n } = await setup(t);
+  n8n.waitingStatus = () => 503;
+  const created = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), quotePayload()));
+  assert.equal(created.status, 200, created.text);
+  const id = created.json.intake_id;
+  const token = created.json.approval_token;
+  const intakeCalls = n8n.intakeCalls.length;
+
+  const decided = await apiPost(gateway, '/api/decision', { intake_id: id, token, decision: 'approved' });
+  assert.equal(decided.status, 502);
+  assert.deepEqual(decided.json, { error: 'RESUME_FAILED' });
+  assert.equal(n8n.waitingCalls.length, 1);
+
+  const replay = await apiPost(gateway, '/api/decision', { intake_id: id, token, decision: 'approved' });
+  assert.equal(replay.status, 409);
+  assert.equal(n8n.waitingCalls.length, 1);
+
+  n8n.waitingStatus = () => 200;
+  assert.equal(await gateway.retryWaiting(id), true);
+  assert.equal(n8n.waitingCalls.length, 2);
+  const first = n8n.waitingCalls[0];
+  const second = n8n.waitingCalls[1];
+  assert.equal(second.executionId, first.executionId);
+  assert.equal(second.signed, true);
+  assert.equal(second.bridge, first.bridge);
+  assert.equal(second.raw === first.raw, true);
+  assert.equal(JSON.stringify(second.body) === JSON.stringify(first.body), true);
+  const firstNonce = first.body.deliveryCommand.nonce;
+  assert.equal(typeof firstNonce, 'string');
+  assert.equal(second.body.deliveryCommand.nonce === firstNonce, true);
+
+  assert.equal(await gateway.retryWaiting(id), false);
+  assert.equal(n8n.waitingCalls.length, 2);
+  assert.equal(n8n.intakeCalls.length, intakeCalls);
+  assert.equal(count(gateway, 'SELECT count(*) AS n FROM delivery_attempts'), 0);
+});
+
+test('wait recovery concurrent retries claim only one attempt', async (t) => {
+  const { gateway, n8n } = await setup(t);
+  n8n.waitingStatus = () => 503;
+  const created = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), quotePayload()));
+  const id = created.json.intake_id;
+  const decided = await apiPost(gateway, '/api/decision', {
+    intake_id: id,
+    token: created.json.approval_token,
+    decision: 'approved',
+  });
+  assert.equal(decided.status, 502);
+  assert.equal(n8n.waitingCalls.length, 1);
+
+  n8n.waitingStatus = () => 200;
+  const results = await Promise.all([gateway.retryWaiting(id), gateway.retryWaiting(id)]);
+  assert.deepEqual([...results].sort(), [false, true]);
+  assert.equal(n8n.waitingCalls.length, 2);
+});
+
+test('wait recovery discards a failed batch and never retries it again', async (t) => {
+  const { gateway, n8n } = await setup(t);
+  n8n.waitingStatus = () => 503;
+  const created = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), quotePayload()));
+  const id = created.json.intake_id;
+  const decided = await apiPost(gateway, '/api/decision', {
+    intake_id: id,
+    token: created.json.approval_token,
+    decision: 'approved',
+  });
+  assert.equal(decided.status, 502);
+  assert.equal(n8n.waitingCalls.length, 1);
+
+  assert.equal(await gateway.retryWaiting(id), false);
+  assert.equal(n8n.waitingCalls.length, 2);
+  assert.equal(await gateway.retryWaiting(id), false);
+  assert.equal(n8n.waitingCalls.length, 2);
+});
+
+test('wait recovery leaves nothing after a successful resume or a rejected decision', async (t) => {
+  const { gateway, n8n } = await setup(t);
+  n8n.waitingStatus = () => 200;
+  const approved = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), quotePayload()));
+  const approvedDecision = await apiPost(gateway, '/api/decision', {
+    intake_id: approved.json.intake_id,
+    token: approved.json.approval_token,
+    decision: 'approved',
+  });
+  assert.equal(approvedDecision.status, 200, approvedDecision.text);
+  assert.equal(await gateway.retryWaiting(approved.json.intake_id), false);
+
+  n8n.waitingStatus = () => 503;
+  const rejected = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), quotePayload()));
+  const rejectedDecision = await apiPost(gateway, '/api/decision', {
+    intake_id: rejected.json.intake_id,
+    token: rejected.json.approval_token,
+    decision: 'rejected',
+  });
+  assert.equal(rejectedDecision.status, 502);
+  assert.deepEqual(rejectedDecision.json, { error: 'RESUME_FAILED' });
+  assert.equal(await gateway.retryWaiting(rejected.json.intake_id), false);
+  assert.equal(n8n.waitingCalls.length, 2);
+});
+
+test('wait recovery is safe for expired, stale and unknown ids', async (t) => {
+  const { gateway, n8n } = await setup(t);
+  n8n.waitingStatus = () => 503;
+  const created = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), quotePayload()));
+  const id = created.json.intake_id;
+  const decided = await apiPost(gateway, '/api/decision', {
+    intake_id: id,
+    token: created.json.approval_token,
+    decision: 'approved',
+  });
+  assert.equal(decided.status, 502);
+  assert.equal(n8n.waitingCalls.length, 1);
+
+  assert.equal(await gateway.retryWaiting(`int_${randomUUID()}`), false);
+  assert.equal(await gateway.retryWaiting('not-an-intake'), false);
+  assert.equal(n8n.waitingCalls.length, 1);
+
+  n8n.waitingStatus = () => 200;
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  try {
+    t.mock.timers.tick(120_001);
+    assert.equal(await gateway.retryWaiting(id), false);
+  } finally {
+    t.mock.timers.reset();
+  }
+  assert.equal(n8n.waitingCalls.length, 1);
+
+  n8n.waitingStatus = () => 503;
+  const second = await apiPost(gateway, '/api/enquiries', enquiryBody(randomUUID(), quotePayload()));
+  const secondDecision = await apiPost(gateway, '/api/decision', {
+    intake_id: second.json.intake_id,
+    token: second.json.approval_token,
+    decision: 'approved',
+  });
+  assert.equal(secondDecision.status, 502);
+  const before = n8n.waitingCalls.length;
+  gateway.core.relay.db
+    .prepare("UPDATE intake_events SET status = 'DELIVERED_TEST' WHERE intake_id = ?")
+    .run(second.json.intake_id);
+  n8n.waitingStatus = () => 200;
+  assert.equal(await gateway.retryWaiting(second.json.intake_id), false);
+  assert.equal(n8n.waitingCalls.length, before);
+  assert.equal(count(gateway, 'SELECT count(*) AS n FROM delivery_attempts'), 0);
+});

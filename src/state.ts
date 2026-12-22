@@ -14,6 +14,7 @@ import type { OutboxRuntime } from './outbox.ts';
 import { createDeliverySimulator } from './adapters/delivery_sim.ts';
 import { extractEnquiry, extractWithRules } from './extract.ts';
 import type { ExtractEnquiryResult, ExtractOptions, RulesResult } from './extract.ts';
+import { pricingIntent } from './adapters/rule_extractor.ts';
 import { scoreIntake } from './score.ts';
 
 export { scoreIntake } from './score.ts';
@@ -35,6 +36,14 @@ export interface RelayResult {
   reason_code?: string;
 }
 
+// Evidence for reconciling the latest delivery attempt. `outcome` is a claim,
+// not proof. For an attempt made through the local simulator it is verified
+// against simulator_inbox (outbox_id, intake_id and exact reply) before any
+// state change, and a missing receipt proves not_delivered only for that
+// synchronous local simulator. Injected test transports have no inbox, so
+// their evidence is a trusted-operator attestation, never external provider
+// evidence. Attempts with no persisted transport provenance fail closed and
+// stay DELIVERY_UNKNOWN.
 export interface ReconcileEvidence {
   attempt: number;
   outcome: 'delivered' | 'not_delivered';
@@ -98,20 +107,14 @@ function requiresApproval(lead: Record<string, any>, inferredService = ''): bool
   const message = asString(lead.message);
   const text = `${asString(lead.service_type)} ${inferredService} ${message}`;
 
-  // Risk is separate from routing. A forward-looking request for work, a
-  // draft or a price keeps human review even when the same message mentions
-  // an invoice, bill, receipt or payment.
+  // Risk is separate from routing. The same clause-level pricing policy that
+  // labels the enquiry decides whether a human must see it first, so a bill
+  // already paid can never switch off a new price request.
+  if (pricingIntent(message).prospective) return true;
+
   const workRequest =
     /\b(quote|quotation|estimate|draft)\b/i.test(text) || /\bwater_heater_quote\b/i.test(text);
-  const futurePrice =
-    (/\bhow\s+much\b/i.test(message) && !/\b(?:did|was|were|have|had|paid)\b/i.test(message)) ||
-    /\bhow\s+dear\b/i.test(message) ||
-    /\bwhat\b.{0,30}\b(?:would|do|will|does|can)\b.{0,20}\b(?:charge|cost)\b/i.test(message) ||
-    /\b(?:going|current|typical|standard|hourly|daily)\s+rate\b/i.test(message) ||
-    /\byour\s+(?:rates?|pricing|prices?|fees?)\b/i.test(message) ||
-    /\b(?:ballpark|rough\s+(?:idea|estimate|figure|number|guide))\b/i.test(message) ||
-    /\b(?:fees?|pricing)\b/i.test(message);
-  if (workRequest || futurePrice) return true;
+  if (workRequest) return true;
 
   // A pure billing question is a routine acknowledgement: billing queue, no
   // quote proposal and no approval.
@@ -321,10 +324,33 @@ export function createRelay(options: RelayOptions = {}): Relay {
   const signingKey = options.signingKey ?? randomBytes(32);
   const extract = options.extract ?? defaultExtract;
   const extractOptions: ExtractOptions = options.extractOptions ?? {};
+  // A prior simulator attempt means simulator_inbox was authoritative for it.
+  // If the table is gone, an empty inbox is store loss, not proof of absence.
+  // Refuse to start before the simulator silently recreates the table.
+  if (!options.transport) {
+    const inbox = db
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'simulator_inbox'")
+      .get();
+    const priorSimulatorAttempt = inbox
+      ? undefined
+      : db.prepare("SELECT 1 FROM delivery_attempts WHERE transport_kind = 'simulator' LIMIT 1").get();
+    if (priorSimulatorAttempt) {
+      db.close();
+      throw new Error('simulator_inbox_missing');
+    }
+  }
   const transport = options.transport ?? createDeliverySimulator(db);
   const maxAttempts =
     Number.isInteger(options.maxAttempts) && (options.maxAttempts as number) > 0 ? (options.maxAttempts as number) : 3;
-  const runtime: OutboxRuntime = { db, now, transport, maxAttempts };
+  // Attempt provenance is persisted at claim time. The default transport is
+  // the local simulator; a caller-supplied transport is an injected test one.
+  const runtime: OutboxRuntime = {
+    db,
+    now,
+    transport,
+    maxAttempts,
+    transportKind: options.transport ? 'injected' : 'simulator',
+  };
 
   function blockInvalid(envelope: unknown, rawHash: string, nowMs: number): ReceiveResult {
     const env = isObject(envelope) ? envelope : {};
@@ -377,23 +403,19 @@ export function createRelay(options: RelayOptions = {}): Relay {
     return { intake_id: intakeId, status: 'BLOCKED', duplicate: false, reason_code: 'VALIDATION_FAILED' };
   }
 
-  // Dedupe and ingest inside an existing transaction. Returns a final result
-  // for duplicates, identity conflicts and spam, or the accepted intake id.
-  function ingestValidated(
+  // The single identity lookup used by both the pre-extraction short path and
+  // the authoritative ingest transaction.
+  function matchIdentities(
     envelope: Record<string, any>,
-    lead: Record<string, any>,
-    nowMs: number,
-    spam: boolean,
-  ): IngestOutcome {
-    const email = normalizeEmail(lead.email);
-    const phone = normalizePhone(lead.phone);
+    email: string,
+    phone: string,
+  ): { identifiers: { scope: string; key: string }[]; matched: Set<string> } {
     const identifiers: { scope: string; key: string }[] = [
       { scope: 'event_id', key: hashHex(`event_id:${asString(envelope.event_id)}`) },
       { scope: 'idempotency_key', key: hashHex(`idempotency_key:${asString(envelope.idempotency_key)}`) },
     ];
     if (email) identifiers.push({ scope: 'email', key: hashHex(`email:${email}`) });
     if (phone) identifiers.push({ scope: 'phone', key: hashHex(`phone:${phone}`) });
-    const at = nowIso(nowMs);
 
     const matched = new Set<string>();
     for (const id of identifiers) {
@@ -401,6 +423,23 @@ export function createRelay(options: RelayOptions = {}): Relay {
         .get(id.scope, id.key) as any;
       if (row) matched.add(String(row.intake_id));
     }
+    return { identifiers, matched };
+  }
+
+  // Dedupe and ingest inside an existing transaction. Returns a final result
+  // for duplicates, identity conflicts and spam, or the accepted intake id.
+  function ingestValidated(
+    envelope: Record<string, any>,
+    lead: Record<string, any>,
+    nowMs: number,
+    spam: boolean,
+    needsApproval: boolean,
+  ): IngestOutcome {
+    const email = normalizeEmail(lead.email);
+    const phone = normalizePhone(lead.phone);
+    const { identifiers, matched } = matchIdentities(envelope, email, phone);
+    const at = nowIso(nowMs);
+
     if (matched.size > 1) {
       for (const id of matched) {
         const original = db.prepare('SELECT status FROM intake_events WHERE intake_id = ?').get(id) as any;
@@ -488,7 +527,7 @@ export function createRelay(options: RelayOptions = {}): Relay {
       hashHex(safeJson(envelope)),
       asString(envelope.schema_version) || loadContract().version,
       sanitizeCorrelation(envelope.correlation_id),
-      1,
+      needsApproval ? 1 : 0,
       at,
     );
     insertAudit(db, {
@@ -713,7 +752,7 @@ export function createRelay(options: RelayOptions = {}): Relay {
       const needsApproval = requiresApproval(lead, rules.extraction.service_type);
 
       return transaction(db, (): ReceiveResult => {
-        const ingest = ingestValidated(envelope as Record<string, any>, lead, nowMs, rules.classification === 'SPAM');
+        const ingest = ingestValidated(envelope as Record<string, any>, lead, nowMs, rules.classification === 'SPAM', needsApproval);
         if (ingest.result) return ingest.result;
         const extraction = extractIntake(lead, extract);
         return completeIntake(ingest.intakeId as string, lead, extraction, nowMs, needsApproval);
@@ -735,17 +774,30 @@ export function createRelay(options: RelayOptions = {}): Relay {
 
       if (rules.classification === 'SPAM') {
         const rejected = await transaction(db, () => {
-          const result = ingestValidated(snapshot, lead, receivedAt, true);
+          const result = ingestValidated(snapshot, lead, receivedAt, true, needsApproval);
           if (!result.result) throw new Error('spam_state_missing');
           return result.result;
         });
         return rejected;
       }
+
+      // A committed duplicate or identity conflict is final before any model
+      // work. The same ingest helper produces the audit rows and return value;
+      // the commit transaction below still rechecks for concurrent races.
+      const identity = matchIdentities(snapshot, normalizeEmail(lead.email), normalizePhone(lead.phone));
+      if (identity.matched.size > 0) {
+        return transaction(db, () => {
+          const ingest = ingestValidated(snapshot, lead, receivedAt, false, needsApproval);
+          if (!ingest.result) throw new Error('duplicate_state_missing');
+          return ingest.result;
+        });
+      }
+
       const extracted = await extractEnquiry(lead, extractOptions);
       const extraction = normalizeAsyncExtraction(extracted, rules);
       const completedAt = now();
       return transaction(db, () => {
-        const ingest = ingestValidated(snapshot, lead, receivedAt, rules.classification === 'SPAM');
+        const ingest = ingestValidated(snapshot, lead, receivedAt, rules.classification === 'SPAM', needsApproval);
         if (ingest.result) return ingest.result;
         return completeIntake(ingest.intakeId as string, lead, extraction, completedAt, needsApproval);
       });

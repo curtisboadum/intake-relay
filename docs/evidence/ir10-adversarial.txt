@@ -1,0 +1,22 @@
+22 December 2026 UTC. Ten local prompts through synchronous and asynchronous intake. The ambiguous booking request was observational. All labelled decisions matched.
+rate receive QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+rate receiveAsync QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+parts receive QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+parts receiveAsync QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+book receive QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 observe
+book receiveAsync QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 observe
+deposit receive QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+deposit receiveAsync QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+mixed receive INVOICE_QUERY quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+mixed receiveAsync INVOICE_QUERY quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+historic receive INVOICE_QUERY billing DELIVERY_QUEUED queued 1 transport 1 OK
+historic receiveAsync INVOICE_QUERY billing DELIVERY_QUEUED queued 1 transport 1 OK
+invoice receive INVOICE_QUERY billing DELIVERY_QUEUED queued 1 transport 1 OK
+invoice receiveAsync INVOICE_QUERY billing DELIVERY_QUEUED queued 1 transport 1 OK
+quote receive QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+quote receiveAsync QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+labour receive QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+labour receiveAsync QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+visit receive QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+visit receiveAsync QUOTE_REQUEST quote_approval AWAITING_APPROVAL queued 0 transport 0 OK
+failed 0

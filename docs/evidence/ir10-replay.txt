@@ -1,0 +1,7 @@
+1376 OK 8 states with unique titles, real PNGs and full-size links, mouse, keyboard, boundaries and width
+865 OK 8 states with unique titles, real PNGs and full-size links, mouse, keyboard, boundaries and width
+770 OK 8 states with unique titles, real PNGs and full-size links, mouse, keyboard, boundaries and width
+390 OK 8 states with unique titles, real PNGs and full-size links, mouse, keyboard, boundaries and width
+320 OK 8 states with unique titles, real PNGs and full-size links, mouse, keyboard, boundaries and width
+Video plays and seeks to 65s. 1760x990, duration 67.24s, controls present.
+PASS. One tab, no third-party requests, page errors or bad responses.

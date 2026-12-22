@@ -17,6 +17,10 @@ export interface OutboxRuntime {
   now: () => number;
   transport: (job: any) => unknown;
   maxAttempts: number;
+  // Recorded on every attempt. Reconciliation reads the persisted value, never
+  // this live setting, so reopening with another transport cannot change how an
+  // earlier attempt is verified.
+  transportKind: 'simulator' | 'injected';
 }
 
 const BASE_BACKOFF_MS = 60_000;
@@ -199,9 +203,9 @@ export function deliverOutbox(rt: OutboxRuntime, intakeId: string): OutboxOutcom
     const createdAt = nowIso(nowMs);
     db.prepare(
       `INSERT INTO delivery_attempts
-       (attempt_id, outbox_id, mode, status, response_code, response_hash, error_code, created_at, created_at_ms, attempt_number, owner_pid)
-       VALUES (?, ?, ?, 'in_flight', NULL, NULL, NULL, ?, ?, ?, ?)`,
-    ).run(attemptId, outbox.outbox_id, outbox.mode, createdAt, nowMs, attemptNumber, process.pid);
+       (attempt_id, outbox_id, mode, status, response_code, response_hash, error_code, created_at, created_at_ms, attempt_number, owner_pid, transport_kind)
+       VALUES (?, ?, ?, 'in_flight', NULL, NULL, NULL, ?, ?, ?, ?, ?)`,
+    ).run(attemptId, outbox.outbox_id, outbox.mode, createdAt, nowMs, attemptNumber, process.pid, rt.transportKind);
     const update = db.prepare(
       `UPDATE outbox SET status = 'IN_FLIGHT', attempt_count = ?, next_attempt_at = NULL, updated_at = ?
        WHERE outbox_id = ? AND status IN ('QUEUED','RETRY_WAIT') AND attempt_count = ?`,
@@ -379,6 +383,57 @@ export interface EvidenceInput {
   observed_at: number;
 }
 
+// Reconcile evidence is a claim, not proof. For an attempt made through the
+// local simulator, simulator_inbox is authoritative and must agree on
+// outbox_id, intake_id and the exact reply before any state changes. Injected
+// test transports have no inbox; their evidence is a trusted-operator
+// attestation, explicitly not external provider evidence. A legacy attempt
+// with no persisted provenance fails closed.
+function destinationProof(
+  db: DatabaseSync,
+  intakeId: string,
+  outbox: any,
+  attempt: any,
+  evidence: EvidenceInput,
+): { ok: true } | { ok: false; reason_code: string } {
+  if (attempt.transport_kind === 'injected') return { ok: true };
+  if (attempt.transport_kind !== 'simulator') {
+    return { ok: false, reason_code: 'DESTINATION_PROVENANCE_UNKNOWN' };
+  }
+
+  let receipt: any;
+  try {
+    receipt = db.prepare('SELECT intake_id, reply FROM simulator_inbox WHERE outbox_id = ?').get(outbox.outbox_id);
+  } catch {
+    return { ok: false, reason_code: 'DESTINATION_INBOX_UNAVAILABLE' };
+  }
+
+  let expectedReply: unknown;
+  try {
+    expectedReply = JSON.parse(outbox.payload_json)?.reply;
+  } catch {
+    expectedReply = undefined;
+  }
+
+  if (!receipt) {
+    // The simulator is synchronous and local: an attempt through it that left
+    // no key proves nothing was delivered. This inference never applies to
+    // another adapter.
+    if (evidence.outcome === 'not_delivered' && typeof expectedReply === 'string') return { ok: true };
+    return { ok: false, reason_code: 'DESTINATION_PROOF_MISSING' };
+  }
+  if (typeof receipt.intake_id !== 'string' || typeof receipt.reply !== 'string') {
+    return { ok: false, reason_code: 'DESTINATION_INBOX_CORRUPT' };
+  }
+  if (receipt.intake_id !== intakeId || typeof expectedReply !== 'string' || receipt.reply !== expectedReply) {
+    return { ok: false, reason_code: 'DESTINATION_PROOF_MISMATCH' };
+  }
+  if (evidence.outcome === 'not_delivered') {
+    return { ok: false, reason_code: 'DESTINATION_RECEIPT_CONFLICT' };
+  }
+  return { ok: true };
+}
+
 export function reconcileOutbox(rt: OutboxRuntime, intakeId: string, evidence: EvidenceInput): OutboxOutcome {
   const db = rt.db;
   return transaction(db, () => {
@@ -414,6 +469,11 @@ export function reconcileOutbox(rt: OutboxRuntime, intakeId: string, evidence: E
     const nowMs = rt.now();
     if (evidence.observed_at > nowMs || evidence.observed_at < Number(latest.created_at_ms)) {
       return { ok: false, status: 'DELIVERY_UNKNOWN', attempts, reason_code: 'EVIDENCE_NOT_FRESH' };
+    }
+
+    const proof = destinationProof(db, intakeId, outbox, latest, evidence);
+    if (!proof.ok) {
+      return { ok: false, status: 'DELIVERY_UNKNOWN', attempts, reason_code: proof.reason_code };
     }
 
     const at = nowIso(nowMs);

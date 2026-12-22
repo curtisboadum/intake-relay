@@ -123,6 +123,13 @@
         margin-bottom: 2rem;
       }
 
+      .note {
+        font-size: 0.85rem;
+        color: #555;
+        max-width: 60ch;
+        margin: -1rem 0 1.5rem;
+      }
+
       article.viewer {
         display: flex;
         gap: 0;
@@ -268,6 +275,38 @@
         width: 100%;
         margin-top: 1rem;
         border-radius: 4px;
+      }
+
+      .film {
+        margin-top: 0;
+        margin-bottom: 2rem;
+        border-top: 0;
+        padding-top: 0;
+      }
+
+      .film summary {
+        display: block;
+        width: 100%;
+        padding: 0.9rem 1.25rem;
+        border-radius: 4px;
+        background-color: #113d34;
+        color: #ffffff;
+        text-align: center;
+      }
+
+      .film summary:hover {
+        background-color: #225a47;
+      }
+
+      .film summary:focus-visible {
+        outline: 3px solid #bf582c;
+        outline-offset: 2px;
+      }
+
+      .film-note {
+        margin-top: 0.75rem;
+        font-size: 0.8rem;
+        color: #555;
       }
 
       footer {
@@ -449,6 +488,19 @@
         }
       }
       @media (max-width: 410px) {
+        header {
+          padding-left: 1rem;
+          padding-right: 1rem;
+        }
+        nav {
+          gap: 0.55rem;
+          font-size: 0.68rem;
+          letter-spacing: 0.02em;
+          max-width: 100%;
+        }
+        nav a {
+          white-space: nowrap;
+        }
         .rail h2 {
           font-size: 1.5rem;
         }
@@ -468,18 +520,27 @@
       <nav>
         <a href="metrics.html">Timing report</a>
         <a href="demo.md">Demo script</a>
-        <a href="media/demo.mp4">Video</a>
+        <a href="engineering.html">Workflow map</a>
       </nav>
     </header>
     <main>
       <section class="intro">
         <div class="eyebrow">Alder &amp; Pine Home Services · Synthetic data</div>
         <h1>One enquiry, one reply.</h1>
-        <p class="dek">
-          Recorded replay of a synthetic enquiry. This session has no live backend and no customer was
-          contacted.
-        </p>
+        <p class="dek">Jordan asks for a replacement water heater. Follow his quote request through approval, test delivery and a duplicate submission.</p>
+        <p class="note">Recorded replay with scripted approval. There is no live backend and no message leaves this page.</p>
       </section>
+      <details class="film">
+        <summary>Watch the workflow · 67 seconds</summary>
+        <div class="video-container">
+          <video controls playsinline aria-label="Intake Relay with narration and visible captions" preload="none" poster="media/cover.png">
+            <source src="media/demo.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
+        </div>
+        <p class="film-note">The closing figures come from a separate n8n run. Step eight below shows how conflicting contact details stop the workflow.</p>
+        <p><a href="media/transcript.txt">Read transcript</a> · <a download href="media/captions.vtt">Download captions</a></p>
+      </details>
       <article class="viewer">
         <a id="full" href="media/screenshots/01-enquiry.png" title="Open full-size screenshot">
           <img
@@ -500,19 +561,9 @@
             <button id="prev" aria-label="Previous step">&larr; Previous</button>
             <button id="next" aria-label="Next step">Next &rarr;</button>
           </div>
-          <small class="hint">Use the left and right arrow keys to change steps.</small>
+          <small class="hint">Use the left and right arrow keys to change steps outside the video.</small>
         </section>
       </article>
-      <details>
-        <summary>Watch the recorded run</summary>
-        <div class="video-container">
-          <video controls preload="none" poster="media/screenshots/03-score.png">
-            <source src="media/demo.mp4" type="video/mp4" />
-            Your browser does not support the video tag.
-          </video>
-        </div>
-        <p><a href="media/transcript.txt">Read transcript</a></p>
-      </details>
     </main>
     <footer>
       <a href="media/transcript.txt">Transcript</a>
@@ -610,15 +661,20 @@
 
       document.addEventListener('keydown', (e) => {
         if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
-        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-          const target = document.activeElement;
-          if (target.tagName !== 'VIDEO') {
-            e.preventDefault();
-            show(e.key === 'ArrowLeft' ? current - 1 : current + 1);
-          }
-        }
+        if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+        const active = document.activeElement;
+        const isControl =
+          active instanceof Element &&
+          active.closest('video, summary, .film button, a[href], input, select, textarea, [contenteditable="true"]');
+        if (isControl) return;
+        e.preventDefault();
+        show(e.key === 'ArrowLeft' ? current - 1 : current + 1);
       });
 
+      const film = document.querySelector('details.film');
+      film.addEventListener('toggle', () => {
+        if (!film.open) film.querySelector('video').pause();
+      });
       show(0);
     </script>
   </body>

@@ -61,9 +61,9 @@ The nonce is retained until `timestamp + 300000` milliseconds. Protection theref
 
 ## Approval tokens
 
-`src/approval.ts` issues tokens in the form `v1.<nonce>.<signature>`. The signature is an HMAC with the relay signing key over `` `v1:${nonce}:${intakeId}:${expiresAt}` ``. The token is bound to one intake and one expiry time. The lifetime is seven days.
+`src/approval.ts` issues tokens in the form `v1.<nonce>.<signature>`. The signature is an HMAC with the relay signing key over `` `v1:${nonce}:${intakeId}:${expiresAt}` ``. The token is bound to one intake and one expiry time. The lifetime is one hour and the exact expiry instant is already too late. The gateway uses a separate random 32-byte read key. `startRelayServer` refuses a read key equal to the command secret or the approval signing key. A read credential cannot sign a command or approve a draft.
 
-Only `hashHex(token)` is stored in `approvals.token_hash`. Verification recomputes the signature and compares both the signature and the stored hash in constant time. Consumption is a transactional `UPDATE` guarded by `status = 'pending'`, so a token works once. Expired, forged, reused and wrong-intake tokens are refused with no state change.
+Only `hashHex(token)` is stored in `approvals.token_hash`. Verification recomputes the signature and compares both the signature and the stored hash in constant time. Consumption is a transactional `UPDATE` guarded by `status = 'pending'`, so a token works once, including for a rejection. Expired, forged, reused and wrong-intake tokens are refused with no state change.
 
 Tokens are never returned by the relay HTTP API. The private `onApproval` callback receives a new token, and the gateway keeps it in memory for one browser response only.
 
@@ -108,7 +108,7 @@ A delivery attempt is claimed transactionally with an attempt row and the owning
 - If the owner is gone or the attempt is legacy without an owner, the intake and outbox move to `DELIVERY_UNKNOWN`, the attempt is marked `unknown` with `CLAIM_RECOVERY`, and no second send occurs.
 - An uncertain liveness check is treated as possibly alive. Only signal 0 is used and no other process signal is sent.
 
-A timeout is never proof that a send did not happen. A retry requires reconciliation evidence for the latest attempt. `05_exceptions/retry_policy.md` documents the full policy.
+A timeout is never proof that a send did not happen. A retry requires reconciliation evidence for the latest attempt. Reconciliation reads the attempt's stored transport kind. For a simulator attempt the local inbox receipt must agree on outbox, intake and reply before a `delivered` claim is accepted. A present receipt blocks a `not_delivered` claim. An injected test transport has no inbox, so its evidence is a trusted-operator attestation. A missing inbox is reported as unavailable and a legacy attempt without provenance fails closed. `05_exceptions/retry_policy.md` documents the full policy.
 
 CRM sync writes a durable `crm_sync` claim before its first await. Re-entry with a pending or partial claim returns `UNKNOWN` and does not post again.
 
@@ -120,7 +120,7 @@ The signed localhost connector treats HTTP 409 as `CONFLICT` and does not send t
 
 ## Known limits
 
-- This is a single-host, loopback-only design. The in-memory token, receipt and Wait mappings do not survive a gateway restart.
+- This is a single-host, loopback-only design. The in-memory token, receipt, Wait and pending Wait recovery mappings do not survive a gateway restart.
 - There is no encryption at rest. SQLite files, WAL files, backups and any copied database are in scope for data protection.
 - Test mode is the only delivery mode. The simulator and dry-run CRM are not vendor integrations.
 - n8n is third-party software pinned to 2.50.17 for local smoke checks. Its own security posture is outside this repository.
@@ -141,3 +141,5 @@ The SQLite connection enables recursive triggers so attempts to change an `audit
 ## Distribution
 
 The [MIT licence](../LICENSE) applies to original code and authored workflow JSON. The n8n runtime is separate and has its own Sustainable Use License. The bundled fonts use the SIL Open Font License. See the notices for [Fraunces](media/fonts/fraunces-OFL.txt) and [Public Sans](media/fonts/public-sans-OFL.txt).
+
+The walkthrough includes my AI-cloned narration. The code licence does not grant rights to reproduce or reuse my voice. The chapter symbols use Lucide 0.542.0. See the [Lucide and Feather notices](media/lucide-LICENSE.txt).

@@ -1,3 +1,5 @@
+Historical check of the initial silent export. For the current film see ir08-capture.txt.
+
 Documentation check, 21 December 2026 UTC
 
 The opening walkthrough is for an operator. The proof table, contracts and recovery instructions are for engineering review.
