@@ -39,11 +39,18 @@ A pilot-ready v2.0 for one synthetic business and one authenticated operator: pu
 - [x] IR-11 domain, invariants and migration: 9/9 tests green; additive v1 migration is read-only archive with no deliveries.
 - [x] IR-12 local staff auth and inbox: scrypt verifier, hashed server sessions, CSRF, lockout; protected list/detail/actions; 4 auth + 5 HTTP tests green.
 - [ ] IR-13 customer form, browser tests and accessibility: shared validation and 8/8 Playwright desktop/mobile + axe checks green; CI wiring and remaining negative tests pending.
-- [ ] IR-14 frozen AI evaluation.
+- [x] IR-14 frozen AI evaluation: 70 cases frozen; rules-first decision. qwen3:4b improved present fields by 0.76pp vs +10pp required, filled 59/148 null cells vs 2 rules, unsafe errors 6 vs 3. No model in runtime.
 - [x] IR-15 operations and security: request-log redaction, metric timings, encrypted backup/restore, dry-run retention, 120-request load smoke and synthetic HTTP journey recorded. At-rest remains unverified without a host.
 - [x] IR-16 Tier B status recorded as blocked: no host, HTTPS route, provider credentials, test mailbox or deploy/send approval supplied. No live step attempted.
-- [ ] IR-17 front door, independent reviews and gate.
+- [x] IR-17 front door, reviews and gate: README/guides humanizer pass; six screenshots; code/security final PASS (0 B/H/M/L); QA/claims PASS (0 High/Medium; stale count fixed); clean clone b7eaf24 passed 819 Node tests, 10 Playwright runs and 4/4 mutations. No release published; owner approval not supplied.
+
+## Candidate state
+
+- Candidate commit: `b7eaf24c57ad52971207f363bafc7bd727083680` (branch `feat/intake-relay-v2`).
+- Tier A gate passed. Tier B is blocked because no host, HTTPS route, provider credentials, test mailbox or deploy/send approval was supplied.
+- No push, tag, release or public deployment was performed.
+- Programme files record the candidate as ready for owner review. FD-02 remains deferred.
 
 ## Next action
 
-Complete the frozen AI evaluation, commit the Tier A candidate, run independent code/security and QA/claims reviews, disposition findings, rerun clean-clone checks and update the programme gate.
+Owner decision only: supply Tier B access or approve publication of the verified v2.0 candidate. No further code work starts until that decision.
