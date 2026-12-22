@@ -6,7 +6,7 @@ A pilot-ready v2.0 for one synthetic business and one authenticated operator: pu
 
 ## Working boundary
 
-- Worktree: `/Users/curtis/Code/intake-relay-v2`
+- Worktree: `$HOME/Code/intake-relay-v2`
 - Branch: `feat/intake-relay-v2`, based on `4309c2a64b44b5a8e958875658d4126e6825084b` (v1.1.0).
 - `main`, published tags and releases are untouched.
 - One project only. FD-02 and all other portfolio projects are deferred.
@@ -40,10 +40,10 @@ A pilot-ready v2.0 for one synthetic business and one authenticated operator: pu
 - [x] IR-12 local staff auth and inbox: scrypt verifier, hashed server sessions, CSRF, lockout; protected list/detail/actions; 4 auth + 5 HTTP tests green.
 - [ ] IR-13 customer form, browser tests and accessibility: shared validation and 8/8 Playwright desktop/mobile + axe checks green; CI wiring and remaining negative tests pending.
 - [ ] IR-14 frozen AI evaluation.
-- [ ] IR-15 operations and security evidence.
-- [ ] IR-16 Tier B staging or exact blocker.
+- [x] IR-15 operations and security: request-log redaction, metric timings, encrypted backup/restore, dry-run retention, 120-request load smoke and synthetic HTTP journey recorded. At-rest remains unverified without a host.
+- [x] IR-16 Tier B status recorded as blocked: no host, HTTPS route, provider credentials, test mailbox or deploy/send approval supplied. No live step attempted.
 - [ ] IR-17 front door, independent reviews and gate.
 
 ## Next action
 
-Harden failure paths (uncertain delivery, rate limit, auth expiry), wire browser checks into CI/verify without breaking offline Node-only verification, then run the frozen AI evaluation and operations evidence.
+Complete the frozen AI evaluation, commit the Tier A candidate, run independent code/security and QA/claims reviews, disposition findings, rerun clean-clone checks and update the programme gate.

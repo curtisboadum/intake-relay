@@ -60,3 +60,14 @@ office-form:
 office-check:
 	@: "$${DATA_DIR:?DATA_DIR is required, export it or pass it to make}"
 	@node scripts/office-storage.ts check "$$DATA_DIR"
+
+.PHONY: verify-browser v2-load-smoke
+verify-browser:
+	npx playwright test --config=playwright.config.ts
+
+v2-load-smoke:
+	node scripts/load_smoke.ts --requests 120 --concurrency 12
+
+.PHONY: v2-demo
+v2-demo:
+	bash scripts/demo_v2.sh

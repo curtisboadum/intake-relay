@@ -1,0 +1,36 @@
+✔ staff passwords use a salted scrypt verifier and never compare plaintext directly (98.502833ms)
+✔ sessions are stored hashed, expire, rotate CSRF and are revoked on logout (45.170084ms)
+✔ repeated wrong staff passwords lock the single operator window even against a later correct password (156.378125ms)
+✔ staff auth refuses missing or malformed verifier configuration (0.393708ms)
+✔ a repeat customer with a new request keeps one contact and opens a new job (7.404833ms)
+✔ the same request id and unchanged content replay the original job and never resend (5.729ms)
+✔ reusing an old request id with changed content returns a conflict and changes nothing (5.241667ms)
+✔ a materially identical new request inside the window returns the original job and records the block (4.0325ms)
+✔ the same request after the window opens a new job for a legitimate repeat (4.00325ms)
+✔ identifiers matching different contacts stop for operator resolution rather than merging people (3.424084ms)
+✔ approval is idempotent, reject queues nothing, and capture delivery is recorded once (4.371041ms)
+✔ a job cannot close before its approved delivery is terminal and appointments belong to the job (4.046792ms)
+✔ v1 migration is additive, idempotent, preserves every stored intake and creates no delivery work (3.59475ms)
+✔ a transport timeout is uncertain, is never auto-resent, and needs explicit reconciliation (3.5485ms)
+✔ metrics report persisted timings, duplicate blocks and delivery outcomes without customer fields (10.799042ms)
+✔ encrypted backup decrypts to an intact database, refuses overwrite and does not contain plaintext customer fields (7.165458ms)
+✔ retention dry-run reports candidates and apply removes only eligible closed work and orphaned contacts (6.604708ms)
+✔ unauthenticated staff routes reveal no jobs and login sets a hardened session cookie (73.975333ms)
+✔ valid login reaches the protected job list and a mutation without CSRF is rejected (55.814375ms)
+✔ the protected approval form queues and records one capture delivery, then the job closes (55.162708ms)
+✔ customer endpoint returns field errors and handles created, replay and conflict with the same request id (30.136584ms)
+✔ the customer form, shared validation module and static assets are served without authentication (27.464291ms)
+✔ structured request logs contain no customer fields, credentials, cookies or raw job ids (63.303458ms)
+✔ intake rate limit returns 429 with Retry-After and oversized JSON is rejected (27.321583ms)
+✔ oversized JSON bodies are rejected before parsing (25.538375ms)
+✔ shared validation normalizes supported emails and UK/international phones deterministically (0.672917ms)
+✔ one enquiry validator returns field-level errors and normalized values (0.370583ms)
+✔ capture mode applies the same reserved-test-domain rule on the client and server (0.114708ms)
+ℹ tests 28
+ℹ suites 0
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 493.724292

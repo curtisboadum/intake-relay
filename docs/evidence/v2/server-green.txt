@@ -1,13 +1,16 @@
-✔ unauthenticated staff routes reveal no jobs and login sets a hardened session cookie (69.478208ms)
-✔ valid login reaches the protected job list and a mutation without CSRF is rejected (55.576125ms)
-✔ the protected approval form queues and records one capture delivery, then the job closes (54.087792ms)
-✔ customer endpoint returns field errors and handles created, replay and conflict with the same request id (29.686542ms)
-✔ the customer form, shared validation module and static assets are served without authentication (27.482834ms)
-ℹ tests 5
+✔ unauthenticated staff routes reveal no jobs and login sets a hardened session cookie (66.224833ms)
+✔ valid login reaches the protected job list and a mutation without CSRF is rejected (52.457208ms)
+✔ the protected approval form queues and records one capture delivery, then the job closes (51.871875ms)
+✔ customer endpoint returns field errors and handles created, replay and conflict with the same request id (28.4015ms)
+✔ the customer form, shared validation module and static assets are served without authentication (26.063417ms)
+✔ structured request logs contain no customer fields, credentials, cookies or raw job ids (60.30025ms)
+✔ intake rate limit returns 429 with Retry-After and oversized JSON is rejected (28.561792ms)
+✔ oversized JSON bodies are rejected before parsing (25.963917ms)
+ℹ tests 8
 ℹ suites 0
-ℹ pass 5
+ℹ pass 8
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 355.321792
+ℹ duration_ms 453.395833

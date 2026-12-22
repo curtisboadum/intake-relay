@@ -94,7 +94,7 @@ ${notice}
   </div>
 </form>
 </main>
-<script type="module" src="/assets/form.js"></script>`);
+<script type="module" src="/assets/form.js"></script>`, { noIndex: input.mode === 'staging' });
 }
 
 export function renderLogin(input: { csrfToken: string; error?: string; locked?: boolean }): string {
@@ -115,7 +115,7 @@ ${input.error ? `<div class="notice notice-error" role="alert">${escapeHtml(inpu
   </div>
 </form>
 </div>
-</main>`);
+</main>`, { noIndex: true });
 }
 
 function statusLabel(status: string): string {
@@ -138,7 +138,7 @@ export function renderJobs(input: { business: PilotBusiness; jobs: any[]; csrfTo
 <main id="main" class="wrap wide">
 <div class="section-head"><div><h2>Jobs</h2><p class="lede">Customer requests stay separate even when the same person writes again.</p></div></div>
 <div class="table-wrap" role="region" aria-label="Jobs table" tabindex="0"><table><thead><tr><th scope="col">Customer and request</th><th scope="col">Job</th><th scope="col">Delivery</th><th scope="col">Received</th></tr></thead><tbody>${rows}</tbody></table></div>
-</main>`);
+</main>`, { noIndex: true });
 }
 
 function actionForm(action: string, csrf: string, label: string, className: string, extra = ''): string {
@@ -229,7 +229,7 @@ ${reviewActions}
 </div>
 ${closeAction}
 <section class="panel"><h2>Audit trail</h2><ol class="audit-list">${events || '<li>No events.</li>'}</ol></section>
-</main>`);
+</main>`, { noIndex: true });
 }
 
 export function renderSimple(title: string, message: string): string {

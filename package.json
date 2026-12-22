@@ -2,6 +2,7 @@
   "name": "intake-relay",
   "version": "2.0.0-rc.1",
   "private": true,
+  "type": "module",
   "description": "Local-first enquiry intake with a v2 operator inbox and browser checks",
   "license": "MIT",
   "engines": {

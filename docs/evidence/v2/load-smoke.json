@@ -1,0 +1,29 @@
+{
+  "generatedAt": "2026-12-22T16:48:47.170Z",
+  "synthetic": true,
+  "requests": 120,
+  "concurrency": 12,
+  "statuses": {
+    "201": 120
+  },
+  "jobsCreated": 120,
+  "elapsedMs": 76.83,
+  "requestsPerSecond": 1561.92,
+  "latencyMs": {
+    "min": 3.67,
+    "p50": 5.26,
+    "p95": 19.9,
+    "p99": 27.92,
+    "max": 30.53
+  },
+  "databaseBytes": 458752,
+  "environment": {
+    "node": "v26.13.1",
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M4 Pro",
+    "logicalCpus": 14,
+    "totalMemBytes": 25769803776
+  },
+  "limits": "One local machine and one synthetic run. No SLA, hosted capacity or real-customer claim."
+}

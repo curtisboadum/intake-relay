@@ -12,6 +12,9 @@ import { startPilotServer } from '../src/v2/server.ts';
 import {
   initPilotWorkspace, loadPilotWorkspace, type WorkspaceMode,
 } from '../src/v2/workspace.ts';
+import {
+  encryptBackup, restoreBackup, parseBackupKey, runRetention,
+} from '../src/v2/operations.ts';
 
 function usage(): never {
   console.error(`Usage:
@@ -20,6 +23,9 @@ function usage(): never {
   pilot.ts serve ABS_DIR [--mode local-capture|staging] [--port N] [--host 127.0.0.1] [--env FILE]
   pilot.ts migrate-v1 ABS_DIR --apply
   pilot.ts stats ABS_DIR
+  pilot.ts backup ABS_DIR --out ABS_FILE --env ENV_FILE
+  pilot.ts restore ABS_FILE --out NEW_DB --env ENV_FILE
+  pilot.ts retention ABS_DIR [--apply] [--closed-days N] [--rejected-days N]
 
 Secrets are read only from the environment or a mode-0600 env file. Never pass them as arguments.`);
   process.exit(2);
@@ -85,6 +91,41 @@ async function main(): Promise<void> {
     } finally { db.close(); }
     return;
   }
+  if (command === 'backup') {
+    const dir = absArg(args[0]);
+    loadEnv(option(args, '--env') ? resolve(option(args, '--env')!) : undefined);
+    const out = absArg(option(args, '--out'));
+    const key = parseBackupKey(process.env.PILOT_BACKUP_KEY ?? '');
+    const workspace = loadPilotWorkspace(dir);
+    const db = openPilotDatabase(workspace.dbPath);
+    try {
+      const result = encryptBackup({ db, outPath: out, key });
+      console.log(JSON.stringify({ ok: true, ...result }));
+    } finally { db.close(); }
+    return;
+  }
+  if (command === 'restore') {
+    const input = absArg(args[0]);
+    loadEnv(option(args, '--env') ? resolve(option(args, '--env')!) : undefined);
+    const out = absArg(option(args, '--out'));
+    const key = parseBackupKey(process.env.PILOT_BACKUP_KEY ?? '');
+    const result = restoreBackup({ inPath: input, outPath: out, key });
+    console.log(JSON.stringify({ ok: true, restored: out, ...result, workerStarted: false }));
+    return;
+  }
+  if (command === 'retention') {
+    const workspace = loadPilotWorkspace(absArg(args[0]));
+    const db = openPilotDatabase(workspace.dbPath);
+    try {
+      const closedDays = Number(option(args, '--closed-days') ?? 365);
+      const rejectedDays = Number(option(args, '--rejected-days') ?? 180);
+      const result = runRetention(db, {
+        apply: args.includes('--apply'), closedDays, rejectedDays, captureDir: join(workspace.dir, 'capture'),
+      });
+      console.log(JSON.stringify({ ok: true, ...result }));
+    } finally { db.close(); }
+    return;
+  }
   if (command === 'serve') {
     const dir = absArg(args[0]);
     loadEnv(option(args, '--env') ? resolve(option(args, '--env')!) : undefined);
@@ -106,7 +147,7 @@ async function main(): Promise<void> {
     const running = await startPilotServer({
       service, auth, business: workspace.business, mode: 'local-capture',
       host: option(args, '--host') ?? '127.0.0.1', port, cookieSecure: false, trustProxy: false,
-      acceptTestEmailsOnly: true,
+      acceptTestEmailsOnly: true, log: (line: string) => console.log(line),
     });
     const timer = setInterval(() => service.runDueDeliveries(), 1000);
     timer.unref();

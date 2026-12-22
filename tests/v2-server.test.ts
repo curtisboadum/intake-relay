@@ -23,7 +23,7 @@ const good = {
   contactPreference: 'email',
 };
 
-async function setup() {
+async function setup(log?: (line: string) => void, options: Record<string, unknown> = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'intake-relay-v2-server-'));
   const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
   ensureAuthTables(db);
@@ -31,7 +31,7 @@ async function setup() {
   const auth = createStaffAuth({ db, passwordHash: hashPassword('a long staff passphrase') });
   const running = await startPilotServer({
     service, auth, business, mode: 'local-capture', port: 0, host: '127.0.0.1',
-    cookieSecure: false, trustProxy: false,
+    cookieSecure: false, trustProxy: false, ...(log ? { log } : {}), ...options,
   });
   return { dir, db, service, running, base: running.url, close: async () => { await running.close(); db.close(); rmSync(dir, { recursive: true, force: true }); } };
 }
@@ -193,5 +193,62 @@ test('the customer form, shared validation module and static assets are served w
     assert.match(await validation.text(), /export function validateEnquiry/);
     const traversal = await fetch(s.base + '/assets/..%2F..%2Fpackage.json');
     assert.equal(traversal.status, 404);
+  } finally { await s.close(); }
+});
+
+test('structured request logs contain no customer fields, credentials, cookies or raw job ids', async () => {
+  const lines: string[] = [];
+  const s = await setup((line) => lines.push(line));
+  try {
+    const res = await fetch(s.base + '/api/enquiries', {
+      method: 'POST', headers: { 'content-type': 'application/json', cookie: 'ir_staff_session=should-not-appear' }, body: JSON.stringify(good),
+    });
+    assert.equal(res.status, 201);
+    const cookie = await login(s.base);
+    const jobId = s.service.listJobs()[0].id;
+    await fetch(s.base + `/staff/jobs/${jobId}`, { headers: { cookie } });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    assert.ok(lines.length >= 3);
+    const joined = lines.join('\n');
+    for (const line of lines) {
+      const parsed = JSON.parse(line);
+      assert.equal(parsed.event, 'http.request');
+      assert.ok(['method', 'route', 'status', 'durationMs', 'ts'].every((key) => key in parsed));
+    }
+    for (const secret of ['Jordan', 'jordan.miles@example.test', '07700900101', 'leak under', 'should-not-appear', 'a long staff passphrase', jobId]) {
+      assert.equal(joined.includes(secret), false, `log leaked ${secret}`);
+    }
+    assert.match(joined, /"route":"\/staff\/jobs\/:job"/);
+  } finally { await s.close(); }
+});
+
+test('intake rate limit returns 429 with Retry-After and oversized JSON is rejected', async () => {
+  const s = await setup(undefined, { intakeLimit: 2, intakeWindowMs: 60_000 });
+  try {
+    for (let i = 0; i < 2; i++) {
+      const res = await fetch(s.base + '/api/enquiries', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ ...good, requestId: `req-000000000000000${i + 1}`, email: `rate${i}@example.test`, phone: `+44770090020${i}`, message: `A distinct rate-limit enquiry number ${i} from the same script.` }),
+      });
+      assert.equal(res.status, 201);
+    }
+    const limited = await fetch(s.base + '/api/enquiries', {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ ...good, requestId: 'req-0000000000000003', email: 'rate3@example.test', phone: '+447700900203', message: 'A third distinct enquiry that should be rate limited before storage.' }),
+    });
+    assert.equal(limited.status, 429);
+    assert.ok(Number(limited.headers.get('retry-after')) >= 1);
+    assert.equal(s.service.listJobs().length, 2);
+  } finally { await s.close(); }
+});
+
+test('oversized JSON bodies are rejected before parsing', async () => {
+  const s = await setup();
+  try {
+    const oversized = await fetch(s.base + '/api/enquiries', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: 'x'.repeat(70_000),
+    });
+    assert.equal(oversized.status, 413);
+    assert.equal(s.service.listJobs().length, 0);
   } finally { await s.close(); }
 });

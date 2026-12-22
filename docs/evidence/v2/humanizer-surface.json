@@ -1,0 +1,16 @@
+[
+  {
+    "pattern": "stock_words",
+    "line": 70,
+    "excerpt": "- Retention is explicit and destructive only with `--apply`. Encrypted backups need a separately held 32-byte key; this repository does not manage that key.",
+    "detail": "key",
+    "severity": "weak"
+  },
+  {
+    "pattern": "curly_quote",
+    "line": 104,
+    "excerpt": "The MIT licence covers the original code and workflow JSON. Earlier recordings include an AI version of the author’s voice; the code licence excludes narration.",
+    "detail": "curly quotation mark",
+    "severity": "weak"
+  }
+]

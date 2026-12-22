@@ -1,0 +1,54 @@
+(node:61207) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/curtis/Code/intake-relay-v2/tests/v2-operations.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/curtis/Code/intake-relay-v2/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✖ metrics report persisted timings, duplicate blocks and delivery outcomes without customer fields (7.35275ms)
+✖ encrypted backup decrypts to an intact database, refuses overwrite and does not contain plaintext customer fields (3.079834ms)
+✖ retention dry-run reports candidates and apply removes only eligible closed work and orphaned contacts (3.660833ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 122.258667
+
+✖ failing tests:
+
+test at tests/v2-operations.test.ts:29:1
+✖ metrics report persisted timings, duplicate blocks and delivery outcomes without customer fields (7.35275ms)
+  Error: not_implemented
+      at summarizePilotMetrics (file:///Users/curtis/Code/intake-relay-v2/src/v2/operations.ts:1:79)
+      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-operations.test.ts:47:21)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+test at tests/v2-operations.test.ts:62:1
+✖ encrypted backup decrypts to an intact database, refuses overwrite and does not contain plaintext customer fields (3.079834ms)
+  Error: not_implemented
+      at parseBackupKey (file:///Users/curtis/Code/intake-relay-v2/src/v2/operations.ts:2:64)
+      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-operations.test.ts:66:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at tests/v2-operations.test.ts:90:1
+✖ retention dry-run reports candidates and apply removes only eligible closed work and orphaned contacts (3.660833ms)
+  Error: not_implemented
+      at runRetention (file:///Users/curtis/Code/intake-relay-v2/src/v2/operations.ts:5:68)
+      at TestContext.<anonymous> (file:///Users/curtis/Code/intake-relay-v2/tests/v2-operations.test.ts:100:17)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

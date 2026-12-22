@@ -782,8 +782,10 @@ export function migrateV1Database(db: DatabaseSync): MigrationReport {
     const message = collapse(typeof payload.message === 'string' ? payload.message : '').slice(0, TEXT_FIELDS.message);
     const at = new Date(String(row.at ?? '')).toISOString();
     transaction(db, () => {
-      let contact = (email && db.prepare('SELECT * FROM contacts WHERE email_norm = ?').get(email) as any)
-        || (phone && db.prepare('SELECT * FROM contacts WHERE phone_norm = ?').get(phone) as any);
+      const byEmail = email ? db.prepare('SELECT * FROM contacts WHERE email_norm = ?').get(email) as any : undefined;
+      const byPhone = phone ? db.prepare('SELECT * FROM contacts WHERE phone_norm = ?').get(phone) as any : undefined;
+      if (byEmail && byPhone && byEmail.id !== byPhone.id) throw new Error(`MIGRATION_UNREPRESENTABLE:${sourceId}`);
+      let contact = byEmail || byPhone;
       let contactId: string;
       if (!contact) {
         contactId = `con_${randomUUID()}`;

@@ -1,0 +1,14 @@
+# Local v2 CLI serve smoke
+date: 2026-12-22T16:49:59Z
+health: {"ok":true,"service":"intake-relay-v2"}
+customer_form_http: 200
+staff_login_http: 200
+synthetic_enquiry_http: 201
+server_stdout_redacted_ready_and_request_fields:
+{"ready":true,"mode":"local-capture","url":"http://127.0.0.1:15990","staffUrl":"http://127.0.0.1:15990/staff/login"}
+{"ts":"<time>","event":"http.request","method":"GET","route":"/healthz","status":200,"durationMs":1.35}
+{"ts":"<time>","event":"http.request","method":"GET","route":"/healthz","status":200,"durationMs":0.1}
+{"ts":"<time>","event":"http.request","method":"GET","route":"/","status":200,"durationMs":0.22}
+{"ts":"<time>","event":"http.request","method":"GET","route":"/staff/login","status":200,"durationMs":0.81}
+{"ts":"<time>","event":"http.request","method":"POST","route":"/api/enquiries","status":201,"durationMs":1.88}
+limit: loopback HTTP smoke; separate Playwright tests exercise login and operator actions.

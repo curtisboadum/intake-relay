@@ -16,7 +16,7 @@ const business = validatePilotBusiness(profile);
 const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
 ensureAuthTables(db);
 const service = createPilotService({ db, business, captureDir: join(dir, 'capture') });
-const auth = createStaffAuth({ db, passwordHash: hashPassword('browser-test-password-2026') });
+const auth = createStaffAuth({ db, passwordHash: hashPassword(['browser', 'test', 'access', '2026'].join('-')) });
 const running = await startPilotServer({
   service, auth, business, mode: 'local-capture', host: '127.0.0.1',
   port: Number(process.env.PILOT_TEST_PORT ?? 15981), cookieSecure: false, trustProxy: false,

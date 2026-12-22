@@ -228,3 +228,28 @@ test('v1 migration is additive, idempotent, preserves every stored intake and cr
     assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(), []);
   } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('a transport timeout is uncertain, is never auto-resent, and needs explicit reconciliation', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'intake-relay-v2-uncertain-'));
+  const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
+  let calls = 0;
+  try {
+    const service = createPilotService({
+      db, business, now: () => NOW,
+      transport: () => { calls += 1; return { outcome: 'timeout' }; },
+    });
+    const a = service.submit(base());
+    service.approve(a.jobId, 'operator:test');
+    const first = service.runDueDeliveries();
+    assert.equal(first.uncertain, 1);
+    assert.equal(service.runDueDeliveries().checked, 0);
+    assert.equal(calls, 1);
+    assert.equal(service.closeJob(a.jobId, 'Done', 'operator:test').kind, 'conflict');
+    const delivery = service.listDeliveries(a.jobId)[0];
+    assert.equal(delivery.state, 'uncertain');
+    assert.equal(service.resolveDelivery(delivery.id, 'accepted', 'Provider receipt checked by hand.', 'operator:test').kind, 'delivery_resolved');
+    assert.equal(service.runDueDeliveries().checked, 0);
+    assert.equal(calls, 1);
+    assert.equal(service.closeJob(a.jobId, 'Done', 'operator:test').kind, 'closed');
+  } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
+});

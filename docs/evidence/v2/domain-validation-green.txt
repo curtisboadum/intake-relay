@@ -1,0 +1,29 @@
+(node:61256) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/curtis/Code/intake-relay-v2/tests/v2-domain.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/curtis/Code/intake-relay-v2/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ a repeat customer with a new request keeps one contact and opens a new job (16.649375ms)
+✔ the same request id and unchanged content replay the original job and never resend (4.044916ms)
+✔ reusing an old request id with changed content returns a conflict and changes nothing (3.348208ms)
+✔ a materially identical new request inside the window returns the original job and records the block (2.803375ms)
+✔ the same request after the window opens a new job for a legitimate repeat (2.943417ms)
+✔ identifiers matching different contacts stop for operator resolution rather than merging people (3.023791ms)
+✔ approval is idempotent, reject queues nothing, and capture delivery is recorded once (3.782125ms)
+✔ a job cannot close before its approved delivery is terminal and appointments belong to the job (3.369792ms)
+✔ v1 migration is additive, idempotent, preserves every stored intake and creates no delivery work (3.46025ms)
+✔ a transport timeout is uncertain, is never auto-resent, and needs explicit reconciliation (3.392291ms)
+(node:61257) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///Users/curtis/Code/intake-relay-v2/tests/v2-validation.test.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to /Users/curtis/Code/intake-relay-v2/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ shared validation normalizes supported emails and UK/international phones deterministically (0.569917ms)
+✔ one enquiry validator returns field-level errors and normalized values (0.307125ms)
+✔ capture mode applies the same reserved-test-domain rule on the client and server (0.092417ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 162.8045

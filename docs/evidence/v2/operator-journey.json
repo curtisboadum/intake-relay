@@ -1,0 +1,87 @@
+{
+  "generatedAt": "2026-12-22T16:50:19.477Z",
+  "synthetic": true,
+  "automatedOperator": true,
+  "humanUsabilityStudy": false,
+  "liveEmail": false,
+  "reference": "req-journey-7f0f2f70-6d95-4e8c-96a9-90a7c33f70e9",
+  "jobStatus": "closed",
+  "outcome": "submitted -> authenticated staff review -> approved -> capture delivery accepted -> closed",
+  "clientMilestonesMs": {
+    "customerAccepted": 11,
+    "staffSignedIn": 36,
+    "staffApproved": 38.84,
+    "deliveryAccepted": 66.52,
+    "jobClosed": 67.51
+  },
+  "persistedJob": {
+    "firstStaffActionAt": "2026-12-22T16:50:19.447Z",
+    "approvedAt": "2026-12-22T16:50:19.447Z",
+    "closedAt": "2026-12-22T16:50:19.476Z"
+  },
+  "auditActions": [
+    "request.created",
+    "job.approved",
+    "delivery.queued",
+    "delivery.accepted",
+    "job.closed"
+  ],
+  "delivery": {
+    "id": "del_47b70321-6593-4ff0-920b-8c76b73bbe49",
+    "state": "accepted",
+    "recipient": "jordan.miles@example.test",
+    "subject": "Your leak repair request",
+    "attemptCount": 1,
+    "idempotencyKey": "job:job_2b1c7900-847e-49e2-a135-2777b1ae2cc8:reply:1",
+    "providerMessageId": "capture:del_47b70321-6593-4ff0-920b-8c76b73bbe49",
+    "acceptedAt": "2026-12-22T16:50:19.461Z",
+    "lastErrorCode": null
+  },
+  "captureFiles": 1,
+  "metrics": {
+    "generatedAt": "2026-12-22T16:50:19.477Z",
+    "counts": {
+      "jobs": 1,
+      "awaitingReview": 0,
+      "approved": 0,
+      "rejected": 0,
+      "closed": 1,
+      "migrated": 0,
+      "duplicateBlocks": 0,
+      "deliveryQueued": 0,
+      "deliveryInFlight": 0,
+      "deliveryAccepted": 1,
+      "deliveryUncertain": 0,
+      "deliveryFailed": 0
+    },
+    "timings": {
+      "intakeToFirstStaffActionMs": {
+        "count": 1,
+        "p50": 31,
+        "p95": 31
+      },
+      "approvalWaitMs": {
+        "count": 1,
+        "p50": 31,
+        "p95": 31,
+        "samples": [
+          31
+        ]
+      },
+      "deliveryAfterApprovalMs": {
+        "count": 1,
+        "p50": 14,
+        "p95": 14,
+        "samples": [
+          14
+        ]
+      },
+      "intakeToClosedMs": {
+        "count": 1,
+        "p50": 60,
+        "p95": 60
+      }
+    }
+  },
+  "limits": "One synthetic loopback run. Capture transport only; not provider delivery, inbox receipt, human usability or a customer outcome."
+}

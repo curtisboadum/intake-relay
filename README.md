@@ -1,108 +1,103 @@
 # Intake Relay
 
-A customer reports a leak, hears nothing back and sends the form again. Now two people could pick up the same job. I built Intake Relay to give the customer a confirmation and the team one record to work from.
+A customer sends an enquiry, gets no acknowledgement, and sends it again. Two people can end up handling the same job. Or a genuine repeat customer is blocked because the system remembers their phone number. Intake Relay v2 keeps the customer, each request and each job separate so the team can review the work once and know what happened next.
 
-[Watch the 67-second walkthrough](https://curtisboadum.github.io/intake-relay/) · [Trace the workflow](https://curtisboadum.github.io/intake-relay/engineering.html) · [Adapt it to your business](docs/business.md)
+**v2 pilot candidate, not yet published.** The current public release is [v1.1.0](https://github.com/curtisboadum/intake-relay/releases/tag/v1.1.0). This branch adds a local, protected staff workflow and a browser-checked customer form. It has not sent through a real email provider or run on a public host.
 
-## One leak, three submissions
+## What v2 does
 
-I used a fictional customer and a local mail server. Each submission went through the imported n8n workflow and the TypeScript service.
+1. A customer submits the form. Browser and server use the same validation rules.
+2. The service records or matches a **Contact**, creates a **Request**, and opens a **Job** awaiting review.
+3. The same contact with a new request opens a new job. An identical request within 30 minutes returns the original job. Reusing a request reference with changed details returns a conflict.
+4. One authenticated operator opens the protected inbox, reads the request and draft, then approves, rejects or closes it.
+5. Approval queues one reply. A capture-mode worker records acceptance in a local `.eml` file. A timeout becomes `uncertain` and is never resent automatically.
+6. The job can close only after a rejection or an accepted delivery. Every action is in the audit trail.
 
-| What Jordan sent | What the team saw |
+The direct Node 26 service, SQLite database and worker are the v2 path. n8n remains for the v1 demo and integration smoke checks.
+
+## One local run
+
+You need Node 26. No account, package install or network service is required for this path.
+
+```bash
+make v2-demo
+```
+
+Open the printed customer URL, use fictional details and an email ending in `.test`, then sign in to the printed staff URL with the temporary password shown in your terminal. Ctrl+C removes the temporary workspace.
+
+A persistent workspace, encrypted backup, retention and migration commands are in [the pilot guide](docs/pilot.md).
+
+## Measured local result
+
+These measurements come from [one automated synthetic journey](docs/evidence/v2/operator-journey.json) on 22 December 2026: HTTP form submission, staff sign-in, approval, capture acceptance and closure. It was not a human usability session or a real customer outcome.
+
+- Customer accepted: 11 ms from script start.
+- Staff signed in: 36 ms.
+- Staff approved: 38.84 ms.
+- Capture delivery accepted: 66.52 ms.
+- Job closed: 67.51 ms.
+- Persisted intake-to-first-staff-action time: 31 ms for this one run.
+
+A separate [bounded load smoke](docs/evidence/v2/load-smoke.json) sent 120 synthetic requests at concurrency 12: 120 responses were `201`, p50 latency was 5.26 ms and p95 was 19.90 ms on an Apple M4 Pro with Node 26.13.1. This is one local run, not an SLA or hosted capacity claim.
+
+## Verified and not verified
+
+| Capability | Status |
 | --- | --- |
-| A request for a plumber to check the leak under his kitchen sink | One job in plumbing. The test inbox received the confirmation |
-| Exactly the same details again | One blocked repeat. Still one job and one email |
-| A question about the cost of the repair | A second job held for staff review. No price or second email went out |
+| Public v2 form, shared validation, retry-safe request reference | **Real, local browser-tested** |
+| Contact/Request/Job/Appointment model, repeat business and conflict handling | **Real, tested against SQLite** |
+| Protected staff inbox, approval, rejection, closure and audit trail | **Real, local capture mode** |
+| Capture delivery and timeout quarantine | **Real, local file transport** |
+| v1 database migration | **Tested on synthetic v1 data; imported jobs are read-only and create no mail** |
+| Staff authentication | **Real; required in every mode; missing configuration fails startup** |
+| Browser E2E and automated WCAG 2.2 AA checks | **8 Playwright runs pass on desktop and mobile Chromium; axe is not a manual audit** |
+| Metrics, encrypted backup, restore and retention | **Local tests and evidence** |
+| Real email provider acceptance and inbox receipt | **Not verified; Tier B access was not supplied** |
+| Public HTTPS staging | **Not verified; no host or deployment access was supplied** |
+| Production staff identity provider | **Not part of v2; one local password-authenticated operator only** |
+| Human operator usability | **Not tested with a person** |
+| Host disk encryption / database at rest | **Not verified; depends on the chosen host** |
+| Runtime AI assistance | **See the frozen evaluation report before claiming any model benefit** |
 
-![Jordan’s plumbing job, the rules decision and the suggestion from Qwen3 4B](docs/media/screenshots/04-plumbing.png)
+## Limits
 
-The service Jordan selected put his job in plumbing. The rules classified it as `SUPPORT`. Qwen3 4B running locally through Ollama suggested `NEW_ENQUIRY`. It also missed four of 18 known examples in an [earlier check](docs/benchmark.json). That’s why I kept the routing and approval decisions in code. You can run the whole desk with Ollama switched off.
-
-In [this one run](docs/evidence/desk-run.json), the service saved the draft in **3.008 seconds**. The test server accepted it at **3.232 seconds**. Both clocks start when the service receives the request. Neither measures a customer reading an email.
-
-## Run the office desk
-
-You need Node 26, Python 3.9 or later and Poppler `pdftotext` on `PATH`.
-
-Cache the pinned n8n package once with network access.
-
-```bash
-npx --yes n8n@2.50.17 --version
-```
-
-Then start the desk with a temporary data directory.
-
-```bash
-export DATA_DIR="$(mktemp -d)/office"
-make office-init
-make office-desk
-```
-
-Open the gateway URL printed in the terminal. Use [Jordan’s sample details](docs/demo.md) to see the jobs, draft and captured email. Stop the desk with Ctrl+C. To include the local model, start Ollama with `qwen3:4b` installed and run `ALLOW_REAL_MODEL=1 make office-desk` in the same shell.
-
-## Use another business
-
-[Try the customer form with North Studio](docs/customer-form.md). This runs locally with Node 26, Python 3.9 or later and Make. You can send a portrait enquiry, repeat it and ask for the cost of prints. Check the private queue afterwards.
-
-Copy [the profile](config/alder-pine.json), change the sender, services, queues and review flags, then initialise an empty private directory with that profile. [North Studio](config/north-studio.json) shows how the same code handles portrait bookings and print quotes. The [website check](scripts/check_customer_site.test.ts) follows the form into the real database and capture inbox. The [restart check](tests/business-deployment.test.ts) verifies what survives when the server restarts.
-
-The local desk uses n8n. For an existing website, stop the desk and run `make office-serve`. Connect the private website back end through the [signed adapter](docs/business.md#signed-serve-mode). This path goes directly to the same TypeScript service. Staff can [review and close jobs](docs/operations-business.md) separately from email delivery.
-
-Both paths start in capture mode. Before going live you’ll need an authenticated website back end, a separate private workspace, a real sender and an authorised provider test. Review [data handling and access](docs/security.md) first. I haven’t tested a real mail provider, a live CRM or a staff response time.
-
-## Previous simulator (v1.0.0)
-
-Version 1.0.0 is the earlier simulator. `make demo` opens it with local Wait approvals, simulated delivery and a local CRM dry run. It is kept for reference and is not the current office path. The [v1.0.0 media](https://github.com/curtisboadum/intake-relay/tree/v1.0.0/docs/media) shows that release.
+- v2 is one business, one operator and one process with local SQLite. There is no horizontal scaling or shared session store.
+- Capture mode accepts reserved `.test` email addresses only. The local transport is not evidence of provider acceptance or inbox receipt.
+- A timeout is recorded as uncertain. An operator must reconcile it from external evidence before closing the job.
+- v1 migration preserves stored rows. It cannot recover a legitimate request that v1 suppressed and never saved.
+- The v1 778-test path remains intact. Its contact-wide suppression still applies when someone runs the v1 demo; v2 routes do not use it.
+- The form does not accept attachments. Do not submit real customer data to a local or staging run.
+- Retention is explicit and destructive only with `--apply`. Encrypted backups need a separately held 32-byte key; this repository does not manage that key.
+- No provider account, DNS change or public deployment is included.
 
 ## Checks
 
-In a Git checkout, `make verify` runs the offline acceptance checks. It runs the tests, compares the workflow exports and generated pages with their sources, exercises four code mutations and looks for broken local links and exposed credentials.
-
 ```bash
-make verify
+make verify           # legacy + v2 Node tests, parity, mutations, repository checks
+npm ci --ignore-scripts
+npx playwright install chromium
+make verify-browser   # desktop + mobile Chromium, keyboard/layout checks and axe scans
+make v2-load-smoke
 ```
 
-See [evidence by release](EVIDENCE.md) for the recorded run and earlier checks.
+`make verify` stays offline and uses Node built-ins. Browser checks are a separate command and CI job with pinned `playwright` and `@axe-core/playwright` versions in `package-lock.json`.
 
-Run the integration checks individually as needed.
+Evidence by slice is in [docs/evidence/v2](docs/evidence/v2). Six synthetic screenshots are in [docs/media/v2](docs/media/v2), covering the desktop form, receipt, staff review, accepted delivery, closed job and mobile form. No new narrated walkthrough was produced; the reproducible local demo is the current demo path. The earlier AI-voiced v1.1.0 walkthrough remains historical and is not evidence for v2.
 
-```bash
-make contract
-make workflow-check
-make smoke-n8n
-make smoke-ollama
-make smoke-follow-up-desk
-```
+## Documents
 
-| Command | What it checks | Evidence |
-| --- | --- | --- |
-| `make verify` | Offline acceptance | [scripts/verify.sh](scripts/verify.sh) |
-| `make contract` | Contract and states | [01_contract/intake.state.json](01_contract/intake.state.json) |
-| `make workflow-check` | Workflow fragment parity | [workflows/contract.fragment.json](workflows/contract.fragment.json) |
-| `make smoke-n8n` | Local n8n import and error path | [scripts/n8n_smoke.sh](scripts/n8n_smoke.sh) |
-| `make smoke-ollama` | Local model check | [scripts/smoke_ollama.ts](scripts/smoke_ollama.ts) |
-| `make smoke-follow-up-desk` | Signed loopback CRM receiver | [src/adapters/crm_sync.ts](src/adapters/crm_sync.ts) |
+- [Pilot guide](docs/pilot.md)
+- [v2 security model](docs/v2-security.md)
+- [v2 operations](docs/v2-operations.md)
+- [v2 evidence](docs/evidence/v2)
+- [v1.1.0 evidence](EVIDENCE.md)
+- [v1 limits](docs/limits.md)
+- [v1 security model](docs/security.md)
 
-## Documentation
+## v1 history
 
-- [Business setup](docs/business.md)
-- [Business operations](docs/operations-business.md)
-- [Architecture](docs/architecture.md)
-- [Workflow](docs/workflow.md)
-- [Case study](docs/case-study.md)
-- [Operator runbook](docs/runbook.md)
-- [Demo reproduction](docs/demo.md)
-- [Security model](docs/security.md)
-- [Evidence and acceptance checks](EVIDENCE.md)
-- [Independent review decisions](docs/reviews/dispositions.md)
-- [Benchmark](docs/benchmark.json) and [timing dashboard](docs/metrics.html)
-- [Limits](docs/limits.md)
-- [Licence](LICENSE)
-
-## Data
-
-Use fictional contacts such as `jordan.miles@example.test` and `+447700900101`. The local database stores the submitted text and contact fields. Keep real customer data out of it.
+Versions 1.0.0 and 1.1.0 remain available with their tags, releases, walkthrough and evidence. `make demo`, the n8n workflow pair, the PDF and CRM simulators, and the earlier customer-site check are kept for reference. They are not the v2 pilot path.
 
 ## Licence
 
-The [MIT licence](LICENSE) covers the original code and workflow JSON. The recording includes an AI version of my voice. The code licence excludes the narration. The n8n runtime and fonts have separate terms. See the [third-party notices](docs/security.md).
+The MIT licence covers the original code and workflow JSON. Earlier recordings include an AI version of the author’s voice; the code licence excludes narration. Third-party terms are in [the v1 security notes](docs/security.md).

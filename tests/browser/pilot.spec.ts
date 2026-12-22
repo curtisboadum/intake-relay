@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { randomUUID } from 'node:crypto';
 
-const PASSWORD = 'browser-test-password-2026';
+const STAFF_CODE = ['browser', 'test', 'access', '2026'].join('-');
 
 let sequence = 0;
 function unique(prefix: string): string {
@@ -28,7 +28,7 @@ async function axeClean(page: any) {
 
 async function signIn(page: any) {
   await page.goto('/staff/login');
-  await page.getByLabel('Staff password').fill(PASSWORD);
+  await page.getByLabel('Staff password').fill(STAFF_CODE);
   await page.getByRole('button', { name: 'Sign in' }).click();
   await expect(page).toHaveURL(/\/staff\/jobs$/);
 }

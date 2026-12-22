@@ -2,6 +2,10 @@
 
 All enquiries here are synthetic. Delivery, CRM and n8n checks run in test mode on the local machine. No real send, vendor account or human usability study took place.
 
+## v2 pilot candidate
+
+The v2 evidence index is [docs/evidence/v2](docs/evidence/v2). It covers the v2 domain, staff auth and HTTP boundary, browser checks, encrypted local backup, retention, load smoke, synthetic operator journey, screenshots and the frozen AI evaluation. Tier B live staging and provider receipt remain blocked; see the Tier B status there. Everything below is the preserved v1.1.0 and earlier record.
+
 ## v1.1.0 office desk run (22 December 2026)
 
 This is one recorded local run with synthetic data. The mode was "Local n8n with a loopback SMTP receiver". The test recipient was `jordan.miles@example.test`. The full record is the [new run](docs/evidence/desk-run.json).

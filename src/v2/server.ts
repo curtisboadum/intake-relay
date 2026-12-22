@@ -36,6 +36,21 @@ export interface PilotServerOptions {
   acceptTestEmailsOnly?: boolean;
   intakeLimit?: number;
   intakeWindowMs?: number;
+  log?: (line: string) => void;
+}
+
+function safeRoute(raw: string | undefined): string {
+  let path = '/';
+  try { path = new URL(raw ?? '/', 'http://localhost').pathname; } catch { return 'invalid'; }
+  if (path === '/healthz' || path === '/' || path === '/staff/login' || path === '/staff/logout' || path === '/api/enquiries' || path === '/staff' || path === '/staff/jobs') return path;
+  if (/^\/staff\/jobs\/[A-Za-z0-9_-]+$/.test(path)) return '/staff/jobs/:job';
+  if (/^\/staff\/jobs\/[A-Za-z0-9_-]+\/approve$/.test(path)) return '/staff/jobs/:job/approve';
+  if (/^\/staff\/jobs\/[A-Za-z0-9_-]+\/reject$/.test(path)) return '/staff/jobs/:job/reject';
+  if (/^\/staff\/jobs\/[A-Za-z0-9_-]+\/close$/.test(path)) return '/staff/jobs/:job/close';
+  if (/^\/staff\/jobs\/[A-Za-z0-9_-]+\/appointments$/.test(path)) return '/staff/jobs/:job/appointments';
+  if (/^\/staff\/jobs\/[A-Za-z0-9_-]+\/delivery\/[A-Za-z0-9_-]+\/resolve$/.test(path)) return '/staff/jobs/:job/resolve';
+  if (path.startsWith('/assets/')) return '/assets/:name';
+  return '/not-found';
 }
 
 function sha(value: string): string {
@@ -60,6 +75,10 @@ function cookie(name: string, value: string, options: { secure: boolean; maxAge:
   const bits = [`${name}=${value}`, `Path=${options.path ?? '/'}`, 'HttpOnly', 'SameSite=Strict', `Max-Age=${options.maxAge}`];
   if (options.secure) bits.push('Secure');
   return bits.join('; ');
+}
+
+function boundedMethod(value: unknown): string {
+  return ['GET', 'POST', 'HEAD', 'OPTIONS'].includes(String(value)) ? String(value) : 'OTHER';
 }
 
 function baseHeaders(html = false): Record<string, string> {
@@ -169,6 +188,17 @@ export async function startPilotServer(options: PilotServerOptions): Promise<{ u
   }
 
   const server = createServer(async (req, res) => {
+    const startedAt = process.hrtime.bigint();
+    res.on('finish', () => {
+      if (!options.log) return;
+      try {
+        options.log(JSON.stringify({
+          ts: new Date().toISOString(), event: 'http.request', method: boundedMethod(req.method),
+          route: safeRoute(req.url), status: res.statusCode,
+          durationMs: Math.round(Number(process.hrtime.bigint() - startedAt) / 1e4) / 100,
+        }));
+      } catch { /* logging never affects the response */ }
+    });
     try {
       const method = req.method ?? 'GET';
       const url = new URL(req.url ?? '/', 'http://localhost');
@@ -204,7 +234,12 @@ export async function startPilotServer(options: PilotServerOptions): Promise<{ u
           return;
         }
         let input: any;
-        try { input = JSON.parse(await readBody(req, MAX_JSON_BYTES)); } catch {
+        let raw: string;
+        try { raw = await readBody(req, MAX_JSON_BYTES); } catch (error) {
+          if (error instanceof BodyError) throw error;
+          json(res, 400, { error: 'VALIDATION_FAILED', fields: { form: 'Send the form as valid JSON.' } }); return;
+        }
+        try { input = JSON.parse(raw); } catch {
           json(res, 400, { error: 'VALIDATION_FAILED', fields: { form: 'Send the form as valid JSON.' } }); return;
         }
         if (acceptTestEmailsOnly && input && typeof input.email === 'string' && normalizeEmail(input.email) && !isReservedEmail(input.email)) {
