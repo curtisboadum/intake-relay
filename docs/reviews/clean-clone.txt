@@ -1,0 +1,86 @@
+Read-only QA clone at 859db44573bf7c5a61344d0025aef85050ed4c94, 2026-12-21 UTC
+Command output tails as recorded by the reviewer.
+
+set -o pipefail
+make verify 2>&1 | tail -n 45
+rc=$?
+echo "EXIT_CODE=$rc"
+
+✔ host, origin, forwarded headers, method and path are enforced (3.795625ms)
+✔ command schemas are exact and bound to the path (3.638792ms)
+✔ internal summaries are authenticated and redacted (3.524875ms)
+✔ metrics count intakes, statuses, duplicates and dead letters (4.669208ms)
+✔ error trigger dead-letters and audits once (3.02175ms)
+✔ replay recovery rotates the lost approval, invalidates the old token and never delivers by itself (5.37675ms)
+✔ replay recovery rejects unsigned, forged, expired and malformed commands without mutation (5.331208ms)
+✔ replay recovery refuses a mismatched intake and a non-workflow dead letter (5.182833ms)
+✔ replay recovery fails closed without an operator callback and rolls back when it throws (6.058458ms)
+✔ smoke failure stores the intake, returns 500 and reports the receipt mapping (3.77475ms)
+✔ email accepts a signed detached body and persists provenance once (31.030542ms)
+✔ email rejects bad digest, bad signature and unsupported attachments before ingestion (2.446583ms)
+✔ oversized requests are bounded (2.415792ms)
+✔ approval and outbox are idempotent (3.18375ms)
+✔ deliver never bypasses state guards (3.262791ms)
+✔ concurrent nonce replay is rejected (2.778292ms)
+✔ signPost returns correct structure and nonce uniqueness (0.461334ms)
+✔ verifyPost validates body and signature strictly (0.192875ms)
+✔ verifyPost accepts timestamp delta within 5 minutes (0.069208ms)
+✔ verifyPost rejects timestamp delta outside 5 minutes (0.080125ms)
+✔ verifyPost rejects malformed inputs (0.058208ms)
+✔ signPost throws on invalid key or body size (0.174666ms)
+✔ verifyPost with wrong key returns false (0.064041ms)
+✔ invalid clock, key and body types fail closed (0.078875ms)
+✔ invalid contact is blocked (4.323583ms)
+✔ missing consent is blocked (1.261292ms)
+✔ extra payload fields are blocked before extraction (1.144083ms)
+ℹ tests 287
+ℹ suites 1
+ℹ pass 287
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1599.028625
+contract fragment parity: ok
+n8n workflows parity: ok
+repository_check: ok
+mutation 1 baseline: ok - receive issues a token and delivery waits for approval
+mutation 1 killed: not ok (ERR_ASSERTION) - receive issues a token and delivery waits for approval
+mutation 2 baseline: ok - new event id and key with the same contact dedupe to the same intake
+mutation 2 killed: not ok (ERR_ASSERTION) - new event id and key with the same contact dedupe to the same intake
+mutation 3 baseline: ok - fatal transport dead-letters immediately
+mutation 3 killed: not ok (ERR_ASSERTION) - fatal transport dead-letters immediately
+mutation check passed: 3/3 mutants killed
+EXIT_CODE=0
+
+set -o pipefail
+make smoke-follow-up-desk 2>&1 | tail -n 25
+rc=$?
+echo "EXIT_CODE=$rc"
+
+DEVELOPER_DIR=/Library/Developer/CommandLineTools node --test tests/crm-sync.test.ts
+✔ dry_run persists stable events, qualifies the lead and never uses the network (6.210333ms)
+✔ blocked, unknown, unapproved and unconsented intakes never issue events (1.448417ms)
+✔ a shared contact with different identity is a persisted conflict, not an overwrite (1.247584ms)
+✔ signed_webhook posts exact signed events once and memoizes success (14.906625ms)
+✔ signed_webhook requires explicit opt-in, a buffer secret and the exact loopback URL (1.982ms)
+✔ a 409 stores conflict and stops before the second event (5.100791ms)
+✔ a stale acknowledgement is unknown and is never resent (3.041167ms)
+✔ a timeout is unknown and blocks re-entry sends (605.700375ms)
+✔ idempotent events survive reopening the database (13.06ms)
+✔ quote.requested is built only from a human approval, never from extracted intent (1.69825ms)
+✔ signed_webhook rejects differing external ids across events and never resends (11.314542ms)
+✔ signed_webhook rejects application/jsonp acknowledgements (3.675583ms)
+✔ an acknowledgement with extra fields is unknown and is never resent (3.896542ms)
+✔ a timeout while reading the acknowledgement is unknown and not resent (605.010375ms)
+✔ shared email or phone with a different contact field is a conflict and repeats are protected (4.112792ms)
+✔ quote.requested requires deterministic classification, consent, approval and status (1.546125ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1409.1145
+EXIT_CODE=0
