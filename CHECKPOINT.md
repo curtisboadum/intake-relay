@@ -10,7 +10,8 @@
 - Pages: `docs/index.html` now the v2 landing page; old film archived at `docs/v1.html` as history.
 - Local checks: `make verify` 821/821 tests + 4/4 mutants + repository check; `make verify-browser` 10/10; customer-site test 1/1; page axe 4/4; browser playback and MP4 range check PASS; media check PASS.
 - Independent QA/claims: PASS after one revision (stale QA media numbers and limits-card wording fixed before final render); record at `docs/reviews/walkthrough-claims.md`.
-- Pending: commit and push, remote CI, fast-forward main, tag/release `v2.0.1`, live Pages/video hash verification.
+- Published: release commit `a45ae62d053a3dfaeca9db1979e5a840ca83811f` on `main`; annotated tag and GitHub release `v2.0.1` at that commit. Branch CI 51146032436 and main CI 51146723902 passed (verify + browser); Pages build 1493541866 built and deployed `a45ae62`. Live page/video/poster/transcript hashes match the repository; live MP4 is `video/mp4`, range 206. `v2.0.0` tag and release unchanged at `c8e4f62`.
+- Final evidence bookkeeping: this QA/checkpoint verification is recorded in a docs-only follow-up commit on `main`; tag `v2.0.1` stays at `a45ae62`.
 
 ## Goal
 

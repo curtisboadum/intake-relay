@@ -1,6 +1,6 @@
 # Intake Relay v2.0 walkthrough: QA and claims record
 
-Date: 22 December 2026. Status: local checks and independent QA/claims review passed; remote CI and Pages verification are reported with the release after publication.
+Date: 22 December 2026. Status: local checks, independent QA/claims review and remote publication verification passed.
 
 ## Result
 
@@ -123,4 +123,19 @@ Run locally on the feature branch after the documentation and media changes:
 
 Independent QA/claims review: **PASS after one revision**; the first read's Medium finding (stale size/bitrate line) and the limits-card wording were fixed, the film was re-rendered, and the reviewer re-checked the final artifacts. The full disposition is in `docs/reviews/walkthrough-claims.md`.
 
-Remote CI, the Pages build commit, the live video hash and the GitHub release are verified on the published commit and reported with the release; this document does not claim a remote result before it is observed.
+## Publication verification
+
+Release commit: `a45ae62d053a3dfaeca9db1979e5a840ca83811f` on `main`. Annotated tag `v2.0.1` points to that commit.
+
+- Branch CI (`feat/v2-plain-english-video`), run [51146032436](https://github.com/curtisboadum/intake-relay/actions/runs/51146032436): **verify and browser jobs passed**.
+- An earlier run on `30138cf` failed the repository check because the tracked storyboard template ended in `.html` and its font placeholders were treated as page links. Commit `a45ae62` renamed it to `scripts/v2_walkthrough_storyboard.html.tpl` and updated the renderer; repository check and all CI jobs then passed.
+- Main CI, run [51146723902](https://github.com/curtisboadum/intake-relay/actions/runs/51146723902): **verify and browser jobs passed** on `a45ae62`.
+- Pages deployment, run [51146720579](https://github.com/curtisboadum/intake-relay/actions/runs/51146720579): **build, report and deploy passed**. Pages build `1493541866` reports `status: built` and `commit: a45ae62d053a3dfaeca9db1979e5a840ca83811f`.
+- GitHub release [v2.0.1](https://github.com/curtisboadum/intake-relay/releases/tag/v2.0.1): published 22 December 2026, target `a45ae62`; release URL returned HTTP 200.
+- `v2.0.0` is unchanged: annotated tag object `16119d46c63cb76e686120662c04f18c120e8ac9`, peeled commit `c8e4f62eabdb2d99d9902821c4c57681c2bf0ef1`; its release remains published.
+- Live page `https://curtisboadum.github.io/intake-relay/` serves the v2 title, `media/v2/demo.mp4`, the v2 poster, the local/online limits and the `v1.html` history link.
+- Live MP4: HTTP 200, `content-type: video/mp4`, `content-length: 8093948`, `accept-ranges: bytes`; range request returned HTTP 206 for bytes 0-1023. Downloaded SHA-256 is `e11f9ffdcbd2755ec37ce7c3e4efb43c0f51ddd510342a8f30c21d5d48ec1ca4`, identical to the repository file.
+- Live poster SHA-256 is `8b334589f900c7007360d81a7498f1b163a89732efe04af69b7289b61f5556a4`; live transcript SHA-256 is `8fcace6b2efd4519fcfeb56217e972ba5f304cd9db9615c3959954bc65b844f6`; both match the repository files.
+- Live `v1.html` carries the v1.1.0 history title and the banner “not evidence for v2.0” while retaining `media/demo.mp4`.
+
+This verification section was committed as a docs-only follow-up on `main`; tag `v2.0.1` remains at the verified release commit `a45ae62`. The follow-up commit was also checked by CI and the Pages build, with the same live media hashes.
