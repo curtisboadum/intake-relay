@@ -1,105 +1,73 @@
 {
-  "generatedAt": "2026-12-22T18:59:30.386Z",
+  "generatedAt": "2026-12-22T19:31:50.419Z",
   "synthetic": true,
-  "engine": "macOS say",
-  "voice": "Daniel (English (UK))",
-  "rateWordsPerMinute": 170,
-  "label": "Neutral local synthetic narration. Not the v1.1.0 voice or recording.",
-  "voiceGate": {
-    "approvedVoiceSetup": "unavailable: no permitted provider credential or voice identifier was available in this environment; no secret was read or printed",
-    "fallback": "neutral local synthetic narration (macOS say, Daniel English UK)",
-    "decision": "used the pre-approved neutral narration fallback; v1.1.0 audio was not reused"
+  "provider": "ElevenLabs",
+  "engine": "eleven_multilingual_v2 with-timestamps",
+  "voice": {
+    "name": "Curtis Clone",
+    "voice_id": "3BmJa2CD7Ot7CF2vo1Zy",
+    "category": "professional",
+    "owned": true,
+    "model_state": "fine_tuned",
+    "accent": "en-british"
   },
-  "totalDuration": 79.076,
-  "narrationSha256": "833572a91923d099b37872be42b9d2a2b83ea970191cde668c8bbc299848e17f",
-  "scenes": [
-    {
-      "id": "problem",
-      "text": "An enquiry comes in, and the customer hears nothing. A regular customer is treated like a stranger. Or two people pick up the same job.",
-      "speechStart": 0.45,
-      "speechEnd": 8.859,
-      "sceneStart": 0,
-      "pauseAfter": 0.55,
-      "sceneEnd": 9.259
-    },
-    {
-      "id": "outcome",
-      "text": "Intake Relay version two changes that.",
-      "speechStart": 9.409,
-      "speechEnd": 11.85,
-      "sceneStart": 9.259,
-      "pauseAfter": 0.45,
-      "sceneEnd": 12.15
-    },
-    {
-      "id": "customer",
-      "text": "The customer fills in the form once. They send it, and the screen gives them a reference they can quote.",
-      "speechStart": 12.3,
-      "speechEnd": 18.314,
-      "sceneStart": 12.15,
-      "pauseAfter": 0.55,
-      "sceneEnd": 18.714
-    },
-    {
-      "id": "team",
-      "text": "Only the team can open the staff inbox. Inside is one job, with the customer's message and a prepared reply. A member of staff checks that reply, then approves the exact wording.",
-      "speechStart": 18.864,
-      "speechEnd": 30.059,
-      "sceneStart": 18.714,
-      "pauseAfter": 0.55,
-      "sceneEnd": 30.459
-    },
-    {
-      "id": "record",
-      "text": "Here, the reply is saved locally for testing. No email goes to a customer. Once that record is saved, the team can close the job.",
-      "speechStart": 30.609,
-      "speechEnd": 38.871,
-      "sceneStart": 30.459,
-      "pauseAfter": 0.55,
-      "sceneEnd": 39.271
-    },
-    {
-      "id": "repeat",
-      "text": "An immediate resend returns the same reference and no second job. A repeat customer can still ask for something new.",
-      "speechStart": 39.421,
-      "speechEnd": 46.448,
-      "sceneStart": 39.271,
-      "pauseAfter": 0.65,
-      "sceneEnd": 46.948
-    },
-    {
-      "id": "online-test",
-      "text": "The separate online test went further. One made-up message was sent through Gmail to a throwaway test inbox, using a temporary secure web address. It was not a permanent public website, a real customer, or a paid provider.",
-      "speechStart": 47.098,
-      "speechEnd": 61.204,
-      "sceneStart": 46.948,
-      "pauseAfter": 0.65,
-      "sceneEnd": 61.704
-    },
-    {
-      "id": "limit",
-      "text": "If a reply's outcome is unclear, the job is held for a person and not sent again automatically. That safety was tested locally, not in a live run.",
-      "speechStart": 61.854,
-      "speechEnd": 70.994,
-      "sceneStart": 61.704,
-      "pauseAfter": 0.65,
-      "sceneEnd": 71.494
-    },
-    {
-      "id": "close",
-      "text": "One request. One job. One approved reply. A clear record of what happened.",
-      "speechStart": 71.644,
-      "speechEnd": 76.975,
-      "sceneStart": 71.494,
-      "pauseAfter": 2.1,
-      "sceneEnd": 79.076
-    }
-  ],
-  "asrCheck": {
-    "engine": "whisper base.en on audio extracted from final demo.mp4",
-    "exactNormalizedNote": "One numeral equivalence: script \"two\" transcribed as \"2\"; all other words match.",
-    "scriptWords": 207,
-    "humanUsabilityListening": false,
-    "note": "Machine transcription, loudness and sync checks only; no human listening was performed."
+  "settings": {
+    "stability": 0.6,
+    "similarity_boost": 0.9,
+    "style": 0,
+    "use_speaker_boost": true,
+    "speed": 1.1
+  },
+  "gate": {
+    "checkedAt": "2026-12-22T19:31:43.135Z",
+    "accountTier": "creator",
+    "accountStatus": "active",
+    "creditsBefore": 5327,
+    "creditLimit": 151090,
+    "remainingBefore": 145763,
+    "remainingAfter": 145763,
+    "remainingAfterNote": "Immediate subscription read still returned 145,763; ElevenLabs reported a character-cost header of 521 for the request.",
+    "overageExtensionEnabled": false,
+    "approvedVoiceMatch": true,
+    "approvedSettingsSource": "approved Voice Clone Settings reference (locked values recorded above)"
+  },
+  "request": {
+    "characters": 1183,
+    "characterCost": "521",
+    "requestId": "jPiv9fDvBzHndprWVelo"
+  },
+  "file": {
+    "path": "docs/media/v2/demo-narration.mp3",
+    "bytes": 1314106,
+    "sha256": "ba99e3482fd330968da50030249bd32348bffbd25468243e5ad177c078df4f67",
+    "durationSeconds": 82.059
+  },
+  "label": "Curtis Clone narration generated fresh for v2.0 with the approved ElevenLabs clone. No v1.1.0 audio was reused.",
+  "alignment": {
+    "characters": 1183,
+    "startSeconds": 0,
+    "endSeconds": 82.059
+  },
+  "asr": {
+    "engine": "whisper base.en",
+    "unpromptedNote": "Key words verified with a second primed pass: \"fixed this\", \"enquiry\", \"test inbox\". ASR-only differences: \"fix\" for \"fixed\", \"inquiry\", \"testing box\", and in the primed pass \"That proves\" for \"then approves\". The ElevenLabs alignment text is the reviewed script; no caption text comes from Whisper.",
+    "humanListening": false
+  },
+  "cadence": {
+    "engine": "ffmpeg silencedetect noise=-35dB",
+    "pausesOver075s": [
+      {
+        "start": 2.493,
+        "end": 3.409,
+        "duration": 0.916
+      },
+      {
+        "start": 72.56,
+        "end": 73.451,
+        "duration": 0.891
+      }
+    ],
+    "pausesOver1s": 0,
+    "note": "Single continuous ElevenLabs request; no spliced clip seams."
   }
 }

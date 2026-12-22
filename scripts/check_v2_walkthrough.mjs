@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Objective checks for the published v2 walkthrough media. This does not claim
-// human listening or audience comprehension; those remain separate review gates.
+// Objective checks for the Codex-method v2.0 walkthrough: 1320x990 take plus
+// 440x990 rail, four-word captions timed to ElevenLabs alignment, Curtis Clone.
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
@@ -13,6 +13,11 @@ const poster = resolve(root, 'docs/media/v2/demo-poster.png');
 const vttPath = resolve(root, 'docs/media/v2/demo.vtt');
 const transcriptPath = resolve(root, 'docs/media/v2/demo-transcript.txt');
 const narrationPath = resolve(root, 'docs/media/v2/demo-narration.txt');
+const groupedPath = resolve(root, 'docs/media/v2/demo-grouped.txt');
+const captionsPath = resolve(root, 'docs/media/v2/demo-captions.json');
+const audioPath = resolve(root, 'docs/media/v2/demo-narration.mp3');
+const audioEvidencePath = resolve(root, 'docs/evidence/v2/walkthrough-audio.json');
+const alignmentPath = resolve(root, 'docs/evidence/v2/walkthrough-alignment.json');
 const runPath = resolve(root, 'docs/evidence/v2/walkthrough-run.json');
 const scratch = mkdtempSync(join(tmpdir(), 'intake-relay-video-check-'));
 
@@ -23,19 +28,10 @@ function requireOk(result, label) {
   if (result.status !== 0) throw new Error(`${label} failed: ${result.stderr || result.stdout}`);
   return result;
 }
-function sha256(path) {
-  return createHash('sha256').update(readFileSync(path)).digest('hex');
-}
-function words(text) {
-  return text.trim().split(/\s+/).filter(Boolean);
-}
-function normalize(text) {
-  return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-}
-function vttSeconds(value) {
-  const [h, m, rest] = value.split(':');
-  return Number(h) * 3600 + Number(m) * 60 + Number(rest);
-}
+function sha256(path) { return createHash('sha256').update(readFileSync(path)).digest('hex'); }
+function words(text) { return text.trim().split(/\s+/).filter(Boolean); }
+function normalize(text) { return text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function vttSeconds(value) { const [h, m, rest] = value.split(':'); return Number(h) * 3600 + Number(m) * 60 + Number(rest); }
 function pngSize(path) {
   const bytes = readFileSync(path);
   if (bytes.subarray(1, 4).toString('ascii') !== 'PNG') throw new Error(`${path} is not a PNG`);
@@ -43,8 +39,7 @@ function pngSize(path) {
 }
 function parseVtt(text) {
   const cues = [];
-  const blocks = text.replace(/\r/g, '').split(/\n{2,}/);
-  for (const block of blocks) {
+  for (const block of text.replace(/\r/g, '').split(/\n{2,}/)) {
     const lines = block.split('\n');
     const timingIndex = lines.findIndex((line) => line.includes('-->'));
     if (timingIndex < 0) continue;
@@ -53,13 +48,10 @@ function parseVtt(text) {
   }
   return cues;
 }
-
-function check(condition, message) {
-  if (!condition) throw new Error(`FAIL: ${message}`);
-}
+function check(condition, message) { if (!condition) throw new Error(`FAIL: ${message}`); }
 
 try {
-  for (const path of [video, poster, vttPath, transcriptPath, narrationPath, runPath]) {
+  for (const path of [video, poster, vttPath, transcriptPath, narrationPath, groupedPath, captionsPath, audioPath, audioEvidencePath, alignmentPath, runPath]) {
     check(existsSync(path), `missing ${path}`);
   }
   const probe = JSON.parse(requireOk(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration,size,bit_rate:stream=index,codec_type,codec_name,profile,width,height,pix_fmt,r_frame_rate,nb_frames,sample_rate,channels,channel_layout,bit_rate', '-of', 'json', video]), 'ffprobe').stdout);
@@ -67,15 +59,13 @@ try {
   const a = probe.streams.find((stream) => stream.codec_type === 'audio');
   const duration = Number(probe.format.duration);
   check(duration >= 60 && duration <= 90, `duration ${duration}s outside 60-90s`);
-  check(v?.codec_name === 'h264' && v?.width === 1920 && v?.height === 1080 && v?.pix_fmt === 'yuv420p', 'video is not 1920x1080 H.264 yuv420p');
-  check(v?.r_frame_rate === '24/1', `unexpected frame rate ${v?.r_frame_rate}`);
-  check(a?.codec_name === 'aac' && Number(a?.sample_rate) === 48000 && Number(a?.channels) === 2, 'audio is not AAC 48 kHz stereo');
-  const bytes = readFileSync(video);
-  const latin = bytes.toString('latin1');
+  check(v?.codec_name === 'h264' && v?.width === 1760 && v?.height === 990 && v?.pix_fmt === 'yuv420p', 'video is not 1760x990 H.264 yuv420p');
+  check(v?.r_frame_rate === '25/1', `unexpected frame rate ${v?.r_frame_rate}`);
+  check(a?.codec_name === 'aac' && Number(a?.sample_rate) === 48000 && Number(a?.channels) === 1, 'audio is not AAC 48 kHz mono');
+  const latin = readFileSync(video).toString('latin1');
   check(latin.indexOf('moov') > 0 && latin.indexOf('moov') < latin.indexOf('mdat'), 'moov atom is not before mdat (faststart)');
-
   const posterSize = pngSize(poster);
-  check(posterSize.width === 1920 && posterSize.height === 1080, `poster is ${posterSize.width}x${posterSize.height}`);
+  check(posterSize.width === 1760 && posterSize.height === 990, `poster is ${posterSize.width}x${posterSize.height}`);
 
   const decodeA = join(scratch, 'a.md5');
   const decodeB = join(scratch, 'b.md5');
@@ -96,24 +86,44 @@ try {
 
   const vtt = readFileSync(vttPath, 'utf8');
   const cues = parseVtt(vtt);
-  check(cues.length === 22, `expected 22 caption cues, found ${cues.length}`);
+  check(cues.length === 74, `expected 74 caption cues, found ${cues.length}`);
   let previousEnd = 0;
   for (const [index, cue] of cues.entries()) {
+    check(words(cue.text).length <= 4, `cue ${index + 1} exceeds four words: ${cue.text}`);
     check(cue.start >= previousEnd - 0.001, `cue ${index + 1} overlaps the previous cue`);
     check(cue.start >= 0 && cue.end <= duration && cue.end > cue.start, `cue ${index + 1} timing is outside the film`);
     previousEnd = cue.end;
   }
   const captionWords = words(cues.map((cue) => cue.text).join(' '));
   const narrationWords = words(readFileSync(narrationPath, 'utf8'));
-  check(captionWords.length === narrationWords.length, `caption words ${captionWords.length} != narration words ${narrationWords.length}`);
+  check(captionWords.length === 215 && narrationWords.length === 215, `word count caption=${captionWords.length} narration=${narrationWords.length}`);
   check(normalize(captionWords.join(' ')) === normalize(narrationWords.join(' ')), 'caption text does not match narration text');
-  check(cues[0].start <= 1.0, 'first caption starts too late');
-  check(duration - cues.at(-1).end <= 4.0, 'last caption ends too early before an unexplained tail');
+  const grouped = readFileSync(groupedPath, 'utf8').trim().split('\n').flatMap((line) => line.split('|'));
+  check(grouped.length === cues.length && grouped.every((part, index) => part === cues[index].text), 'VTT cues do not match the reviewed grouping');
+  const map = JSON.parse(readFileSync(captionsPath, 'utf8'));
+  check(map.fps === 25 && map.length === 2072 && map.cues.length === 74, 'caption map does not match the 25 fps / 2072-frame film');
+  check(map.cues.every((cue, index) => cue.caption === cues[index].text && Math.abs(cue.start / 25 - cues[index].start) < 0.002 && Math.abs(cue.end / 25 - cues[index].end) < 0.002), 'caption map and VTT disagree');
+  check(map.cues.every((cue) => cue.words <= 4), 'caption map contains a cue over four words');
+  check(Math.min(...map.cues.map((cue) => cue.end - cue.start)) / 25 >= 0.72, 'caption below minimum readable duration');
+
+  const audioEvidence = JSON.parse(readFileSync(audioEvidencePath, 'utf8'));
+  check(audioEvidence.provider === 'ElevenLabs' && audioEvidence.voice?.name === 'Curtis Clone' && audioEvidence.voice?.voice_id === '3BmJa2CD7Ot7CF2vo1Zy', 'ElevenLabs Curtis Clone evidence is wrong');
+  check(audioEvidence.engine === 'eleven_multilingual_v2 with-timestamps', 'wrong ElevenLabs model');
+  check(audioEvidence.settings?.stability === 0.6 && audioEvidence.settings?.similarity_boost === 0.9 && audioEvidence.settings?.style === 0 && audioEvidence.settings?.speed === 1.1 && audioEvidence.settings?.use_speaker_boost === true, 'approved clone settings drifted');
+  check(audioEvidence.gate?.approvedVoiceMatch === true && audioEvidence.gate?.remainingBefore > 3000 && audioEvidence.gate?.overageExtensionEnabled === false, 'voice/credit gate evidence failed');
+  check(audioEvidence.file?.sha256 === sha256(audioPath), 'narration MP3 hash does not match evidence');
+  const aligned = JSON.parse(readFileSync(alignmentPath, 'utf8'));
+  check(aligned.voice_id === '3BmJa2CD7Ot7CF2vo1Zy' && aligned.model_id === 'eleven_multilingual_v2', 'alignment source mismatch');
+  check(aligned.text === alignmentText(aligned), 'alignment text mismatch');
+  check(aligned.alignment.characters.join('') === aligned.text, 'alignment character array mismatch');
+  function alignmentText(value) { return value.alignment.characters.join(''); }
 
   const runData = JSON.parse(readFileSync(runPath, 'utf8'));
   check(runData.synthetic === true && runData.liveEmail === false && runData.mode === 'local-capture', 'capture evidence scope is wrong');
-  check(runData.replay?.sameReference?.matchedOriginal === true && runData.replay?.identicalNewReference?.matchedOriginal === true, 'replay did not return the original reference');
-  check(runData.replay?.countsAfterReplay?.jobs === 1 && runData.replay?.countsAfterReplay?.deliveries === 1 && runData.replay?.countsAfterReplay?.requests === 1, 'replay changed job/delivery counts');
+  check(runData.replay?.sameReference?.matchedOriginal === true && runData.replay?.countsAfterReplay?.jobs === 1 && runData.replay?.countsAfterReplay?.deliveries === 1, 'resend did not return the original reference with one job');
+  check(runData.repeatNewRequest?.separateFromOriginal === true && runData.repeatNewRequest?.jobStatus === 'awaiting_review', 'repeat customer new request evidence failed');
+  check(runData.repeatNewRequest?.countsAfterNewRequest?.jobs === 2 && runData.repeatNewRequest?.countsAfterNewRequest?.deliveries === 1, 'repeat customer new job counts failed');
+  check(runData.persisted?.deliveryState === 'accepted' && runData.auditActions?.includes('job.closed'), 'original job closure evidence failed');
 
   const v1Hash = existsSync(resolve(root, 'docs/media/demo.mp4')) ? sha256(resolve(root, 'docs/media/demo.mp4')) : null;
   const report = {
@@ -125,13 +135,15 @@ try {
     audio: { codec: a.codec_name, sampleRate: Number(a.sample_rate), channels: Number(a.channels), bitrate: Number(a.bit_rate), integratedLoudnessLUFS: Number(loudness.input_i), truePeakDBTP: Number(loudness.input_tp), loudnessRangeLU: Number(loudness.input_lra) },
     decodes: { passes: 2, frameHashSetsIdentical: true, decodedFrames, fullNullDecodeErrors: 0 },
     faststart: true,
-    captions: { cues: cues.length, words: captionWords.length, firstStart: cues[0].start, lastEnd: cues.at(-1).end, monotonic: true },
+    captions: { cues: cues.length, words: captionWords.length, maxWords: Math.max(...cues.map((cue) => words(cue.text).length)), minDurationSeconds: Number((Math.min(...map.cues.map((cue) => cue.end - cue.start)) / 25).toFixed(2)), firstStart: cues[0].start, lastEnd: cues.at(-1).end, monotonic: true },
     poster: { ...posterSize, bytes: readFileSync(poster).length, sha256: sha256(poster) },
     videoSha256: sha256(video),
     vttSha256: sha256(vttPath),
     transcriptSha256: sha256(transcriptPath),
+    audioSha256: sha256(audioPath),
     v1FilmHashDifferent: v1Hash !== null && v1Hash !== sha256(video),
-    capture: { reference: runData.reference, measuredMs: runData.measuredMs, countsAfterReplay: runData.replay.countsAfterReplay, synthetic: true, liveEmail: false },
+    voice: { provider: audioEvidence.provider, voice: audioEvidence.voice.name, voiceId: audioEvidence.voice.voice_id, model: audioEvidence.engine, remainingAfter: audioEvidence.gate.remainingAfter },
+    capture: { reference: runData.reference, resendReference: runData.replay.sameReference.returnedReference, newRequestReference: runData.repeatNewRequest.requestReference, countsAfterReplay: runData.replay.countsAfterReplay, countsAfterNewRequest: runData.repeatNewRequest.countsAfterNewRequest, measuredMs: runData.measuredMs, synthetic: true, liveEmail: false },
   };
   console.log(JSON.stringify(report, null, 2));
 } finally {

@@ -2,16 +2,18 @@
 
 A customer sends an enquiry, gets no acknowledgement, and sends it again. Two people can end up handling the same job. Or a genuine repeat customer is blocked because the system remembers their phone number. Intake Relay v2 keeps the customer, each request and each job separate so the team can review the work once and know what happened next.
 
-**v2.0.1 is published.** [Watch the 79-second plain-English walkthrough](https://curtisboadum.github.io/intake-relay/) or open the [v2.0.1 release](https://github.com/curtisboadum/intake-relay/releases/tag/v2.0.1). The v2.0.0 product tag remains at `c8e4f62`; v2.0.1 adds the walkthrough and the updated Pages landing page.
+**v2.0.2 is published.** [Watch the 83-second plain-English walkthrough](https://curtisboadum.github.io/intake-relay/) or open the [v2.0.2 release](https://github.com/curtisboadum/intake-relay/releases/tag/v2.0.2). Narrated in Curtis's ElevenLabs clone with captions of at most four words in a fixed rail. Tags `v2.0.0` and `v2.0.1` remain in place.
 
 ## Watch the v2.0 walkthrough
 
-[![Watch the 79-second Intake Relay v2.0 plain-English walkthrough](docs/media/v2/demo-poster.png)](docs/media/v2/demo.mp4)
+[![Watch the 83-second Intake Relay v2.0 plain-English walkthrough](docs/media/v2/demo-poster.png)](docs/media/v2/demo.mp4)
 
-A 79-second walkthrough with a fictional customer, Jordan Miles. It shows the customer form, the reference, one protected staff job, approval of the exact reply, the local test record and the closed job. No technical knowledge is assumed.
+An 83-second walkthrough with a fictional customer, Jordan Miles. It shows the customer form, the reference, one protected staff job, approval of the exact reply, the local test record, the closed job, an immediate resend, and a repeat customer opening a separate job. No technical knowledge is assumed.
 
-- [Watch the MP4](docs/media/v2/demo.mp4) · [Read the transcript](docs/media/v2/demo-transcript.txt) · [Download captions](docs/media/v2/demo.vtt) · [Read the narration script](docs/media/v2/demo-script.md)
+- [Watch the MP4](docs/media/v2/demo.mp4) · [Listen to the narration MP3](docs/media/v2/demo-narration.mp3) · [Read the transcript](docs/media/v2/demo-transcript.txt) · [Download captions](docs/media/v2/demo.vtt) · [Read the narration script](docs/media/v2/demo-script.md)
 - [Walkthrough checks and capture evidence](docs/evidence/v2/walkthrough-qa.md)
+
+The voiceover uses the approved ElevenLabs `Curtis Clone` and locked settings. The visual is one continuous 1320x990 local recording, cut to the narration for evidence panels. Captions sit in a fixed 440x990 right rail, four words maximum, timed from ElevenLabs character alignment.
 
 The local footage is a test run: **the reply is saved locally for testing and no email is sent to a customer**. A separate online test sent one made-up message through Gmail to a throwaway test inbox over a temporary secure web address. It did not use a real customer, a paid provider or a permanent public website. No live test of an unclear reply outcome was run; resending was checked locally and in the separate online test, and the unclear-outcome safety was tested locally only.
 
@@ -51,13 +53,11 @@ These measurements come from [one automated synthetic journey](docs/evidence/v2/
 
 A separate [bounded load smoke](docs/evidence/v2/load-smoke.json) sent 120 synthetic requests at concurrency 12: 120 responses were `201`, p50 latency was 5.95 ms and p95 was 21.38 ms on an Apple M4 Pro with Node 26.13.1. This is one local run, not an SLA or hosted capacity claim.
 
-The [walkthrough capture run](docs/evidence/v2/walkthrough-run.json) came from a fresh synthetic local workspace on 22 December 2026. These times include browser automation and screenshot capture, so they are not human response times or hosted performance:
+The [walkthrough take](docs/evidence/v2/walkthrough-run.json) came from a fresh synthetic local workspace on 22 December 2026. Its timings include narration-scheduled pauses, so they are not response-time measurements. It recorded:
 
-- Form accepted to first staff action: 837 ms.
-- Approval to local capture acceptance: 348 ms.
-- Local capture acceptance to closed: 469 ms.
-- Form accepted to closed: 1,654 ms.
-- Same-reference replay and an identical fresh request reference both returned the original reference. Jobs stayed at 1, deliveries at 1 and requests at 1.
+- One closed job with local capture acceptance and no customer email.
+- An immediate resend returning the same reference. Counts stayed at 1 job, 1 delivery and 1 request.
+- A repeat customer's separate request opening a second job awaiting review. Counts became 2 jobs, 1 delivery and 2 requests.
 
 ## Verified and not verified
 
@@ -106,7 +106,7 @@ node scripts/check_v2_walkthrough.mjs   # FFprobe, two full decodes, audio, capt
 
 The v2 runtime uses Node built-ins. The full `make verify` suite also exercises the legacy v1 checks, so it needs git, `python3` and Poppler `pdftotext` on `PATH` in addition to Node 26. Browser checks are a separate command and CI job with pinned `playwright` and `@axe-core/playwright` versions in `package-lock.json`.
 
-Evidence by slice is in [docs/evidence/v2](docs/evidence/v2). `docs/media/v2` contains the [79-second v2.0 walkthrough](docs/media/v2/demo.mp4), its [poster](docs/media/v2/demo-poster.png), [captions](docs/media/v2/demo.vtt), [transcript](docs/media/v2/demo-transcript.txt) and the earlier synthetic screenshots. The walkthrough uses a fresh local run with synthetic data; the [walkthrough QA record](docs/evidence/v2/walkthrough-qa.md) lists the measured run, checks and limits. The earlier AI-voiced v1.1.0 film is kept on the [history page](https://curtisboadum.github.io/intake-relay/v1.html); its narration and images are not evidence for v2.
+Evidence by slice is in [docs/evidence/v2](docs/evidence/v2). `docs/media/v2` contains the [83-second v2.0 walkthrough](docs/media/v2/demo.mp4), its [poster](docs/media/v2/demo-poster.png), [narration MP3](docs/media/v2/demo-narration.mp3), [captions](docs/media/v2/demo.vtt), [transcript](docs/media/v2/demo-transcript.txt) and the earlier synthetic screenshots. The walkthrough uses a fresh continuous local take with synthetic data and an ElevenLabs `Curtis Clone` narration; the [walkthrough QA record](docs/evidence/v2/walkthrough-qa.md) lists the run, checks and limits. The earlier AI-voiced v1.1.0 film is kept on the [history page](https://curtisboadum.github.io/intake-relay/v1.html); its narration and images are not evidence for v2 and were not reused.
 
 ## Documents
 
@@ -129,4 +129,4 @@ Versions 1.0.0 and 1.1.0 remain available with their tags, releases, walkthrough
 
 ## Licence
 
-The MIT licence covers the original code and workflow JSON. Earlier recordings include an AI version of the author’s voice; the code licence excludes narration. The v2.0 walkthrough uses a fresh neutral local synthetic narration and does not reuse the v1.1.0 voice or images. Third-party terms are in [the v1 security notes](docs/security.md).
+The MIT licence covers the original code and workflow JSON. Earlier recordings include an AI version of the author’s voice; the code licence excludes narration. The v2.0 walkthrough uses a fresh narration from Curtis's own ElevenLabs `Curtis Clone` and does not reuse the v1.1.0 audio or images. Third-party terms are in [the v1 security notes](docs/security.md).

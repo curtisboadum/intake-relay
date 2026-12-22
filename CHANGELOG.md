@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.2 · 22 December 2026
+
+- Re-recorded the v2.0 walkthrough in the approved ElevenLabs `Curtis Clone` with the locked settings and one continuous generation request.
+- Rebuilt the film using the Codex recording method: one continuous 1320x990 local take, evidence panels timed to the narration, and a fixed 440x990 caption rail with four words maximum per cue.
+- Timed all 74 captions from ElevenLabs character alignment; 82.88 seconds at 25 fps, 1760x990. Updated README, Pages and QA records. No product behaviour changed.
+
 ## 2.0.1 · 22 December 2026
 
 - Added the 79-second plain-English Intake Relay v2.0 walkthrough with fresh synthetic local captures, a neutral local narration and burned-in captions.

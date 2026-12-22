@@ -1,21 +1,95 @@
 Intake Relay v2.0 plain-English walkthrough: transcript
 
-Synthetic local test and separately labelled online test. Narrated with a neutral local synthetic voice.
+Curtis Clone narration with burned-in captions of at most four words. Synthetic local test and separately labelled online test.
 
-[00:00.4] An enquiry comes in, and the customer hears nothing. A regular customer is treated like a stranger. Or two people pick up the same job.
+[00:00]
+  Here's how I
+  fixed this with
+  Intake Relay.
 
-[00:09.3] Intake Relay version two changes that.
+[00:03]
+  An enquiry comes in,
+  and the customer
+  hears nothing.
+  A regular customer
+  gets treated like
+  a stranger,
+  or two people
+  end up picking up
+  the same job.
 
-[00:12.2] The customer fills in the form once. They send it, and the screen gives them a reference they can quote.
+[00:12]
+  With version two,
+  the customer fills in
+  the form once,
+  and gets a reference
+  they can quote.
 
-[00:18.8] Only the team can open the staff inbox. Inside is one job, with the customer's message and a prepared reply. A member of staff checks that reply, then approves the exact wording.
+[00:19]
+  Only the team
+  can open the
+  staff inbox,
+  and inside there's
+  one job with the
+  customer's message
+  and a prepared reply.
 
-[00:30.5] Here, the reply is saved locally for testing. No email goes to a customer. Once that record is saved, the team can close the job.
+[00:27]
+  A member of staff
+  reads it,
+  then approves
+  the exact wording.
 
-[00:39.3] An immediate resend returns the same reference and no second job. A repeat customer can still ask for something new.
+[00:31]
+  Here, the reply
+  is saved locally
+  for testing,
+  so no email
+  goes to a customer.
+  Once that record
+  is saved,
+  the team can close
+  the job.
 
-[00:47.0] The separate online test went further. One made-up message was sent through Gmail to a throwaway test inbox, using a temporary secure web address. It was not a permanent public website, a real customer, or a paid provider.
+[00:41]
+  If someone sends
+  the same request
+  again straight away,
+  they get the
+  same reference
+  and there's still
+  one job,
+  while a repeat customer
+  can still ask
+  for something new.
 
-[01:01.8] If a reply's outcome is unclear, the job is held for a person and not sent again automatically. That safety was tested locally, not in a live run.
+[00:51]
+  I also ran
+  a separate online test.
+  One made-up message
+  went through Gmail
+  to a throwaway
+  test inbox over
+  a temporary secure
+  web address.
+  It wasn't
+  a permanent public
+  website,
+  a real customer,
+  or a paid provider.
 
-[01:11.6] One request. One job. One approved reply. A clear record of what happened.
+[01:06]
+  If a reply's outcome
+  is unclear,
+  the job's held
+  for a person
+  and it isn't sent
+  again automatically.
+  I tested that safety
+  locally,
+  not on
+  a live run.
+  One request,
+  one job,
+  one approved reply,
+  and a clear record.

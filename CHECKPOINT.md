@@ -1,6 +1,18 @@
 # Intake Relay v2.0 checkpoint
 
-## v2.0.1 plain-English walkthrough (in progress, 22 December 2026)
+## v2.0.2 walkthrough replacement (in progress, 22 December 2026)
+
+- Branch: `feat/v2-codex-method-elevenlabs` from `main` at `be55363`; tags `v2.0.0` and `v2.0.1` remain untouched.
+- Trigger: v2.0.1 broke the established rules (neutral voice, paragraph captions in a composed slideshow). This version uses the approved ElevenLabs `Curtis Clone` and the Codex recording method.
+- Voice: Curtis Clone `3BmJa2CD7Ot7CF2vo1Zy`, `eleven_multilingual_v2`, locked settings, one request, 1,183 characters, 82.059 s, character-cost header 521, 145,763 credits remaining before generation, overage disabled.
+- Script: 215 words, 74 cues of four words maximum, independent read PASS, humanizer pass recorded; first-person builder voice.
+- Take: one continuous 1320x990 Playwright recording, 52.72 s; actions scheduled against voice timeline, 0-4 ms lateness; source marker cut at frame 7.
+- Run: first ref `req-00c4c881-36e0-4682-aa0c-83270508b516`; resend returned the same ref with 1 job/1 delivery/1 request; repeat customer new request `req-0a18ec66-487c-4b9d-b244-3c9dbbd3df37` opened a second job awaiting review (2 jobs/1 delivery/2 requests); original job closed with local acceptance.
+- Film: 82.88 s, 1760x990, 25 fps, 2,072 frames; 74 caption cues in a fixed 440x990 rail; evidence panels switch at cue boundaries. Media SHA-256 `297a8c47039184bd30a44ac542e9d313e7b0fb2423d272179d51802f7712ff62`.
+- Local checks: `make verify` 821/821 + 4/4 mutants + repository check; `make verify-browser` 10/10; customer-site test 1/1; media check PASS; page axe 4/4 and playback PASS.
+- Pending: independent final QA/claims review, commit/push, remote CI, tag/release `v2.0.2`, live Pages/video hash verification.
+
+## v2.0.1 plain-English walkthrough (superseded 22 December 2026)
 
 - Branch: `feat/v2-plain-english-video` from `main` at `c8e4f62`; tag `v2.0.0` remains untouched.
 - Script gate: 207 words, independent read PASS after one revision, humanizer pass recorded.

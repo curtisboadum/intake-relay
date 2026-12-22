@@ -88,7 +88,7 @@ try {
             video.pause();
             return { advancedTo, duration: video.duration, videoWidth: video.videoWidth, videoHeight: video.videoHeight, readyState: video.readyState };
           });
-          if (!(playback.advancedTo > 0.5) || playback.videoWidth !== 1920 || playback.videoHeight !== 1080) throw new Error(`v2 video did not play correctly: ${JSON.stringify(playback)}`);
+          if (!(playback.advancedTo > 0.5) || playback.videoWidth !== 1760 || playback.videoHeight !== 990) throw new Error(`v2 video did not play correctly: ${JSON.stringify(playback)}`);
         }
       } else {
         if (layout.videoSources.join() !== 'media/demo.mp4') throw new Error('v1 history page lost the v1 film');

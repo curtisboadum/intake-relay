@@ -1,102 +1,223 @@
 WEBVTT
 
-NOTE Burned-in captions are present in demo.mp4; this file is the accessible text track.
+00:00:00.000 --> 00:00:00.720
+Here's how I
 
-1
-00:00:00.370 --> 00:00:03.550
-An enquiry comes in, and
-the customer hears nothing.
+00:00:00.720 --> 00:00:01.560
+fixed this with
 
-2
-00:00:03.750 --> 00:00:06.310
-A regular customer is treated like a stranger.
+00:00:01.560 --> 00:00:03.280
+Intake Relay.
 
-3
-00:00:06.530 --> 00:00:08.630
-Or two people pick up the same job.
+00:00:03.280 --> 00:00:04.960
+An enquiry comes in,
 
-4
-00:00:09.329 --> 00:00:11.609
-Intake Relay version two changes that.
+00:00:04.960 --> 00:00:05.800
+and the customer
 
-5
-00:00:12.220 --> 00:00:14.200
-The customer fills in the form once.
+00:00:05.800 --> 00:00:07.080
+hears nothing.
 
-6
-00:00:14.620 --> 00:00:17.920
-They send it, and the screen gives
-them a reference they can quote.
+00:00:07.080 --> 00:00:08.120
+A regular customer
 
-7
-00:00:18.784 --> 00:00:20.864
-Only the team can open the staff inbox.
+00:00:08.120 --> 00:00:08.920
+gets treated like
 
-8
-00:00:21.444 --> 00:00:25.264
-Inside is one job, with the customer's
-message and a prepared reply.
+00:00:08.920 --> 00:00:10.000
+a stranger,
 
-9
-00:00:25.604 --> 00:00:29.704
-A member of staff checks that reply,
-then approves the exact wording.
+00:00:10.000 --> 00:00:10.760
+or two people
 
-10
-00:00:30.529 --> 00:00:33.289
-Here, the reply is saved locally for testing.
+00:00:10.760 --> 00:00:11.600
+end up picking up
 
-11
-00:00:33.509 --> 00:00:35.209
-No email goes to a customer.
+00:00:11.600 --> 00:00:12.960
+the same job.
 
-12
-00:00:35.389 --> 00:00:38.649
-Once that record is saved,
-the team can close the job.
+00:00:12.960 --> 00:00:14.440
+With version two,
 
-13
-00:00:39.341 --> 00:00:43.061
-An immediate resend returns the
-same reference and no second job.
+00:00:14.440 --> 00:00:15.720
+the customer fills in
 
-14
-00:00:43.161 --> 00:00:46.121
-A repeat customer can still
-ask for something new.
+00:00:15.720 --> 00:00:17.040
+the form once,
 
-15
-00:00:47.018 --> 00:00:49.238
-The separate online test went further.
+00:00:17.040 --> 00:00:18.160
+and gets a reference
 
-16
-00:00:49.478 --> 00:00:53.098
-One made-up message was sent through
-Gmail to a throwaway test inbox,
+00:00:18.160 --> 00:00:19.480
+they can quote.
 
-17
-00:00:53.418 --> 00:00:55.758
-using a temporary secure web address.
+00:00:19.480 --> 00:00:20.200
+Only the team
 
-18
-00:00:56.098 --> 00:01:00.838
-It was not a permanent public website,
-a real customer, or a paid provider.
+00:00:20.200 --> 00:00:20.920
+can open the
 
-19
-00:01:01.774 --> 00:01:06.974
-If a reply's outcome is unclear, the job is held
-for a person and not sent again automatically.
+00:00:20.920 --> 00:00:22.120
+staff inbox,
 
-20
-00:01:07.434 --> 00:01:10.674
-That safety was tested
-locally, not in a live run.
+00:00:22.120 --> 00:00:23.120
+and inside there's
 
-21
-00:01:11.564 --> 00:01:14.784
-One request. One job. One approved reply.
+00:00:23.120 --> 00:00:24.400
+one job with the
 
-22
-00:01:15.004 --> 00:01:16.644
-A clear record of what happened.
+00:00:24.400 --> 00:00:25.760
+customer's message
+
+00:00:25.760 --> 00:00:27.720
+and a prepared reply.
+
+00:00:27.720 --> 00:00:28.720
+A member of staff
+
+00:00:28.720 --> 00:00:29.600
+reads it,
+
+00:00:29.600 --> 00:00:30.320
+then approves
+
+00:00:30.320 --> 00:00:31.840
+the exact wording.
+
+00:00:31.840 --> 00:00:32.600
+Here, the reply
+
+00:00:32.600 --> 00:00:33.520
+is saved locally
+
+00:00:33.520 --> 00:00:34.760
+for testing,
+
+00:00:34.760 --> 00:00:35.720
+so no email
+
+00:00:35.720 --> 00:00:37.800
+goes to a customer.
+
+00:00:37.800 --> 00:00:38.680
+Once that record
+
+00:00:38.680 --> 00:00:39.600
+is saved,
+
+00:00:39.600 --> 00:00:40.520
+the team can close
+
+00:00:40.520 --> 00:00:41.440
+the job.
+
+00:00:41.440 --> 00:00:42.360
+If someone sends
+
+00:00:42.360 --> 00:00:43.320
+the same request
+
+00:00:43.320 --> 00:00:45.120
+again straight away,
+
+00:00:45.120 --> 00:00:45.840
+they get the
+
+00:00:45.840 --> 00:00:46.560
+same reference
+
+00:00:46.560 --> 00:00:47.360
+and there's still
+
+00:00:47.360 --> 00:00:48.080
+one job,
+
+00:00:48.080 --> 00:00:49.200
+while a repeat customer
+
+00:00:49.200 --> 00:00:49.920
+can still ask
+
+00:00:49.920 --> 00:00:51.240
+for something new.
+
+00:00:51.240 --> 00:00:51.960
+I also ran
+
+00:00:51.960 --> 00:00:53.840
+a separate online test.
+
+00:00:53.840 --> 00:00:54.840
+One made-up message
+
+00:00:54.840 --> 00:00:56.080
+went through Gmail
+
+00:00:56.080 --> 00:00:56.880
+to a throwaway
+
+00:00:56.880 --> 00:00:58.040
+test inbox over
+
+00:00:58.040 --> 00:00:59.440
+a temporary secure
+
+00:00:59.440 --> 00:01:00.680
+web address.
+
+00:01:00.680 --> 00:01:01.400
+It wasn't
+
+00:01:01.400 --> 00:01:02.320
+a permanent public
+
+00:01:02.320 --> 00:01:03.200
+website,
+
+00:01:03.200 --> 00:01:04.480
+a real customer,
+
+00:01:04.480 --> 00:01:06.360
+or a paid provider.
+
+00:01:06.360 --> 00:01:07.600
+If a reply's outcome
+
+00:01:07.600 --> 00:01:08.600
+is unclear,
+
+00:01:08.600 --> 00:01:09.400
+the job's held
+
+00:01:09.400 --> 00:01:10.360
+for a person
+
+00:01:10.360 --> 00:01:11.440
+and it isn't sent
+
+00:01:11.440 --> 00:01:13.360
+again automatically.
+
+00:01:13.360 --> 00:01:14.600
+I tested that safety
+
+00:01:14.600 --> 00:01:15.320
+locally,
+
+00:01:15.320 --> 00:01:16.040
+not on
+
+00:01:16.040 --> 00:01:17.000
+a live run.
+
+00:01:17.000 --> 00:01:18.160
+One request,
+
+00:01:18.160 --> 00:01:19.160
+one job,
+
+00:01:19.160 --> 00:01:20.600
+one approved reply,
+
+00:01:20.600 --> 00:01:22.560
+and a clear record.

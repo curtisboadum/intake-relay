@@ -1,48 +1,60 @@
 # Walkthrough independent QA and claims review
 
-Reviewer: separate fresh-context review session (`ses_d60de6059ffeOztpGDTyJcXYuc`), read-only.
+Reviewer: separate fresh-context review session (`ses_d60b930eaffe1zHLr0Q7zegBtX`), read-only.
 Date: 22 December 2026.
-Scope: `docs/media/v2/demo.mp4`, poster, VTT, transcript, script, capture/audio/caption evidence, Pages landing page, archived v1 page, README, changelog and package version.
+Scope: the **v2.0.2** Codex-method replacement: `docs/media/v2/demo.mp4`, poster, narration MP3, script, grouping, alignment, captions, continuous-take evidence, Pages landing page, README, changelog and package version.
 
 ## Verdict
 
 **PASS** after one revision. No High or Medium findings remain.
 
+## What changed from the rejected v2.0.1 cut
+
+The v2.0.1 film used a neutral macOS voice, composed slideshow scenes and paragraph captions. The v2.0.2 replacement follows the rules established for the first Codex recordings:
+
+- approved ElevenLabs `Curtis Clone`, locked settings, one continuous generation request;
+- one continuous 1320x990 local screen take;
+- fixed 440x990 right-hand caption rail, **74 cues, four words maximum**;
+- captions timed from ElevenLabs character alignment, not approximate transcription;
+- first-person builder narration, 215 words, 82.88 s total, 1760x990 at 25 fps;
+- evidence panels cut in at exact narration cue frames for the separate online test and limits.
+
 ## First read: REVISE
 
-Findings:
+Blocking finding:
 
-1. **Medium, fixed:** `docs/evidence/v2/walkthrough-qa.md` carried file-size and bitrate numbers from an earlier render. FFprobe showed the final file was 8,067,545 bytes and format bitrate 816,179 b/s, not 7,637,972 bytes / 772.7 kb/s.
-2. **Low, fixed:** `docs/media/v2/demo-script.md` still said “Not yet recorded” after recording; the status now records that the script was finalised before recording and recorded on 22 December 2026.
-3. **Low, publication gate:** “v2.0.1 is published” and the release link necessarily precede the actual release in the pre-publication tree. The reviewer confirmed the QA record did not claim remote verification early; publication was held until PASS.
-4. **Low, fixed:** the limits card line “The limit is part of the claim.” read like QA copy. It was replaced with “Tested locally only; no live send was used for this check.”
-5. **Low, kept:** small timestamp/reply-preference text remains inside the captured staff job panel. The persistent local-test banner above it resolves any ambiguity, and the text is genuine capture context.
-6. **Low, kept:** `tier-b-evidence.md` discloses exploratory synthetic sends before the clean final journey. The film's “One made-up message” claim describes the clean final staging journey, and the evidence remains linked.
+1. **Medium, fixed:** `docs/reviews/walkthrough-claims.md` was still the v2.0.1 review (old 79.076 s / 22-cue numbers and old publication claims) while `docs/evidence/v2/walkthrough-qa.md` pointed to it as current. This file was replaced with the v2.0.2 review before publication.
 
-Fixing the Medium finding and the limits wording required one final re-render so the evidence, media hash and QA numbers all agree. The old render's `a08a7f…` hash was replaced by `e11f9ff…`; no narration, captions or capture data changed.
+Optional Low items, all fixed:
 
-## Final read: PASS
+2. `walkthrough-qa.md` said “19 actions”; the take log has **18 actions**, lateness 0-4 ms.
+3. `README.md` said “word alignment”; corrected to **character alignment**.
+4. `walkthrough-qa.md` said no pause exceeds 1 s “on the final MP4”; the MP4 includes an intentional 0.8 s tail hold. Corrected to “between speech in the narration MP3”; final-film tail noted separately.
+5. Whisper differences omitted the primed-pass ASR variant “That proves” for “then approves”; the QA/audio notes now list all ASR-only variants and make clear no caption text comes from Whisper.
+6. The clean final online journey sent one made-up message, while `tier-b-evidence.md` also discloses earlier exploratory synthetic sends. The claims matrix now states the film refers to the clean final controlled journey.
 
-Re-verified read-only against final artifacts:
+No re-record or re-render was needed for these documentation corrections; media hashes did not change.
 
-- Final MP4: 8,093,948 bytes, SHA-256 `e11f9ffdcbd2755ec37ce7c3e4efb43c0f51ddd510342a8f30c21d5d48ec1ca4`, 79.076146 s, 1,897 frames, format bitrate 818.9 kb/s (video 640.0 kb/s, audio 173.5 kb/s). QA record matches.
+## Final review evidence
+
+The reviewer verified read-only:
+
 - `node scripts/check_v2_walkthrough.mjs`: `ok: true`.
-- `node scripts/check_v2_pages_accessibility.mjs`: `ok: true`; 4/4 page/viewport checks, 0 axe violations, playback loaded and advanced, MP4 range 206.
-- Inspected all six caption contact sheets covering all 22 cue midpoints from the pre-limits-tweak render, plus regenerated `sheet-5.png` and full-size `t-63.50.png` for the changed limits card. The reviewer confirmed other sheets were unaffected by the single-card wording change, and the caption/decode checks re-ran green on the final file.
-- Audience language: no forbidden implementation terms in the film or landing page. The narration and labels remain plain English for a non-technical service-business owner.
-- Truth: local capture is labelled “Saved locally for testing. No email was sent”; the separate online test is limited to one made-up message through Gmail to a throwaway test inbox over a temporary secure web address, with no real customer, paid provider or permanent public website; no live unclear-outcome test is claimed; repeat/new-request and timeout safety claims match the v2 source and tests.
-- Story: problem first, then send once → reference → one job → staff approve exact reply → local recorded delivery → closed job, with repeat and limits.
-- No v1 voice or images are reused. The v1 page is clearly labelled history and links back to v2.
-- README and landing page put the v2 film near the top; every local link and media reference resolves. Remote CI/Pages were left for after publication and were not falsely claimed.
+- `node scripts/check_v2_pages_accessibility.mjs`: `ok: true`; 4/4 page/viewport checks, 0 axe violations, 0 overflow, 0 broken images, 1760x990 playback, 82.88 s duration, range 206.
+- Final MP4: 5,204,838 bytes, SHA-256 `297a8c47039184bd30a44ac542e9d313e7b0fb2423d272179d51802f7712ff62`, 82.88 s, 1760x990, 25 fps, 2,072 frames, H.264 High yuv420p, AAC 48 kHz mono, faststart, two identical decodes, clean null decode.
+- Poster: 466,514 bytes, 1760x990, SHA-256 `7fd635fae44481e77c7e4aed9cd8f493464f90b0024b4b3c219261e3bebe06d0`, byte-identical to the 32.90 s frame.
+- Narration MP3: 1,314,106 bytes, 82.059 s, SHA-256 `ba99e3482fd330968da50030249bd32348bffbd25468243e5ad177c078df4f67`.
+- Loudness: -20.00 LUFS, true peak -1.82 dBTP, LRA 3.40 LU.
+- All **nine 3x3 contact sheets** covering all **74 cue midpoints** were viewed, plus the poster, six key full-size frames, both landing-page screenshots and extra boundary frames.
+- Adjacent frames at every evidence-panel boundary (1280→1281, 1345→1346, 1516→1517, 1658→1659, 1924→1925) switch exactly at cue frames 46, 50, 56, 61 and 71.
+- Caption rail: 75 panels (74 cues + tail), captions 34-406 px inside the 28-412 px safe area, no text overflow. Max 4 words, min duration 0.72 s, max start offset -0.249 s.
+- Claimed visual states match the voice at inspected cue midpoints: form fill, receipt reference, protected staff job, approval, local accepted record, closed job, highlighted same reference, separate repeat-customer job, online-test flow, limits and closing record.
+- Voice evidence matches the approved cloned profile and locked settings; single request; credit/overage gate recorded; no v1 audio or images reused; no human listening claimed.
+- Local capture is labelled saved locally for testing with no customer email; the separate online test is correctly bounded; the unclear-outcome safety is described as locally tested only with no live test claim.
+- README and Pages present the v2.0.2 film plainly; v1.1.0 remains separate history; no stale 79-second / 207-word / neutral-voice copy remains in current v2 copy.
 
 ## Review limits
 
-- The reviewer inspected every caption-midpoint contact sheet, six full-size key frames, the poster and both page screenshots, not continuous video playback.
-- Audio was assessed from VTT, Whisper transcript, loudness, silence and metadata; no human listening was performed.
-- No audience or comprehension test was performed, and none is claimed.
-- The reviewer did not run the full repository/browser suites; the integrator ran them separately (see `docs/evidence/v2/walkthrough-qa.md`).
-
-## Housekeeping completed after PASS
-
-- This review file was added at the path referenced by the QA record.
-- Remote CI, Pages build, live video hash and the GitHub release were verified only after publishing, and reported with the release.
+- Still-frame/contact-sheet inspection only; no continuous playback and no human listening. Naturalness, comprehension and audience response remain unverified by a human.
+- Remote CI, Pages build, live hashes and release verification occur only after publication and are reported with the release.
+- The reviewer inspected the integrator's saved test logs for `make verify` (821/821, 4/4 mutants), browser (10/10) and customer-site (1/1); the integrator reran those suites locally.
