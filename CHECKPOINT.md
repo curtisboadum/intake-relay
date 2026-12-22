@@ -1,6 +1,6 @@
 # Intake Relay v2.0 checkpoint
 
-## v2.0.2 walkthrough replacement (in progress, 22 December 2026)
+## v2.0.2 walkthrough replacement (published, 22 December 2026)
 
 - Branch: `feat/v2-codex-method-elevenlabs` from `main` at `be55363`; tags `v2.0.0` and `v2.0.1` remain untouched.
 - Trigger: v2.0.1 broke the established rules (neutral voice, paragraph captions in a composed slideshow). This version uses the approved ElevenLabs `Curtis Clone` and the Codex recording method.
@@ -10,7 +10,9 @@
 - Run: first ref `req-00c4c881-36e0-4682-aa0c-83270508b516`; resend returned the same ref with 1 job/1 delivery/1 request; repeat customer new request `req-0a18ec66-487c-4b9d-b244-3c9dbbd3df37` opened a second job awaiting review (2 jobs/1 delivery/2 requests); original job closed with local acceptance.
 - Film: 82.88 s, 1760x990, 25 fps, 2,072 frames; 74 caption cues in a fixed 440x990 rail; evidence panels switch at cue boundaries. Media SHA-256 `297a8c47039184bd30a44ac542e9d313e7b0fb2423d272179d51802f7712ff62`.
 - Local checks: `make verify` 821/821 + 4/4 mutants + repository check; `make verify-browser` 10/10; customer-site test 1/1; media check PASS; page axe 4/4 and playback PASS.
-- Pending: independent final QA/claims review, commit/push, remote CI, tag/release `v2.0.2`, live Pages/video hash verification.
+- Independent QA/claims: PASS after one revision (stale review file and four Low documentation items fixed; media unchanged); record at `docs/reviews/walkthrough-claims.md`.
+- Published: release commit `697a4c031ec9b7e7b0632b374627d771ed4a3193` on `main`; annotated tag `v2.0.2` and GitHub release at that commit. Branch CI 51153539895 and main CI 51153820601 passed (verify + browser); Pages run 51153817510 built and deployed `697a4c0`. Live MP4, narration MP3, poster, VTT and transcript hashes match the repository. `v2.0.0` and `v2.0.1` tags/releases unchanged.
+- Final evidence bookkeeping: this verification is recorded in a docs-only follow-up commit on `main`; tag `v2.0.2` stays at `697a4c0`.
 
 ## v2.0.1 plain-English walkthrough (superseded 22 December 2026)
 

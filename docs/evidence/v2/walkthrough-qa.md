@@ -144,4 +144,17 @@ Run locally on the feature branch after the media and documentation changes:
 
 Independent QA/claims review: **PASS after one revision**. The first read found one stale review file and four Low documentation items; all were fixed, the media hashes did not change, and the reviewer confirmed PASS on the final documents and checks. The full disposition is in `docs/reviews/walkthrough-claims.md`.
 
-Remote CI, Pages build commit, live media hashes and the GitHub release are verified after publication and recorded in the final publication report; this document does not claim a remote result before it is observed.
+## Publication verification
+
+Release commit: `697a4c031ec9b7e7b0632b374627d771ed4a3193` on `main`. Annotated tag `v2.0.2` points to that commit.
+
+- Branch CI (`feat/v2-codex-method-elevenlabs`), run [51153539895](https://github.com/curtisboadum/intake-relay/actions/runs/51153539895): **verify and browser passed**.
+- Main CI, run [51153820601](https://github.com/curtisboadum/intake-relay/actions/runs/51153820601): **verify and browser passed** on `697a4c0`.
+- Pages deployment, run [51153817510](https://github.com/curtisboadum/intake-relay/actions/runs/51153817510): **build, deploy and report passed**. The Pages builds API reports `status: built` and `commit: 697a4c031ec9b7e7b0632b374627d771ed4a3193`.
+- GitHub release [v2.0.2](https://github.com/curtisboadum/intake-relay/releases/tag/v2.0.2): published 22 December 2026, target `697a4c0`; release URL returned HTTP 200.
+- Earlier tags are unchanged: `v2.0.0` peeled commit `c8e4f62`, tag object `16119d46…`; `v2.0.1` peeled commit `a45ae62`, tag object `fddea26e…`. Their releases remain published.
+- Live page `https://curtisboadum.github.io/intake-relay/` serves the v2.0.2 title and copy, the v2 walkthrough, `Curtis Clone` narration pill, `media/v2/demo.mp4`, narration MP3, poster, transcript, VTT and the `v1.html` history link.
+- Live MP4: HTTP 200, `content-type: video/mp4`, `content-length: 5204838`, `accept-ranges: bytes`; downloaded SHA-256 `297a8c47039184bd30a44ac542e9d313e7b0fb2423d272179d51802f7712ff62`, identical to the repository file.
+- Live narration MP3 SHA-256 `ba99e3482fd330968da50030249bd32348bffbd25468243e5ad177c078df4f67`, poster `7fd635fae44481e77c7e4aed9cd8f493464f90b0024b4b3c219261e3bebe06d0`, VTT `5b2b83ca…`, transcript `2a124e97…`; all match the repository files.
+
+This verification section is recorded in a docs-only follow-up commit on `main`; tag `v2.0.2` remains at the verified release commit `697a4c0`. The follow-up was also checked by CI and the Pages build, with the same live media hashes.
