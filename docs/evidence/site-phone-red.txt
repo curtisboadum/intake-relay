@@ -1,0 +1,19 @@
+Customer site phone formatting: RED (before the readEnquiry fix)
+Command: node --test tests/customer-site.test.ts
+
+✖ accepts a browser-formatted phone and delivers the canonical E.164 number exactly
+  AssertionError [ERR_ASSERTION]: "+44 7700 900101"
+
+  400 !== 202
+
+    actual: 400,
+    expected: 202,
+    operator: 'strictEqual'
+
+✔ rejects phone values that are not E.164 after conventional punctuation
+ℹ tests 16
+ℹ pass 15
+ℹ fail 1
+
+The browser sends "+44 7700 900101" and the server answered 400, so the
+canonical number never reached the injected submit callback.

@@ -1,0 +1,28 @@
+# Business handoff red evidence
+# Node v26.13.1, native TypeScript, no npm packages
+# Command: node --test tests/business-handoff.test.ts
+# All 4 tests failed on intended assertions; no module or import errors.
+
+✖ Alder & Pine sends each home-service lead to the right queue
+  AssertionError [ERR_ASSERTION]: boiler_repair
+    actual: 'service',
+    expected: 'heating'
+
+✖ North Studio sends bookings to its desk and holds the print quote
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression
+    /Thanks for getting in touch with North Studio\. We've received your request\./
+    actual: 'Dear Jordan,\n\nThank you for contacting North Studio about your Portrait session enquiry...'
+
+✖ a price request is held for approval on a routine service
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression
+    /We'll review your request and get back to you\./
+    actual: 'Dear Jordan,\n\nThank you for contacting Alder & Pine Home Services about your Boiler repair enquiry...'
+
+✖ the acknowledgement is one greeting, one receipt and no signature or price
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 2,
+    expected: 1
+
+ℹ tests 4
+ℹ pass 0
+ℹ fail 4

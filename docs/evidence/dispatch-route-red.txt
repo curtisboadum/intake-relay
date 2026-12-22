@@ -1,0 +1,14 @@
+Business dispatch route - RED (before implementation)
+Command: node --test tests/business-dispatch-route.test.ts
+Scrub: absolute paths, timings and stack frames removed; synthetic fixtures only; no secrets.
+
+✖ worker-only dispatch omits the delivery command and the worker delivers from SQLite
+  AssertionError [ERR_ASSERTION]: true !== false
+
+✖ a signed deliver command is rejected while the worker owns dispatch
+  AssertionError [ERR_ASSERTION]: 200 !== 404
+
+✖ worker-only dispatch requires the full business configuration
+  AssertionError [ERR_ASSERTION]: expected startRelayServer to reject worker-only dispatch without business
+
+ℹ tests 5 | pass 2 | fail 3

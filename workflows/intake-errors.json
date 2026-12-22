@@ -68,7 +68,7 @@
   "meta": {
     "pipelineGuard": {
       "fragment": "workflows/contract.fragment.json",
-      "sha256": "2f927211e6a06287684e47e5dad317adfde9d5976ef5cb768dc7210b1c88521b"
+      "sha256": "46fc95fbbd2147d9a87658f192559f75b9e535ef77c4146257d68c08d0e32864"
     },
     "generatedBy": "scripts/generate_n8n_workflows.mjs",
     "contractVersion": "1.0"

@@ -1,0 +1,30 @@
+# Business relay green evidence
+# Node v26.13.1, native TypeScript, no npm packages
+# Command: node --test --test-name-pattern='(unknown submitted service|bare ASCII mailbox|signing key identity|business deliveries use|records capture|accepts only \.test|receiveAsync applies)' tests/business-relay.test.ts
+# The same 7 tests that failed red now pass.
+
+✔ an unknown submitted service is never rewritten from the message text (10.18425ms)
+✔ the reply contact is one bare ASCII mailbox, with no padding, list or name (19.007209ms)
+✔ the signing key identity is frozen on restart and the key is never stored (7.753375ms)
+✔ business deliveries use the smtp outbox destination and mail mode (4.860834ms)
+✔ capture mode records capture but still reports smtp acceptance (4.023417ms)
+✔ capture mode accepts only .test recipients and fails before extraction or queueing (4.138583ms)
+✔ receiveAsync applies the same business gates and dedupe (5.078959ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.052916
+
+# Full business relay file
+ℹ tests 35
+ℹ pass 35
+ℹ fail 0
+
+# Full repository suite
+ℹ tests 453
+ℹ pass 453
+ℹ fail 0

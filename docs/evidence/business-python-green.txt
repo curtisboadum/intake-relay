@@ -1,0 +1,11 @@
+# Mail-runtime startup preflight - GREEN (after implementation)
+# command: node --test tests/business-python.test.ts tests/business-cli.test.ts
+# excerpt (paths and usernames scrubbed)
+
+✔ a working interpreter is probed with -I, the required imports and a sanitized environment
+✔ a non-zero probe is unavailable, never a raw interpreter message
+✔ a missing submitting script fails before any interpreter runs
+✔ serve and desk never announce ready when the mail-runtime preflight fails
+ℹ tests 32
+ℹ pass 32
+ℹ fail 0

@@ -108,6 +108,10 @@ export function buildWorkflows(contract, fragmentText) {
   const guardSha = createHash('sha256').update(fragmentText).digest('hex');
   const awaiting = requireState(contract, 'AWAITING_APPROVAL');
   const queued = requireState(contract, 'DELIVERY_QUEUED');
+  // The resume URL belongs to the legacy approval Wait only: a fresh awaiting
+  // receipt without the staff-review marker of a real business profile.
+  const resumeEligible =
+    `($json.status === '${awaiting}' && $json.duplicate !== true && $json.staffReview !== true)`;
 
   const webhookName = 'Webhook - signed intake';
   const coreIntakeName = 'Relay core - receive intake';
@@ -168,7 +172,7 @@ export function buildWorkflows(contract, fragmentText) {
       parameters: {
         respondWith: 'json',
         responseBody:
-          '={{ ({ intake_id: $json.intake_id, status: $json.status, duplicate: $json.duplicate, model_mode: $json.model_mode, reason_code: $json.reason_code, resumeUrl: $execution.resumeUrl }) }}',
+          `={{ ({ intake_id: $json.intake_id, status: $json.status, duplicate: $json.duplicate, model_mode: $json.model_mode, reason_code: $json.reason_code, ...(${resumeEligible} ? { resumeUrl: $execution.resumeUrl } : {}) }) }}`,
         options: {},
       },
       id: 'respondReceipt',
@@ -184,6 +188,7 @@ export function buildWorkflows(contract, fragmentText) {
       conditions: [
         statusCondition('cAwaitStatus', '={{ $json.status }}', awaiting),
         falseCondition('cAwaitFresh', '={{ $json.duplicate }}'),
+        falseCondition('cAwaitStaff', '={{ $json.staffReview === true }}'),
       ],
     }),
     {

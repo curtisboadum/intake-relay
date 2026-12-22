@@ -1,0 +1,99 @@
+$ node --test --test-reporter=spec tests/business-inbox.test.ts
+# Run against the minimal stub: readInbox returns [] and the SMTP listener
+# accepts every command. Absolute paths are scrubbed to <repo>.
+# Summary of the full run: 11 tests, 1 pass, 10 fail -- every failure is a
+# behavioural assertion, none is an import or syntax error.
+
+✔ module import starts no inbox process and prints nothing (71.10525ms)
+✖ receives a real SMTP message and persists one private raw file (74.600875ms)
+✖ decodes standard text/plain quoted-printable, base64 and UTF-8 bodies (73.859625ms)
+✖ readInbox reads only bounded regular .eml files and sorts by arrival (3.534583ms)
+✖ readInbox decodes simple RFC2047 headers and an 8bit UTF-8 body (0.841625ms)
+✖ SMTP order, single .test recipient and address validation are enforced (72.158667ms)
+✖ AUTH, STARTTLS, SMTPUTF8 and oversize declarations are refused (80.463084ms)
+✖ bare LF and bare CR are protocol errors and save nothing (73.88825ms)
+✖ RSET clears the transaction while NOOP and QUIT stay valid (73.558042ms)
+✖ a message that exceeds the DATA limit is refused and not saved (75.326667ms)
+✖ SIGTERM stops the inbox cleanly with no temporary files (73.9545ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 1
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 795.492084
+
+✖ receives a real SMTP message and persists one private raw file
+  AssertionError [ERR_ASSERTION]: DATA rejected: 250 ok
+
+  250 !== 354
+
+      at deliver (<repo>/tests/business-inbox.test.ts:218:10)
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:249:18)
+
+✖ decodes standard text/plain quoted-printable, base64 and UTF-8 bodies
+  AssertionError [ERR_ASSERTION]: DATA rejected: 250 ok
+
+  250 !== 354
+
+      at deliver (<repo>/tests/business-inbox.test.ts:218:10)
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:292:17)
+
+✖ readInbox reads only bounded regular .eml files and sorts by arrival
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   'Older',
+  -   'Newer'
+  - ]
+
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:326:10)
+
+✖ readInbox decodes simple RFC2047 headers and an 8bit UTF-8 body
+  TypeError [Error]: Cannot read properties of undefined (reading 'from')
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:341:24)
+
+✖ SMTP order, single .test recipient and address validation are enforced
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  250 !== 503
+
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:355:10)
+
+✖ AUTH, STARTTLS, SMTPUTF8 and oversize declarations are refused
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  250 !== 502
+
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:375:10)
+
+✖ bare LF and bare CR are protocol errors and save nothing
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  250 !== 500
+
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:388:10)
+
+✖ RSET clears the transaction while NOOP and QUIT stay valid
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  250 !== 503
+
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:414:10)
+
+✖ a message that exceeds the DATA limit is refused and not saved
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  250 !== 354
+
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:428:10)
+
+✖ SIGTERM stops the inbox cleanly with no temporary files
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  null !== 0
+
+      at TestContext.<anonymous> (<repo>/tests/business-inbox.test.ts:440:10)

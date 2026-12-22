@@ -82,16 +82,35 @@ function viewFlow(data) {
 </section>`
 }
 
+function viewFlowCapture(data) {
+  const nodes = data.path.map((name) => `<li>${esc(name)}</li>`).join('')
+  return `<section id="flow" class="view" data-view="flow" aria-labelledby="flow-title">
+  <p class="kicker">Recorded path</p>
+  <h1 id="flow-title">From enquiry to reply</h1>
+  <p class="lede">Jordan reports a kitchen sink leak. He gives consent for a reply and asks for a plumber.</p>
+  <ol class="flow">
+    <li class="step"><span class="n">01</span><strong>Website form</strong><p>The gateway signs the request and sends it to n8n.</p></li>
+    <li class="step"><span class="n">02</span><strong>TypeScript service</strong><p>n8n passes the form to my service, which checks the signature and consent.</p></li>
+    <li class="step"><span class="n">03</span><strong>Duplicate check</strong><p>SQLite holds the original job. A repeat submission returns the same record.</p></li>
+    <li class="step"><span class="n">04</span><strong>Plumbing queue</strong><p>The rules classify the leak as SUPPORT. The service choice puts it in the plumbing queue.</p></li>
+    <li class="step"><span class="n">05</span><strong>Test inbox</strong><p>The local mail server accepts one confirmation. I can open it in the test inbox.</p></li>
+  </ol>
+  <p class="branch">Jordan’s price question is held separately. Staff check the reply before it can go out.</p>
+  <p class="fine">I tested qwen3:4b via Ollama on the development examples. It matched ${data.matched} of ${data.eligible} reference labels.</p>
+  <details class="nodes"><summary>Inside n8n · ${data.path.length} nodes</summary><ol>${nodes}</ol></details>
+</section>`
+}
+
 function viewModel(data) {
   const modelShare = share(data.matched, data.eligible)
   const rulesShare = share(data.rules, data.eligible)
   return `<section id="model" class="view" data-view="model" aria-labelledby="model-title" hidden>
   <p class="kicker">Routing</p>
   <h1 id="model-title">Who decides?</h1>
-  <p class="lede">I checked the model and the routing rules against the expected category for each eligible enquiry.</p>
+  <p class="lede">I compared each suggestion with the category assigned to the example before the run.</p>
   <div class="bars">
     <div class="bar">
-      <p class="bar-head"><span>Model</span><span class="bar-num">${data.matched} of ${data.eligible} · ${modelShare}</span></p>
+      <p class="bar-head"><span>Qwen3 4B · Ollama</span><span class="bar-num">${data.matched} of ${data.eligible} · ${modelShare}</span></p>
       <div class="track" role="img" aria-label="Model ${data.matched} of ${data.eligible}"><span style="width:${modelShare}"></span></div>
     </div>
     <div class="bar">
@@ -101,7 +120,7 @@ function viewModel(data) {
   </div>
   <p class="mismatch"><span class="lbl">Example mismatch</span><span>Expected <b>${words(data.mismatch.expected)}</b></span><span>Model suggested <b>${words(data.mismatch.advisory)}</b></span></p>
   <p class="note">Of ${data.sample} synthetic enquiries, ${data.eligible} passed the input checks. These results cover that development sample alone.</p>
-  <p class="fine">The model suggests a category. The rules decide where the enquiry goes.</p>
+  <p class="fine">The model suggests a category. The service and review rules decide where the job goes.</p>
 </section>`
 }
 
@@ -122,6 +141,26 @@ function viewTiming(data) {
   </div>
   <p class="tl-label"><b>Draft</b> ${sec(data.draftMs)} s <b>Approval</b> ${sec(data.waitMs)} s <b>Other</b> ${rest} ms</p>
   <p class="note">A script approved this test reply. The wait accounts for ${share(data.waitMs, data.totalMs)} of the time to first reply.</p>
+  <p class="fine"><a href="metrics.html">View the benchmark</a></p>
+</section>`
+}
+
+function viewTimingCapture(data) {
+  const mailMs = Number(data.totalMs) - Number(data.draftMs)
+  return `<section id="timing" class="view" data-view="timing" aria-labelledby="timing-title" hidden>
+  <p class="kicker">One recorded run</p>
+  <h1 id="timing-title">Where the time went</h1>
+  <div class="figures">
+    <p><strong>${sec(data.draftMs)}</strong><span>seconds to draft</span></p>
+    <p><strong>${sec(mailMs)}</strong><span>seconds in the mail step</span></p>
+    <p><strong>${sec(data.totalMs)}</strong><span>seconds to SMTP acceptance</span></p>
+  </div>
+  <div class="timeline" role="img" aria-label="Draft ${sec(data.draftMs)} seconds, mail step ${sec(mailMs)} seconds">
+    <span class="seg draft" style="width:${share(data.draftMs, data.totalMs)}"></span>
+    <span class="seg rest" style="width:${share(mailMs, data.totalMs)}"></span>
+  </div>
+  <p class="tl-label"><b>Draft</b> ${sec(data.draftMs)} s <b>Mail step</b> ${sec(mailMs)} s <b>Total</b> ${sec(data.totalMs)} s</p>
+  <p class="note">I measured from receipt of the form to acceptance by the local mail server. The team still had to follow up.</p>
   <p class="fine"><a href="metrics.html">View the benchmark</a></p>
 </section>`
 }
@@ -165,9 +204,9 @@ export function renderView(data) {
   <p class="status"><span aria-hidden="true"></span>Synthetic test</p>
 </header>
 <main>
-${viewFlow(data)}
+${data.capture ? viewFlowCapture(data) : viewFlow(data)}
 ${viewModel(data)}
-${viewTiming(data)}
+${data.capture ? viewTimingCapture(data) : viewTiming(data)}
 </main>
 <footer>
   <p><a href="index.html">Replay the enquiry</a> 　/　 <a href="metrics.html">Explore the measurements</a></p>

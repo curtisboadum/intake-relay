@@ -1,0 +1,11 @@
+Pre-consolidation run of the policy tests at HEAD:
+✔ numeric domains are reserved
+✔ reserved names and suffixes are case-insensitive
+✔ ordinary domains stay deliverable
+✔ mailbox helper applies the same policy to the domain part
+ℹ pass 4
+ℹ fail 0
+No behavioural red was reproducible: the shared policy already guarded numeric
+domains. The adapter's private copy omitted that check, but its local host guard
+already rejected numeric hosts and the live recipient path is unreachable under
+the allowed test flags, so that branch was never exercised.

@@ -1,0 +1,64 @@
+business-followup RED
+=====================
+
+Command: node --test tests/business-operator.test.ts tests/business-followup.test.ts
+Node:    v26.13.1
+State:   tests/business-followup.test.ts added first; src/operator.ts not yet changed.
+
+Scrubbed excerpt: absolute workspace paths are replaced with <workspace>, long
+stack frames are trimmed and synthetic intake ids are elided. Assertions are
+verbatim.
+
+✖ an SMTP acknowledgement keeps its OPEN task listed, oldest first, across restart
+  AssertionError [ERR_ASSERTION]: before restart: oldest first, both retained
+  + actual - expected
+  + []
+  - [
+  -   'int_<uuid>',
+  -   'int_<uuid>'
+  - ]
+      at assertListed (<workspace>/tests/business-followup.test.ts:172:12)
+
+✖ finishWork refuses a wrong hash and a pending approval
+  AssertionError [ERR_ASSERTION]: finishWork is exported
+  + actual - expected
+  + 'undefined'
+  - 'function'
+      at finish (<workspace>/tests/business-followup.test.ts:129:10)
+
+✖ finishWork completes the task once, leaves delivery untouched and drops the job from the list
+  AssertionError [ERR_ASSERTION]: finishWork is exported
+  + actual - expected
+  + 'undefined'
+  - 'function'
+      at finish (<workspace>/tests/business-followup.test.ts:129:10)
+
+✖ dispatchDue protects a job queued long after startup by the minimum queue age
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+    {
+  +   accepted: 1,
+  +   checked: 1,
+  -   accepted: 0,
+  -   checked: 0,
+      failed: 0,
+      unknown: 0
+    }
+      actual:   { checked: 1, accepted: 1, unknown: 0, failed: 0 }
+      expected: { checked: 0, accepted: 0, unknown: 0, failed: 0 }
+
+✖ dispatchDue keeps its default immediate pass and validates the queue age
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      expected: /INVALID_MINIMUM_QUEUE_AGE/
+      actual:   undefined
+
+Summary
+-------
+ℹ tests 21
+ℹ pass 16
+ℹ fail 5
+
+The list failure is behavioural: the acknowledged job was dropped from the
+operator list while its task row was still OPEN. The dispatch failures show the
+fresh QUEUED job was sent and the new age argument was not validated. The two
+finish failures are explicit export assertions, not import-time crashes.

@@ -1,0 +1,35 @@
+$ node --test tests/budget-review.test.ts tests/pricing-policy.test.ts tests/extractors.test.ts
+Result: PASS
+
+▶ budget questions for work await approval before any delivery (sync)
+✔ budget questions for work await approval before any delivery (sync)
+▶ budget statements and historical budget questions stay routine (sync)
+✔ budget statements and historical budget questions stay routine (sync)
+▶ budget questions for work await approval before any delivery (async)
+✔ budget questions for work await approval before any delivery (async)
+▶ budget statements and historical budget questions stay routine (async)
+✔ budget statements and historical budget questions stay routine (async)
+
+The nine budget questions now return AWAITING_APPROVAL with an approval token,
+zero outbox rows and the quote_approval queue. The seven budget statements and
+historical budget questions stay DELIVERY_QUEUED with no approval. The mixed
+message "I paid the invoice but what should I budget this time?" keeps the
+INVOICE_QUERY label and still waits for the human.
+
+✔ classifies all seven intents with the exact contract labels
+✔ rules extraction is deterministic, contract-valid and keeps provenance
+✔ valid structured model output is accepted and the request is fixed and minimal
+✔ malformed, schema-breaking or incomplete model output falls back without echoing it
+✔ timeouts, including a transport that never resolves, are bounded and retried at most twice
+✔ low-confidence output falls back instead of being trusted
+✔ prompt injection cannot add score, approval or routing fields
+✔ dry run and rules mode never call the transport and CI blocks real access
+✔ failed model responses retry at most twice and never surface the failure body
+✔ forward pricing always awaits approval before a quote handoff (sync)
+✔ historical invoice charges stay routine billing (sync)
+✔ forward pricing always awaits approval before a quote handoff (async)
+✔ historical invoice charges stay routine billing (async)
+
+ℹ tests 89
+ℹ pass 89
+ℹ fail 0

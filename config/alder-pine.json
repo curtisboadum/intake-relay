@@ -1,0 +1,44 @@
+{
+  "id": "alder-pine",
+  "name": "Alder & Pine Home Services",
+  "from": "desk@alder.example.test",
+  "subject": "We've received your enquiry",
+  "services": {
+    "boiler_repair": {
+      "label": "Boiler repair",
+      "queue": "heating",
+      "review": false
+    },
+    "water_heater_quote": {
+      "label": "Water heater quote",
+      "queue": "quotes",
+      "review": true
+    },
+    "drain_unblocking": {
+      "label": "Drain unblocking",
+      "queue": "plumbing",
+      "review": false
+    },
+    "heating_repair": {
+      "label": "Heating repair",
+      "queue": "heating",
+      "review": false
+    },
+    "leak_repair": {
+      "label": "Leak repair",
+      "queue": "plumbing",
+      "review": false
+    },
+    "general": {
+      "label": "General enquiry",
+      "queue": "general",
+      "review": false
+    },
+    "plumbing": {
+      "label": "Plumbing",
+      "queue": "plumbing",
+      "review": false
+    }
+  },
+  "dedupeWindowMinutes": 30
+}

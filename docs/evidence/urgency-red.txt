@@ -1,0 +1,13 @@
+urgency identity: red before the fix
+$ node --test tests/business-urgency.test.ts
+✖ a changed explicit urgency with fresh ids is a new scored job
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  true !== false
+✖ reusing an exact event or idempotency key with changed urgency is a conflict
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  'DELIVERY_QUEUED' !== 'BLOCKED'
+✖ receiveAsync agrees: new urgent job, exact reuse conflict, equal normal dedupe
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  true !== false
+# pass 1
+# fail 3

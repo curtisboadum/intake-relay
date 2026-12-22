@@ -1,0 +1,37 @@
+# GREEN: tests/business-cli.test.ts against scripts/business.ts
+# command: node --test tests/business-cli.test.ts
+# date: 2026-12-22
+
+✔ parseCommand accepts every documented command with a trailing --smtp (0.635292ms)
+✔ parseCommand fails closed on missing, unknown or misplaced arguments (0.18575ms)
+✔ validateCommand rejects relative directories, unsafe ids, bad hashes and bad numbers (0.246875ms)
+✔ real model access requires ALLOW_REAL_MODEL=1 and no CI (0.057084ms)
+✔ service ports are fixed, loopback-only and serve never exposes the gateway (0.096083ms)
+✔ assertCapturePort only accepts a high, unreserved port (0.083417ms)
+✔ relay connector carries the signed keys and the fixed private port (0.062166ms)
+✔ gateway connector reads the capture maildir and fixes all loopback ports (0.095958ms)
+✔ staffRequest maps each command to the operator method and bounded arguments (0.099416ms)
+✔ publicResult strips tokens, secrets and raw buffers but keeps review data (0.122042ms)
+✔ list loads capture runtime on a high dummy port, prints JSON and closes the relay (0.224583ms)
+✔ staff --smtp loads the runtime without a capture port only when it is really SMTP (0.149ms)
+✔ approve passes the signing key, the reviewed hash and the deliberate id (0.080333ms)
+✔ review is deliberate and resolve forwards the bounded evidence (0.112167ms)
+✔ operator failures become one safe JSON code, never the raw exception (0.083167ms)
+✔ serve starts only the signed relay, dispatches continuously and closes cleanly (0.23ms)
+✔ serve --smtp skips capture entirely and refuses an unconfirmed live mode (0.119667ms)
+✔ serve stops the relay and inbox when the capture child exits unexpectedly (0.120084ms)
+✔ startup failure closes every resource and never prints the raw error (0.069542ms)
+✔ desk wires gateway, core and n8n ports and waits 15s before fallback dispatch (0.256417ms)
+✔ desk startup failure closes the instance and the capture inbox (0.071292ms)
+✔ capture inbox binds an ephemeral high loopback port and stops without deleting mail (70.449208ms)
+✔ capture inbox startup failure is bounded, safe and leaves no maildir behind (1.018459ms)
+✔ capture inbox reports an unexpected child exit and stays idempotent (67.6405ms)
+✔ the real CLI prints usage for --help and JSON codes without stacks for bad input (629.029209ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5214.539875

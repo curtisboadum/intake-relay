@@ -1,0 +1,9 @@
+GREEN · business desk copy · after implementation
+Command · node --test tests/business-desk.test.ts
+Result · 22 pass, 0 fail
+
+ok 6 - the model suggestion is shown next to the routing decision
+ok 8 - the hold note is truthful and only names a price when one is quoted
+ok 20 - the desk page presents the branded office layout and one original illustration
+# pass 22
+# fail 0

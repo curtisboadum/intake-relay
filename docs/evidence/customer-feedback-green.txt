@@ -1,0 +1,20 @@
+Command: node --test tests/customer-ui*.test.ts
+Result: all customer UI tests pass, including the unchanged controller suite.
+
+✔ ticking consent clears its stale error and the global status
+✔ editing one flagged field keeps other outstanding messages
+✔ the form is locked while the POST is pending and unlocked afterwards
+✔ a successful send shows one receipt without a reference and starts clean again
+✔ validate builds the exact contract payload and rejects invalid details
+✔ sendEnquiry posts only the contract body to the local enquiry route
+✔ response statuses are classified without exposing server details
+✔ invalid details are reported per field before anything is sent
+✔ unchanged retries keep the request id and changed details get a fresh one
+✔ network failures keep the details and never show a receipt
+✔ a 202 clears personal values, shows the receipt and resets the request id
+✔ a second submit while the first is in flight is ignored
+✔ the customer UI uses text nodes and keeps markup free of inline code
+
+ℹ tests 13
+ℹ pass 13
+ℹ fail 0

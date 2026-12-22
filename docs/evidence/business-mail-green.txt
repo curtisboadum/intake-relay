@@ -1,0 +1,21 @@
+# Green: SMTP adapter behaviour tests after implementation
+# Command: node --test tests/smtp.test.ts (python3 -> 3.13)
+✔ capture mode completes a real SMTP roundtrip over loopback (86.978667ms)
+✔ message id is derived from the outbox id and stable across sends (143.060791ms)
+✔ recipient is resolved from the persisted intake, not the job payload (140.132417ms)
+✔ unsafe addresses, headers and oversized replies are rejected before network (20.280834ms)
+✔ capture mode only accepts loopback, high ports and .test domains (20.516708ms)
+✔ capture mode never authenticates, even when credentials are supplied (19.189459ms)
+✔ temporary 4xx rejection is retryable (61.03475ms)
+✔ permanent 5xx rejection is fatal (59.843917ms)
+✔ loss of the connection after DATA is timeout so the job is not resent (61.495458ms)
+✔ wrong mode or destination is rejected before network (19.809458ms)
+✔ smtp mode stays fatal for loopback, test and ungated configuration (0.337959ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 754.252667

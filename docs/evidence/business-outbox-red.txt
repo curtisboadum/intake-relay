@@ -1,0 +1,218 @@
+# Business outbox TDD red
+
+Command: node --test tests/business-outbox.test.ts
+State: before implementation (queueOutbox mailMode and SMTP acceptance absent)
+Result: 1 pass, 11 fail. Failures below are assertion mismatches, not import failures.
+
+```text
+✖ queueOutbox records the configured mail mode instead of the test simulator (3.834208ms)
+✖ queueOutbox accepts only explicit capture or smtp and keeps one route per intake (0.859334ms)
+✖ confirmed SMTP capture is recorded as SMTP_ACCEPTED, never DELIVERED_TEST (1.697667ms)
+✖ confirmed SMTP smtp is recorded as SMTP_ACCEPTED, never DELIVERED_TEST (0.996375ms)
+✖ a simulator row is never processed as SMTP (0.883666ms)
+✖ an SMTP row is never processed as the simulator (0.846958ms)
+✖ SMTP transport requires an explicit capture or smtp mail mode (0.784875ms)
+✖ a retry row keeps its transport mode (1.070666ms)
+✖ SMTP uncertainty is not retried and only fresh positive reconciliation accepts it (1.174625ms)
+✖ a persisted SMTP attempt is not reconciled through a simulator row (0.915125ms)
+✖ metrics records SMTP acceptance as the response and closes the intake (0.716541ms)
+✔ the local simulator and injected test paths keep DELIVERED_TEST semantics (1.785833ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 1
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 130.451208
+
+✖ failing tests:
+
+test at tests/business-outbox.test.ts:81:1
+✖ queueOutbox records the configured mail mode instead of the test simulator (3.834208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   destination: 'simulator',
+  +   mode: 'test'
+  -   destination: 'smtp',
+  -   mode: 'capture'
+    }
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { destination: 'simulator', mode: 'test' },
+    expected: { destination: 'smtp', mode: 'capture' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:93:1
+✖ queueOutbox accepts only explicit capture or smtp and keeps one route per intake (0.859334ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'test' !== 'smtp'
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'test',
+    expected: 'smtp',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:113:3
+✖ confirmed SMTP capture is recorded as SMTP_ACCEPTED, never DELIVERED_TEST (1.697667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      attempts: 1,
+      ok: true,
+  +   status: 'DELIVERED_TEST'
+  -   status: 'SMTP_ACCEPTED'
+    }
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, status: 'DELIVERED_TEST', attempts: 1 },
+    expected: { ok: true, status: 'SMTP_ACCEPTED', attempts: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:113:3
+✖ confirmed SMTP smtp is recorded as SMTP_ACCEPTED, never DELIVERED_TEST (0.996375ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      attempts: 1,
+      ok: true,
+  +   status: 'DELIVERED_TEST'
+  -   status: 'SMTP_ACCEPTED'
+    }
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, status: 'DELIVERED_TEST', attempts: 1 },
+    expected: { ok: true, status: 'SMTP_ACCEPTED', attempts: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:157:1
+✖ a simulator row is never processed as SMTP (0.883666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:170:1
+✖ an SMTP row is never processed as the simulator (0.846958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:183:1
+✖ SMTP transport requires an explicit capture or smtp mail mode (0.784875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'TRANSPORT_MODE_MISMATCH'
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'TRANSPORT_MODE_MISMATCH',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:197:1
+✖ a retry row keeps its transport mode (1.070666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 'TRANSPORT_MODE_MISMATCH'
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'TRANSPORT_MODE_MISMATCH',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:220:1
+✖ SMTP uncertainty is not retried and only fresh positive reconciliation accepts it (1.174625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      attempts: 1,
+  +   ok: false,
+  +   reason_code: 'DESTINATION_PROVENANCE_UNKNOWN',
+  +   status: 'DELIVERY_UNKNOWN'
+  -   ok: true,
+  -   status: 'SMTP_ACCEPTED'
+    }
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, status: 'DELIVERY_UNKNOWN', attempts: 1, reason_code: 'DESTINATION_PROVENANCE_UNKNOWN' },
+    expected: { ok: true, status: 'SMTP_ACCEPTED', attempts: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:266:1
+✖ a persisted SMTP attempt is not reconciled through a simulator row (0.915125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DESTINATION_PROVENANCE_UNKNOWN'
+  - 'TRANSPORT_MODE_MISMATCH'
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DESTINATION_PROVENANCE_UNKNOWN',
+    expected: 'TRANSPORT_MODE_MISMATCH',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-outbox.test.ts:282:1
+✖ metrics records SMTP acceptance as the response and closes the intake (0.716541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + null
+  - '2026-12-21T10:00:01.000Z'
+
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: '2026-12-21T10:00:01.000Z',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+```

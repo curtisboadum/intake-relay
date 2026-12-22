@@ -1,0 +1,117 @@
+Office storage: failing behaviour tests before implementation.
+$ node --test tests/business-storage.test.ts
+
+✖ backup and restore keep the snapshot healthy and resume dedupe with the matching key (15.867292ms)
+✔ check reports readiness without writing anything (1.213083ms)
+✖ check reports active attempts and unknown deliveries as counts (6.057208ms)
+✖ check records an uncertain delivery as unknown (5.897083ms)
+✖ check refuses insecure modes, links and invalid private files (1.307834ms)
+✖ backup refuses queued mail that could retry after a restore (5.188791ms)
+✖ backup refuses an in-flight claim (4.821916ms)
+✖ backup refuses an unresolved delivery (7.225333ms)
+✖ backup refuses existing, linked and repository destinations without touching them (5.4405ms)
+✖ restore refuses partial, extra and corrupted archives (4.548166ms)
+✖ restore refuses a non-empty target and leaves it untouched (4.557417ms)
+✖ restore refuses a well-formed archive with retryable mail (5.943375ms)
+✖ the CLI prints one clean failure object without paths or secrets (99.702208ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 1
+ℹ fail 12
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 298.794
+
+✖ failing tests:
+
+test at tests/business-storage.test.ts:199:1
+✖ backup and restore keep the snapshot healthy and resume dedupe with the matching key (15.867292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      command: 'backup',
+  +   files: 0,
+  -   files: 2,
+      ok: true,
+      snapshot: 'ok'
+    }
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-storage.test.ts:213:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: true, command: 'backup', snapshot: 'ok', files: 0 },
+    expected: { ok: true, command: 'backup', snapshot: 'ok', files: 2 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-storage.test.ts:302:1
+✖ check reports active attempts and unknown deliveries as counts (6.057208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-storage.test.ts:319:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-storage.test.ts:323:1
+✖ check records an uncertain delivery as unknown (5.897083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-storage.test.ts:332:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-storage.test.ts:335:1
+✖ check refuses insecure modes, links and invalid private files (1.307834ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at refuses (file://<repo>/tests/business-storage.test.ts:142:10)
+      at TestContext.<anonymous> (file://<repo>/tests/business-storage.test.ts:339:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/business-storage.test.ts:376:1
+✖ backup refuses queued mail that could retry after a restore (5.188791ms)
+...
+ℹ tests 13
+ℹ pass 1
+ℹ fail 12

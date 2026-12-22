@@ -1,0 +1,24 @@
+Office storage: behaviour tests after implementation.
+$ node --test tests/business-storage.test.ts
+
+✔ backup and restore keep the snapshot healthy and resume dedupe with the matching key (24.905167ms)
+✔ check reports readiness without writing anything (1.455375ms)
+✔ check reports active attempts and unknown deliveries as counts (5.905584ms)
+✔ check records an uncertain delivery as unknown (5.747416ms)
+✔ check refuses insecure modes, links and invalid private files (11.208917ms)
+✔ backup refuses queued mail that could retry after a restore (5.833958ms)
+✔ backup refuses an in-flight claim (5.094291ms)
+✔ backup refuses an unresolved delivery (5.800833ms)
+✔ backup refuses existing, linked and repository destinations without touching them (8.223541ms)
+✔ restore refuses partial, extra and corrupted archives (10.553625ms)
+✔ restore refuses a non-empty target and leaves it untouched (8.034417ms)
+✔ restore refuses a well-formed archive with retryable mail (10.706917ms)
+✔ the CLI prints one clean failure object without paths or secrets (202.6535ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 429.261667

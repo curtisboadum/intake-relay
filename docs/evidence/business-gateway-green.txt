@@ -1,0 +1,21 @@
+$ node --test --test-reporter=spec tests/business-gateway.test.ts
+✔ capture startup fails closed on mail mode, sender, keys and smoke hooks (1.463708ms)
+✔ capture uses the supplied runtime keys and keeps the legacy browser surface out (22.083417ms)
+✔ business server options must arrive together and stay unique and persistent (0.603542ms)
+✔ business mode exposes only signed intake and deliver plus read-key health and summary (9.461ms)
+✔ a duplicate terminal SMTP_ACCEPTED deliver is accepted once and never issues a CRM command (5.576708ms)
+✔ desk is capture-only and returns the empty business view from injected inbox (7.678792ms)
+✔ enquiry rejects a non-.test recipient and an unknown service before the bridge (8.410541ms)
+✔ capture intake keeps no approval token and persists the numeric execution id across restart (9.761417ms)
+✔ desk jobs come only from SQL, newest first, capped at 25 with allowlisted fields (18.351666ms)
+✔ desk inbox keeps 25 newest messages, presents them oldest first and drops extra fields (6.03975ms)
+✔ an injected transport is used and a confirmed send is shown as SMTP_ACCEPTED (5.642541ms)
+✔ desk never returns HTML or cross-origin payloads and the API is bounded (4.508333ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 238.356083

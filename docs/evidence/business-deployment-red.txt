@@ -1,0 +1,22 @@
+Intake Relay - business deployment regression (red, before harness correction)
+
+Scope:   tests/business-deployment.test.ts
+Command: node --test tests/business-deployment.test.ts
+
+Harness before correction
+The test launched the service with a stripped environment and a hardcoded
+PATH (system directories only), and it did not carry DEVELOPER_DIR. On macOS
+the SMTP adapter invokes python3, which needs the Command Line Tools developer
+directory, so no message reached the loopback capture inbox. This is a
+harness-environment failure, not a claim that the relay behaviour was wrong.
+
+Scrubbed excerpt
+  DEBUG statuses DELIVERY_QUEUED DELIVERY_QUEUED AWAITING_APPROVAL
+  DEBUG outbox [{"status":"QUEUED","attempt_count":0,...}]
+  x signed business service: capture mail, review hold, restart replay and conflict
+    Error: captured mail did not arrive within the bounded timeout
+        at waitForMail (<repo>/tests/business-deployment.test.ts)
+        at async TestContext.<anonymous> (<repo>/tests/business-deployment.test.ts)
+
+Result: fail 1, pass 0. The intended mail-capture assertion failed; the test
+did not fail on imports or syntax.

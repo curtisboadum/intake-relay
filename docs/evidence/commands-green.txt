@@ -1,0 +1,15 @@
+# commands GREEN
+# command: node --test tests/business-cli.test.ts
+# date: 2026-12-22
+# state: finish command, desk queue-age dispatch and relay transport wiring implemented.
+# scrubbed: workspace paths omitted; durations trimmed where noted.
+
+✔ staffRequest maps each command to the operator method and bounded arguments
+✔ finish closes the reviewed task through finishWork without a signing key
+✔ serve starts only the signed relay, dispatches continuously and closes cleanly
+✔ desk wires gateway, core and n8n ports and waits 15s before fallback dispatch
+
+# full file run
+ℹ tests 27
+ℹ pass 27
+ℹ fail 0

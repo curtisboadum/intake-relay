@@ -4,7 +4,9 @@ import { createServer } from 'node:http';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 import { createRelay } from './state.ts';
-import type { ReceiveResult, Relay } from './state.ts';
+import type { ReceiveResult, Relay, RelayOptions } from './state.ts';
+import { validateBusiness } from './business.ts';
+import type { BusinessProfile } from './business.ts';
 import { signPost, verifyPost } from './adapters/signed_post.ts';
 import type { SignedPost } from './adapters/signed_post.ts';
 import { adaptEmail } from './adapters/email.ts';
@@ -33,6 +35,14 @@ export interface RelayServerOptions {
   readKey?: Buffer;
   allowRealModel?: boolean;
   smokeFailureEventId?: string;
+  // Private single-business deployment. Supplied from trusted admin
+  // configuration, never from a request body.
+  business?: BusinessProfile;
+  mailMode?: 'smtp' | 'capture';
+  transport?: RelayOptions['transport'];
+  // Signed server deployments can keep dispatch in the worker: the HTTP
+  // surface then never returns or accepts a delivery command.
+  dispatchOnlyInWorker?: boolean;
   onApproval?: (intakeId: string, token: string) => void;
   onReplayApproval?: (intakeId: string, token: string) => void;
   onReceipt?: (eventId: string, intakeId: string, executionId?: string) => void;
@@ -147,6 +157,47 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
   if (!Buffer.isBuffer(options.secret) || options.secret.length < 32) {
     throw new TypeError('secret must be a Buffer of at least 32 bytes');
   }
+  const hasBusinessOptions =
+    options.business !== undefined || options.mailMode !== undefined || options.transport !== undefined;
+  let business: BusinessProfile | undefined;
+  let businessMailMode: 'capture' | 'smtp' | undefined;
+  if (hasBusinessOptions) {
+    if (options.business === undefined || options.mailMode === undefined || options.transport === undefined) {
+      throw new TypeError('business, mailMode and transport must be provided together');
+    }
+    if (options.mailMode !== 'capture' && options.mailMode !== 'smtp') {
+      throw new TypeError('mailMode must be capture or smtp');
+    }
+    if (typeof options.transport !== 'function') {
+      throw new TypeError('transport must be a function in business mode');
+    }
+    if (
+      typeof options.filename !== 'string' ||
+      options.filename.trim() === '' ||
+      options.filename === ':memory:' ||
+      options.filename.startsWith('file::memory:')
+    ) {
+      throw new TypeError('business mode requires a persistent filename');
+    }
+    if (options.smokeFailureEventId !== undefined) {
+      throw new TypeError('smokeFailureEventId is not available in business mode');
+    }
+    if (options.signingKey === undefined || options.readKey === undefined) {
+      throw new TypeError('business mode requires an explicit signingKey and readKey');
+    }
+    business = validateBusiness(options.business);
+    businessMailMode = options.mailMode;
+  }
+  if (
+    options.dispatchOnlyInWorker !== undefined &&
+    typeof options.dispatchOnlyInWorker !== 'boolean'
+  ) {
+    throw new TypeError('dispatchOnlyInWorker must be a boolean');
+  }
+  if (options.dispatchOnlyInWorker === true && business === undefined) {
+    throw new TypeError('dispatchOnlyInWorker requires a full business configuration');
+  }
+  const dispatchOnlyInWorker = options.dispatchOnlyInWorker === true;
   if (options.signingKey !== undefined && (!Buffer.isBuffer(options.signingKey) || options.signingKey.length < 32)) {
     throw new TypeError('signingKey must be a Buffer of at least 32 bytes');
   }
@@ -157,11 +208,18 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
   if (readKey.length < 32) throw new TypeError('readKey must be at least 32 bytes');
   if (readKey.equals(secret)) throw new TypeError('readKey cannot be equal to secret');
   if (readKey.equals(signingKey)) throw new TypeError('readKey cannot be equal to signingKey');
-  const relay = createRelay({
+  if (business && signingKey.equals(secret)) throw new TypeError('signingKey must be unique');
+  type BusinessRelayOptions = RelayOptions & {
+    business?: BusinessProfile;
+    mailMode?: 'capture' | 'smtp';
+  };
+  const relayOptions: BusinessRelayOptions = {
     filename: options.filename,
     signingKey,
     extractOptions: { allowRealModel: options.allowRealModel === true && !process.env.CI },
-  });
+    ...(business ? { business, mailMode: businessMailMode, transport: options.transport } : {}),
+  };
+  const relay = createRelay(relayOptions);
   ensureServerTables(relay.db);
 
   let port = 0;
@@ -220,6 +278,9 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
     };
     if (result.model_mode !== undefined) payload.model_mode = result.model_mode;
     if (result.reason_code !== undefined) payload.reason_code = result.reason_code;
+    // Server-owned marker: a real business profile is waiting for staff review.
+    // It is computed from the trusted relay result, never from the request body.
+    if (business && result.status === 'AWAITING_APPROVAL') payload.staffReview = true;
     return payload;
   }
 
@@ -229,7 +290,7 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
     if (result.status === 'AWAITING_APPROVAL' && result.approval_token && options.onApproval) {
       options.onApproval(result.intake_id, result.approval_token);
     }
-    if (result.status === 'DELIVERY_QUEUED' && result.intake_id) {
+    if (result.status === 'DELIVERY_QUEUED' && result.intake_id && !dispatchOnlyInWorker) {
       payload.deliveryCommand = signDeliver(result.intake_id);
     }
     return payload;
@@ -289,6 +350,7 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
 
     if (path === '/health') {
       if (method !== 'GET') return methodNotAllowed(res, 'GET');
+      if (business) requireInternal(req);
       sendJson(res, 200, { ok: true, mode: 'test' });
       return;
     }
@@ -364,6 +426,14 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
       return;
     }
 
+    // In business mode the only command surfaces are signed intake and signed
+    // deliver. Mail ingest, replay, workflow errors, approval and CRM sync are
+    // not part of this private deployment.
+    if (business && (path === '/email' || path === '/errors' || path === '/replay')) {
+      sendJson(res, 404, { error: 'NOT_FOUND' });
+      return;
+    }
+
     if (path === '/intake' || path === '/email' || path === '/errors' || path === '/replay') {
       if (method !== 'POST') return methodNotAllowed(res, 'POST');
     }
@@ -389,6 +459,7 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
         options.onReceipt?.(asString(command.envelope.event_id), result.intake_id, executionId);
       }
       if (
+        !business &&
         !result.duplicate &&
         result.status !== 'BLOCKED' &&
         asString(command.envelope.event_id) !== '' &&
@@ -396,7 +467,14 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
       ) {
         throw new HttpError(500, 'SMOKE_FAILURE');
       }
-      sendJson(res, 200, afterReceipt(result));
+      const receipt = afterReceipt(result);
+      if (business) {
+        // The private deployment never hands an approval token or a resume
+        // URL back over a webhook response.
+        delete receipt.approval_token;
+        delete receipt.resumeUrl;
+      }
+      sendJson(res, 200, receipt);
       return;
     }
 
@@ -448,9 +526,15 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
 
     const action = /^\/intake\/([^/]+)\/(approval|deliver|crm-sync)$/.exec(path);
     if (action) {
-      if (method !== 'POST') return methodNotAllowed(res, 'POST');
       const id = action[1];
       const name = action[2];
+      // Worker-owned dispatch closes deliver at the same point as the other
+      // business-only actions: before the method, body or signature are read.
+      if (business && (name === 'approval' || name === 'crm-sync' || (name === 'deliver' && dispatchOnlyInWorker))) {
+        sendJson(res, 404, { error: 'NOT_FOUND' });
+        return;
+      }
+      if (method !== 'POST') return methodNotAllowed(res, 'POST');
       requireJson(req);
       const body = parseJsonObject((await readBoundedBody(req, MAX_BODY_BYTES)).toString('utf8'));
       const wrapper = verifyWrapper(body, nowMs);
@@ -495,7 +579,7 @@ export async function startRelayServer(options: RelayServerOptions): Promise<Rel
           attempts: result.attempts,
         };
         if (result.reason_code !== undefined) payload.reason_code = result.reason_code;
-        if (result.ok && result.status === 'DELIVERED_TEST') payload.crmCommand = signCrm(id);
+        if (!business && result.ok && result.status === 'DELIVERED_TEST') payload.crmCommand = signCrm(id);
         sendJson(res, result.status === 'NOT_FOUND' ? 404 : 200, payload);
         return;
       }

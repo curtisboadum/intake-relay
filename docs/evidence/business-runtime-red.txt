@@ -1,0 +1,81 @@
+# Business runtime - RED
+# Command: node --test --test-reporter=spec tests/business-runtime.test.ts
+# State at capture: the corrected 43-test suite ran against the runtime before
+#   two guards were restored: capture/SMTP mode exclusivity, and sender-domain
+#   validation before live-environment policy.
+# Result: 43 tests, 41 passed, 2 failed.
+# No import error, no missing module and no environment mutation: both failures
+#   are assertions about the intended behaviour.
+
+▶ capture mode
+  ✔ requires an explicit high loopback port
+  ✔ rejects a sender that is not a .test address
+  ✔ rejects live flags instead of silently ignoring them
+  ✖ refuses capture when smtp.json is configured
+✖ capture mode
+
+▶ smtp mode configuration
+  ✔ has no automatic live mode when the capture port is missing
+  ✔ requires every live transport gate
+  ✔ rejects CI, a host mismatch and unsafe hosts
+  ✖ rejects a non-465 port, a .test sender and insecure or malformed smtp.json
+  ✔ rejects explicit live configuration when capture flags are set
+  ✔ accepts smtp policy only when every gate is satisfied
+✖ smtp mode configuration
+
+ℹ tests 43
+ℹ suites 6
+ℹ pass 41
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+✖ failing tests:
+
+test at tests/business-runtime.test.ts:423:3
+✖ refuses capture when smtp.json is configured (1.406875ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://[repo]/tests/business-runtime.test.ts:426:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (<anonymous>)
+      at node:internal/per_context/primordials:479:3
+      at Array.map (<anonymous>)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /smtp\.json|configured|capture mode/i,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/business-runtime.test.ts:468:3
+✖ rejects a non-465 port, a .test sender and insecure or malformed smtp.json (2.685958ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /real domain/. Input:
+
+  'Error: business runtime: live transport requires TEST_MODE=0, DRY_RUN=0 and ALLOW_LIVE_SEND=1'
+
+      at TestContext.<anonymous> (file://[repo]/tests/business-runtime.test.ts:484:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7)
+      at file://[repo]/src/business-runtime.ts:411:3
+      at loadBusinessRuntime (file://[repo]/src/business-runtime.ts:514:9)
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: business runtime: live transport requires TEST_MODE=0, DRY_RUN=0 and ALLOW_LIVE_SEND=1,
+    expected: /real domain/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+# The red run used no live flag in process.env, no real recipient and no mail
+# adapter execution. The two assertions above are the intended behaviour.

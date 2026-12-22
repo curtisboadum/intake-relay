@@ -1,0 +1,21 @@
+# GREEN: node --test tests/customer-site.test.ts
+# Paths scrubbed. Injected submit callback and loopback ephemeral port only.
+
+✔ serves the brand object on loopback with safe headers
+✔ whitelists brand output even when runtime props are supplied
+✔ allows only the declared routes and methods
+✔ accepts a valid enquiry, adds the server source and hides the receipt
+✔ keeps one request id across retries and a new id for a changed request
+✔ rejects invalid enquiries with a safe 400
+✔ rejects malformed, oversized and non-JSON bodies
+✔ maps submit failures to safe statuses without leaking details
+✔ requires an exact Host and a same-origin POST
+✔ accepts a canonical public origin only when configured
+✔ throttles a fixed number of attempts per window
+✔ caps outstanding submissions
+✔ validates startup options
+✔ serves the bundled fonts from the existing demo directory
+
+ℹ tests 14
+ℹ pass 14
+ℹ fail 0

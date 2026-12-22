@@ -1,0 +1,55 @@
+SMTP strict loopback + policy predicates: RED (before implementation)
+======================================================================
+Command (repo root):
+  TEST_MODE=1 DRY_RUN=1 ALLOW_LIVE_SEND=0 node --test tests/smtp.test.ts
+
+Result: tests 21 | pass 7 | fail 14 | skipped 0
+No live SMTP adapter was run. The Python listener is loopback-only.
+
+Behaviour failures (intended assertions, excerpt)
+-------------------------------------------------
+x capture mode completes a real SMTP roundtrip over loopback
+    AssertionError: 'fatal' !== 'success'
+  Cause: the strict test listener answers 503 5.5.1 Say hello first to MAIL
+  before EHLO/HELO. The dedicated refusal test already passes:
+  v test server refuses MAIL before EHLO/HELO
+
+x temporary 4xx rejection is retryable
+    'fatal' !== 'retryable'
+x loss of the connection after DATA is timeout so the job is not resent
+    'fatal' !== 'timeout'
+x a peer that drops after 250 DATA is still a success
+    'fatal' !== 'success'
+x success is reported before a short QUIT wait
+    'fatal' !== 'success'
+x non-ASCII subject is accepted and encoded as RFC 2047
+    'fatal' !== 'success'
+x sender and recipient local parts are capped at 64 characters
+    'fatal' !== 'success'
+
+Production-gate failures (pure checks, no live flags in the child)
+------------------------------------------------------------------
+x direct smtp submission refuses to run without real environment gates
+    actual:   ['retryable']
+    expected: ['fatal']
+x the pure Python environment policy covers every mode flag
+    actual:   every key 'missing'
+    expected: complete true; every other key false
+x a pre-DATA socket timeout is retryable, not unknown
+    actual: 'timeout'  expected: 'retryable'
+x smtp environment policy is pure and rejects every missing or unsafe gate
+    AssertionError: smtpEnvironmentAllows is exported
+    actual: 'undefined'  expected: 'function'
+x smtp host policy rejects loopback, reserved and malformed hosts
+    AssertionError: isSmtpHostAllowed is exported
+    actual: 'undefined'  expected: 'function'
+
+Passing guards in the same run
+------------------------------
+v unsafe addresses, headers and oversized replies are rejected before network
+v capture mode only accepts loopback, high ports and .test domains
+v capture mode never authenticates, even when credentials are supplied
+v permanent 5xx rejection is fatal
+v test server refuses MAIL before EHLO/HELO
+v control characters in the subject are rejected
+v wrong mode or destination is rejected before network

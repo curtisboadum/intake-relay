@@ -13,6 +13,7 @@
     "REJECTED",
     "DELIVERY_QUEUED",
     "DELIVERED_TEST",
+    "SMTP_ACCEPTED",
     "DELIVERY_UNKNOWN",
     "RETRY_WAIT",
     "DEAD_LETTER",
@@ -32,6 +33,7 @@
     "approval.rejected",
     "delivery.requested",
     "delivery.succeeded",
+    "smtp.accepted",
     "delivery.unknown",
     "retry.scheduled",
     "dead_lettered",
@@ -125,6 +127,11 @@
     },
     {
       "from": "DELIVERY_QUEUED",
+      "to": "SMTP_ACCEPTED",
+      "event": "smtp.accepted"
+    },
+    {
+      "from": "DELIVERY_QUEUED",
       "to": "DELIVERY_UNKNOWN",
       "event": "delivery.unknown"
     },
@@ -158,6 +165,18 @@
       "event": "delivery.succeeded",
       "requires_evidence": [
         "confirmed_delivered"
+      ],
+      "forbid_evidence": [
+        "confirmed_not_delivered"
+      ]
+    },
+    {
+      "from": "DELIVERY_UNKNOWN",
+      "to": "SMTP_ACCEPTED",
+      "event": "smtp.accepted",
+      "requires_evidence": [
+        "confirmed_accepted",
+        "fresh"
       ],
       "forbid_evidence": [
         "confirmed_not_delivered"
@@ -283,6 +302,8 @@
     "approval token single-use and expires",
     "dead-letter/rejected paths have reason_code",
     "model extraction cannot change deterministic score thresholds",
-    "delivery timeout becomes DELIVERY_UNKNOWN, not automatic retry"
+    "delivery timeout becomes DELIVERY_UNKNOWN, not automatic retry",
+    "smtp acceptance records server acceptance, never recipient delivery, and is never retried",
+    "outbox transport mode must match the queued destination before any send"
   ]
 }

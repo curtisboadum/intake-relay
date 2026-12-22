@@ -1,0 +1,14 @@
+Red excerpt (before the fix), scrubbed:
+
+$ node --test tests/business-domains.test.ts
+✖ smtp mode fails closed for reserved recipient domains before any work
+  AssertionError [ERR_ASSERTION]: jordan@example.test
+  + actual: 'DELIVERY_QUEUED'
+  - expected: 'BLOCKED'
+✖ async smtp receive applies the same reserved-address guard once
+  AssertionError [ERR_ASSERTION]:
+  + actual: 'DELIVERY_QUEUED'
+  - expected: 'BLOCKED'
+# tests 4
+# pass 2
+# fail 2

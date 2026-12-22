@@ -1,0 +1,18 @@
+# Red run before implementation (excerpt)
+
+✖ a corrected field drops only its obsolete error
+  TypeError: desk.pruneFieldErrors is not a function
+✖ editing never adds an error the customer has not triggered
+  TypeError: desk.pruneFieldErrors is not a function
+✖ editing after a receipt clears the form note and leaves the receipt alone
+  TypeError: desk.editFeedback is not a function
+✖ the header pill is short while the detailed status stays complete
+  TypeError: desk.statusPill is not a function
+✖ the job card keeps the price hold and does not repeat the form receipt
+  AssertionError: The input did not match the regular expression /statusPill\(job\.status\)/.
+✖ the real form handlers prune feedback on input and change
+  AssertionError: The input did not match the regular expression /addEventListener\('input', handleEdit\)/.
+
+ℹ tests 6
+ℹ pass 0
+ℹ fail 6

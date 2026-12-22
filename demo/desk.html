@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'" />
+    <title>Enquiry desk · Intake Relay</title>
+    <link rel="stylesheet" href="desk.css" />
+  </head>
+  <body>
+    <a class="skip" href="#work">Skip to the workspace</a>
+
+    <header class="masthead">
+      <div class="masthead-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">IR</span>
+          <div class="brand-copy">
+            <p class="brand-line">Intake Relay</p>
+            <p class="business-name" id="business-name">Loading business…</p>
+          </div>
+        </div>
+        <p class="test-mode"><span class="test-dot" aria-hidden="true"></span>TEST MODE · LOCAL MAIL</p>
+      </div>
+    </header>
+
+    <main class="workspace" id="work">
+      <section class="panel enquiry-panel" aria-labelledby="enquiry-title">
+        <header class="panel-head">
+          <p class="eyebrow">Website enquiry</p>
+          <h1 id="enquiry-title">How can we help?</h1>
+          <p class="lede">
+            Choose a service and describe what you need. Your enquiry will appear in the work queue.
+          </p>
+        </header>
+
+        <form id="enquiry-form" novalidate>
+          <div class="fields">
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="company">Company <em>optional</em></label>
+              <input id="company" name="company" type="text" autocomplete="organization" />
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input
+                id="email"
+                name="email"
+                type="email"
+                inputmode="email"
+                autocomplete="email"
+                aria-describedby="email-hint"
+              />
+              <small class="hint" id="email-hint">
+                Required here. Use a .test address, e.g. jordan.miles@example.test.
+              </small>
+            </div>
+            <div class="field">
+              <label for="phone">Phone <em>optional</em></label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                inputmode="tel"
+                autocomplete="tel"
+                aria-describedby="phone-hint"
+              />
+              <small class="hint" id="phone-hint">
+                Optional. International format, e.g. +447700900101.
+              </small>
+            </div>
+            <div class="field">
+              <label for="service_type">Service</label>
+              <select id="service_type" name="service_type" required>
+                <option value="">Loading services…</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="urgency">Urgency</label>
+              <select id="urgency" name="urgency">
+                <option value="normal">Normal</option>
+                <option value="high">High</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field message-field">
+            <label for="message">Message</label>
+            <textarea id="message" name="message" rows="4" maxlength="5000" required></textarea>
+          </div>
+
+          <label class="consent">
+            <input id="consent" name="consent" type="checkbox" aria-required="true" />
+            <span>I agree to a reply about this enquiry. <em>Required</em></span>
+          </label>
+
+          <div class="actions">
+            <button type="submit" id="submit" class="send">
+              <span>Send enquiry</span>
+              <span class="send-arrow" aria-hidden="true">→</span>
+            </button>
+            <p class="form-note" id="form-note" role="status" aria-live="polite" hidden></p>
+          </div>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel desk-panel" aria-labelledby="desk-title">
+        <header class="desk-head">
+          <div class="desk-title">
+            <p class="eyebrow">Service desk</p>
+            <h2 id="desk-title">Work queue</h2>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Desk views">
+            <button
+              type="button"
+              id="tab-jobs"
+              class="tab is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="panel-jobs"
+              tabindex="0"
+            >
+              Jobs <span class="count" id="jobs-count">0</span>
+            </button>
+            <button
+              type="button"
+              id="tab-inbox"
+              class="tab"
+              role="tab"
+              aria-selected="false"
+              aria-controls="panel-inbox"
+              tabindex="-1"
+            >
+              Captured email <span class="count" id="inbox-count">0</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="desk-body">
+          <div id="desk-error" class="desk-error" role="alert" hidden></div>
+
+          <div id="panel-jobs" role="tabpanel" aria-labelledby="tab-jobs" class="tab-panel">
+            <div id="current-job" class="current"></div>
+            <div class="recent-head" id="recent-head" hidden>
+              <h3>Recent jobs</h3>
+              <button type="button" class="link-button" id="latest-button" hidden>
+                Back to latest
+              </button>
+            </div>
+            <div id="recent-jobs" class="recent"></div>
+          </div>
+
+          <div
+            id="panel-inbox"
+            role="tabpanel"
+            aria-labelledby="tab-inbox"
+            class="tab-panel"
+            hidden
+          >
+            <div id="inbox-list" class="inbox"></div>
+          </div>
+        </div>
+
+        <footer class="desk-foot">
+          <span id="sqlite-line">SQLite · waiting for the desk</span>
+          <span id="mail-line">Captured mail · 0</span>
+        </footer>
+      </section>
+    </main>
+
+    <template id="empty-state">
+      <div class="empty">
+        <svg
+          class="empty-art"
+          viewBox="0 0 180 120"
+          width="180"
+          height="120"
+          role="img"
+          aria-labelledby="empty-art-title"
+        >
+          <title id="empty-art-title">A letter with a postmark resting on a desk</title>
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M18 100h144" />
+            <path d="M30 100c0-4 3-7 7-7h106c4 0 7 3 7 7" opacity=".45" />
+            <rect x="44" y="42" width="88" height="52" rx="3" />
+            <path d="M44 45l44 30 44-30" />
+            <path d="M44 91l30-24M132 91l-30-24" opacity=".5" />
+            <circle cx="128" cy="28" r="13" />
+            <path d="M121 28h14M123 23h10M123 33h10" />
+            <path d="M78 24c4-4 8-4 12 0s8 4 12 0" />
+          </g>
+        </svg>
+        <p class="empty-title">The desk is ready</p>
+        <p class="empty-copy">
+          Send the enquiry form and the first job will appear here with its queue, n8n execution
+          and captured test email.
+        </p>
+      </div>
+    </template>
+
+    <script type="module" src="desk.js"></script>
+  </body>
+</html>

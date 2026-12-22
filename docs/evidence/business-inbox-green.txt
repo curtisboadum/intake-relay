@@ -1,0 +1,41 @@
+$ node --test --test-reporter=spec tests/business-inbox.test.ts
+
+✔ module import starts no inbox process and prints nothing (70.933084ms)
+✔ receives a real SMTP message and persists one private raw file (105.41975ms)
+✔ decodes standard text/plain quoted-printable, base64 and UTF-8 bodies (93.534125ms)
+✔ readInbox reads only bounded regular .eml files and sorts by arrival (2.641167ms)
+✔ readInbox decodes simple RFC2047 headers and an 8bit UTF-8 body (0.904917ms)
+✔ SMTP order, single .test recipient and address validation are enforced (84.660875ms)
+✔ AUTH, STARTTLS, SMTPUTF8 and oversize declarations are refused (71.49925ms)
+✔ bare LF and bare CR are protocol errors and save nothing (72.582041ms)
+✔ RSET clears the transaction while NOOP and QUIT stay valid (73.97775ms)
+✔ a message that exceeds the DATA limit is refused and not saved (74.407709ms)
+✔ SIGTERM stops the inbox cleanly with no temporary files (69.913417ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 833.780125
+
+# make verify also passes with this addition (389 tests, contract/workflow
+# parity, repository check, 4/4 mutants killed).
+
+# Additional manual compatibility check: Python stdlib smtplib against the same
+# isolated loopback inbox (EmailMessage, UTF-8, base64 / quoted-printable / 8bit,
+# synthetic .test addresses only). Ephemeral port and temp maildir scrubbed.
+$ python3 - <<'PY'
+import smtplib
+from email.message import EmailMessage
+...
+with smtplib.SMTP('127.0.0.1', port, timeout=5) as smtp:
+    for msg in messages:
+        smtp.send_message(msg)
+PY
+
+smtplib sent 3
+[{"subject":"Synthetic base64","body":"Hej ☕\nSynthetic only.\n","from":"jordan.miles@example.test","to":"inbox@alderpine.test"},
+ {"subject":"Synthetic quoted-printable","body":"Café quoted\r\n","from":"jordan.miles@example.test","to":"inbox@alderpine.test"},
+ {"subject":"Synthetic 8bit","body":"Åtta bitar\r\n","from":"jordan.miles@example.test","to":"inbox@alderpine.test"}]

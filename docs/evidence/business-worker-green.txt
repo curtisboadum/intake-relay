@@ -1,0 +1,14 @@
+Green: same tests after dispatchWorkerEnvironment forwards DEVELOPER_DIR
+$ node --test tests/business-dispatch-worker.test.ts tests/business-cli.test.ts
+
+✔ dispatchWorkerEnvironment forwards DEVELOPER_DIR and excludes unknown values (0.572208ms)
+✔ serve uses the injected worker, marks dispatch worker-only and logs ready only after it opens (1.631792ms)
+✔ staff commands never start the dispatch worker (0.23ms)
+✔ the worker dispatches slow mail without blocking the main event loop (2385.309834ms)
+✔ worker cancellation during a slow handshake shuts down cleanly (1884.10175ms)
+✔ worker startup failure is bounded and never reports ready (46.091625ms)
+ℹ tests 33
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0

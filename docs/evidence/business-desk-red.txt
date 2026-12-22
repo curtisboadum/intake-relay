@@ -1,0 +1,144 @@
+# Business desk · RED (before implementation)
+# Command: node --test --test-reporter=spec tests/business-desk.test.ts
+# Result: 17 of 17 failed on the intended assertions; no import failures.
+
+✖ every relay status shown by the desk has a label and a polling rule (0.67575ms)
+✖ a desk snapshot is cleaned, ordered and never invented (0.30225ms)
+✖ bad profile, job and mail values fall back without polluting prototypes (0.286292ms)
+✖ service choices come only from the validated business profile (0.167333ms)
+✖ the selected job falls back to the latest job (0.069042ms)
+✖ the model suggestion is shown next to the routing decision (0.089041ms)
+✖ the job facts keep the exact queue, execution id and record id (0.115166ms)
+✖ the price hold is explained without offering a review action (0.069333ms)
+✖ repeat notices are short, caption-friendly and never claim a second job (0.100375ms)
+✖ an enquiry is validated against the profile before it is posted (0.138167ms)
+✖ each invalid field gets its own message and nothing is posted (0.081083ms)
+✖ the posted body is exactly a request id and an editable payload (0.103041ms)
+✖ a receipt is cleaned before it is shown or kept (0.073041ms)
+✖ polling is bounded and backs off while a job is in flight (0.068792ms)
+✖ the desk page loads only self-hosted assets and no inline code (0.182583ms)
+✖ the desk styles reuse the shared fonts and nothing remote (0.070834ms)
+✖ the desk script writes data as text, never as markup (0.168583ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 0
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.60475
+
+✖ failing tests:
+
+test at tests/business-desk.test.ts:69:1
+✖ every relay status shown by the desk has a label and a polling rule (0.67575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'SMTP_ACCEPTED'
+  - 'Accepted by the test mail server'
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-desk.test.ts:81:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'SMTP_ACCEPTED',
+    expected: 'Accepted by the test mail server',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-desk.test.ts:103:1
+✖ a desk snapshot is cleaned, ordered and never invented (0.30225ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '  Alder & Pine  '
+  - 'Alder & Pine'
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-desk.test.ts:137:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '  Alder & Pine  ',
+    expected: 'Alder & Pine',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-desk.test.ts:153:1
+✖ bad profile, job and mail values fall back without polluting prototypes (0.286292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   ['__proto__']: {
+  +     label: 'polluted'
+  +   },
+  +   constructor: {
+  +     label: 'polluted'
+  +   },
+      leak_repair: {
+  +     label: '',
+  +     queue: 7,
+  +     review: 'yes'
+  -     label: 'leak_repair',
+  -     queue: '',
+  -     review: false
+      },
+      ok: {
+        label: 'OK',
+        queue: 'q',
+        review: true
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-desk.test.ts:159:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { leak_repair: { label: '', queue: 7, review: 'yes' }, ['__proto__']: { label: 'polluted' }, constructor: { label: 'polluted' }, ok: { label: 'OK', queue: 'q', review: true } },
+    expected: { leak_repair: { label: 'leak_repair', queue: '', review: false }, ok: { label: 'OK', queue: 'q', review: true } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-desk.test.ts:179:1
+✖ service choices come only from the validated business profile (0.167333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   [
+  +     'leak_repair',
+  +     {
+  +       label: 'Leak repair',
+  +       queue: 'leak-repair',
+  +       review: false
+  +     }
+  +   ],
+  +   [
+  +     'boiler_repair',
+  +     {
+  +       label: 'Boiler repair',
+  +       queue: 'boiler-repair',
+  +       review: true
+  +     }
+  +   ]
+  -   {
+  -     key: 'leak_repair',
+  -     label: 'Leak repair',
+  -     queue: 'leak-repair',
+  -     review: false
+  -   },

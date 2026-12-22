@@ -2,18 +2,68 @@
 
 This runbook covers the local test system only. Commands run from the repository root. All evidence is synthetic.
 
+## Customer-only form
+
+Use [the studio exercise](customer-form.md) to try a public-facing form privately. Run `make office-serve` on 127.0.0.1 port 15861 and `make office-form` on port 15864 in separate terminals with the same capture directory. The staff desk uses a different entry point. Stop both website processes before starting it or running integration checks.
+
+## Office desk
+
+`make office-desk` is the default demo in version 1.1.0. It starts an actual local n8n test workspace with an isolated .test SMTP receiver, captured email and a staff SQLite queue. It skips the legacy Wait and does not use a live CRM.
+
+See [setup](business.md), [operations](operations-business.md) and the [new run](evidence/desk-run.json).
+
 ## Prerequisites
 
 - Node 26, which provides native TypeScript execution and `node:sqlite`.
+- Python 3.9.
 - Poppler `pdftotext` on `PATH` for PDF fixtures.
-- An offline n8n cache for the demo and smoke checks. The pinned package is `n8n@2.50.17`.
+- An offline n8n cache for the office desk and smoke checks. The pinned package is `n8n@2.50.17`.
 
 Check the tools.
 
 ```bash
 node --version
+python3 --version
 pdftotext -v
 ```
+
+## First office run
+
+Cache the n8n package once with network access.
+
+```bash
+npx --yes n8n@2.50.17 --version
+```
+
+Use a temporary data directory and initialise it.
+
+```bash
+export DATA_DIR="$(mktemp -d)/office"
+make office-init
+make office-desk
+```
+
+The desk keeps captured mail and the staff queue under `DATA_DIR`. Keep that directory if you want to inspect the SQLite queue after the run.
+
+To use the local model, pass the flag.
+
+```bash
+make office-desk ALLOW_REAL_MODEL=1
+```
+
+Ollama must be running with `qwen3:4b`. The recorded run shows the rules result and the model suggestion side by side. The model is advisory.
+
+## Website back end
+
+```bash
+make office-serve
+```
+
+This is a separate signed loopback server for a private website back end. It uses the same business core with local SQLite and captures replies by default. It is not the office desk demo.
+
+## Real SMTP
+
+The real SMTP option is disabled until an authorised deployment enables it. This repository has never been tested with a real mail provider. The office desk uses an isolated .test receiver, so no real message leaves the machine.
 
 ## Verify the repository
 
@@ -21,7 +71,7 @@ pdftotext -v
 make verify
 ```
 
-`scripts/verify.sh` runs every test file, the workflow contract parity check, the n8n workflow parity check, the mutation checker and the metrics page check. The repository check also scans tracked files for broken local links and potential secrets. It is offline and needs no n8n cache.
+`scripts/verify.sh` runs the test files under `tests/*.test.ts`, the workflow contract parity check, the n8n workflow parity check, the repository check, the mutation checker, the metrics page check and the engineering page check. It is offline and needs no n8n cache. The [customer-site test](../scripts/check_customer_site.test.ts) starts local loopback services and runs separately in CI with `node --test scripts/check_customer_site.test.ts`.
 
 Targeted checks.
 
@@ -34,41 +84,11 @@ node --test tests/delivery_recovery.test.ts
 
 Read the first failing test, then compare with the matching red and green transcript in `docs/evidence/`. Do not weaken a test to get green.
 
-## Local demo
-
-```bash
-make demo
-```
-
-Open `http://127.0.0.1:15860/`. The demo uses a fresh temporary directory and a generated bridge credential. It binds only to loopback.
-
-Ports are 15860 for the app, 15861 for the relay core, 15862 for n8n and 15863 for the n8n runners broker. All four must be free.
-
-Press `Ctrl+C` in the demo terminal to stop it. The temporary database is deleted on exit. Never expose the demo beyond loopback.
-
-### Demo with the local model
-
-```bash
-make demo ALLOW_REAL_MODEL=1
-```
-
-This uses the fixed loopback Ollama endpoint at `127.0.0.1:11434` with `qwen3:4b`. Ollama must already be running with that model. The real-model path was independently verified with the local model. Under CI the rules extractor is always used regardless of this flag.
-
-## n8n smoke check
-
-Cache `n8n@2.50.17` first, then run the smoke check offline.
-
-```bash
-make smoke-n8n
-```
-
-The smoke check starts a fresh n8n instance in a temporary directory with the same port layout as the demo. It imports the generated bridge credential, imports and publishes both workflows, then runs the synthetic pipeline checks. A busy port fails closed with a clear message.
-
 ## Recovery of an uncertain delivery
 
 An uncertain delivery is an intake in `DELIVERY_UNKNOWN` after a timeout, a crash or an interrupted claim. Reconcile the attempt before considering another send.
 
-There is no operator CLI for reconciliation. The recovery entry point is `relay.reconcile(id, evidence)` on the `Relay` object in `src/state.ts`. A small local Node process can open the same database with `createRelay` and call it. The evidence object must have exactly three fields.
+For the private business service, use `node scripts/business.ts resolve` as described in [business operations](operations-business.md). For the core simulator, the recovery entry point is `relay.reconcile(id, evidence)` on the `Relay` object in `src/state.ts`. A small local Node process can open the same database with `createRelay` and call it. The evidence object must have exactly three fields.
 
 ```json
 { "attempt": 1, "outcome": "delivered", "observed_at": 1766300000000 }
@@ -118,7 +138,17 @@ Replay rotates the approval token. The old token becomes invalid and the new tok
 
 Replay applies only to a workflow dead letter. A delivery dead letter is refused with `WRONG_STAGE`, even when its reason code is `WORKFLOW_ERROR`.
 
-## Recovery of a failed Wait resume
+## Previous simulator (v1.0.0)
+
+```bash
+make demo
+```
+
+This opens the earlier local simulator with local Wait approvals, simulated delivery and a local CRM dry run. It is kept for reference and is not the current office path. The [v1.0.0 media](https://github.com/curtisboadum/intake-relay/tree/v1.0.0/docs/media) shows that release.
+
+Open `http://127.0.0.1:15860/`. Ports are 15860 for the app, 15861 for the relay core, 15862 for n8n and 15863 for the n8n runners broker. All four must be free. Stop it with `Ctrl+C`.
+
+### Legacy Wait recovery
 
 The core queues delivery when an approval succeeds, then the gateway resumes the n8n Wait. If that resume fails, the gateway keeps one pending Wait entry for the approved intake. The entry holds the identical signed payload, so a retry does not create a second delivery attempt.
 
@@ -131,8 +161,8 @@ It returns `true` only when the entry exists, is at most 120 seconds old, still 
 | Symptom | Likely cause | Action |
 | --- | --- | --- |
 | `make verify` fails on workflow parity | A contract or generator change was not regenerated | Run `node scripts/generate_workflow_contract.mjs` and `node scripts/generate_n8n_workflows.mjs`, then rerun `make verify` |
-| `loopback port ... is already in use` | An earlier demo or smoke instance is running | Stop the earlier process and confirm ports 15860 to 15863 are free |
-| n8n smoke cannot find the package offline | The pinned package is not cached | Cache `n8n@2.50.17` once with network access, then rerun offline |
+| `loopback port ... is already in use` | An earlier demo, office or form process is running | Stop the process using the port named in the error. The demo uses 15860 to 15863; the signed form path uses 15861 and 15864. See [business](business.md) and [customer form](customer-form.md) |
+| n8n cannot find the package offline | The pinned package is not cached | Cache `n8n@2.50.17` once with network access, then rerun offline |
 | PDF tests fail | Poppler is missing | Install Poppler and confirm `pdftotext -v` works |
 | Signed command returns 401 | Wrong secret, clock skew beyond five minutes, or a reused nonce | Check the clock and use a fresh wrapper |
 | `IN_FLIGHT` keeps returning | The owning worker is alive | Wait for the owner. Never kill an unrelated process |
@@ -142,12 +172,15 @@ It returns `true` only when the entry exists, is at most 120 seconds old, still 
 | Model mode stays rules | `ALLOW_REAL_MODEL` is unset, `CI` is set, or Ollama is unavailable | Check the flag, the environment and the local model |
 | `/replay` returns `REPLAY_UNAVAILABLE` | The server was started without the private replay callback | Use a process that registers `onReplayApproval` |
 | Approval returns `TOKEN_EXPIRED` | The one-hour approval window has passed | There is no reissue route. Replay applies only to a workflow dead letter with a pending approval |
-| `retryWaiting` returns `false` | No pending entry, it is older than 120 seconds, the mappings changed, the intake is not `DELIVERY_QUEUED`, or the resume failed | Check the core state. The entry allows one attempt and is lost on restart |
+| `retryWaiting` returns `false` in the previous simulator | No pending entry, it is older than 120 seconds, the mappings changed, the intake is not `DELIVERY_QUEUED`, or the resume failed | Check the core state. The entry allows one attempt and is lost on restart |
 | Reconciliation returns `DESTINATION_INBOX_UNAVAILABLE` | The simulator inbox table is missing | Treat it as store loss. Do not recreate an empty inbox |
 | A repeat enquiry returns as a duplicate after a rejection | Email or phone already belongs to the original intake | There is no reopen or merge action. Investigate the original intake |
 
 ## Evidence and source links
 
+- Business setup, `business.md`.
+- Business operations, `operations-business.md`.
+- Office run record, `evidence/desk-run.json`.
 - Contract and validator, `01_contract/intake.state.json` and `src/contract.ts`.
 - HTTP surface, `02_ingest/validation.md` and `src/server.ts`.
 - Delivery and recovery, `05_exceptions/retry_policy.md` and `src/outbox.ts`.

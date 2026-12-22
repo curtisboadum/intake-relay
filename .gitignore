@@ -12,3 +12,14 @@ node_modules/
 *.sqlite3-shm
 .test-tmp-*/
 coverage/
+
+# Private office material: never commit keys, mail settings or captured mail.
+smtp.json
+keys.json
+*.eml
+.env.*
+*.backup
+*.pem
+*.key
+*.p12
+*.pfx

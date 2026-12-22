@@ -1,0 +1,13 @@
+Customer site phone formatting: GREEN (after the readEnquiry fix)
+Command: node --test tests/customer-site.test.ts
+
+✔ accepts a browser-formatted phone and delivers the canonical E.164 number exactly
+✔ rejects phone values that are not E.164 after conventional punctuation
+ℹ tests 16
+ℹ pass 16
+ℹ fail 0
+
+Spaces, dots, parentheses and dashes are normalized inside the bounded text;
+the callback receives "+447700900101" exactly. Letters, control characters,
+punctuation-only values, a missing +country code and out-of-range lengths are
+still rejected, and an empty optional phone stays empty.

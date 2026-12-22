@@ -1,0 +1,20 @@
+Command: node --test tests/customer-ui-state.test.ts
+Result: 4 behavioural tests failed before implementation (intended assertions, not import errors).
+
+✖ ticking consent clears its stale error and the global status
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + 'Tick the box so we can reply about your enquiry.'
+  - ''
+
+✖ editing one flagged field keeps other outstanding messages
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + 'Tick the box so we can reply about your enquiry.'
+  - ''
+
+✖ the form is locked while the POST is pending and unlocked afterwards
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  false !== true
+
+✖ a successful send shows one receipt without a reference and starts clean again
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  false !== true

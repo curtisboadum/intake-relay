@@ -1,0 +1,44 @@
+SMTP strict loopback + policy predicates: GREEN
+================================================
+Command (repo root):
+  TEST_MODE=1 DRY_RUN=1 ALLOW_LIVE_SEND=0 node --test tests/smtp.test.ts
+
+Result: tests 21 | pass 21 | fail 0 | cancelled 0 | skipped 0
+No live SMTP adapter was run. The Python listener is loopback-only.
+
+v capture mode completes a real SMTP roundtrip over loopback
+v message id is derived from the outbox id and stable across sends
+v recipient is resolved from the persisted intake, not the job payload
+v unsafe addresses, headers and oversized replies are rejected before network
+v capture mode only accepts loopback, high ports and .test domains
+v capture mode never authenticates, even when credentials are supplied
+v temporary 4xx rejection is retryable
+v permanent 5xx rejection is fatal
+v loss of the connection after DATA is timeout so the job is not resent
+v a peer that drops after 250 DATA is still a success
+v success is reported before a short QUIT wait
+v test server refuses MAIL before EHLO/HELO
+v non-ASCII subject is accepted and encoded as RFC 2047
+v control characters in the subject are rejected
+v sender and recipient local parts are capped at 64 characters
+v direct smtp submission refuses to run without real environment gates
+v the pure Python environment policy covers every mode flag
+v a pre-DATA socket timeout is retryable, not unknown
+v wrong mode or destination is rejected before network
+v smtp environment policy is pure and rejects every missing or unsafe gate
+v smtp host policy rejects loopback, reserved and malformed hosts
+
+Key green behaviour
+-------------------
+- Client greets EHLO before MAIL in capture mode (strict listener accepts).
+- 250 DATA is success even when the peer drops or hangs on QUIT; success is
+  emitted before the 2s best-effort QUIT.
+- Pre-body timeout is retryable; post-body loss stays timeout/unknown.
+- Python main refuses SMTP with no real environment gates and constructs no
+  network client. The pure predicate is exercised with inert dictionaries
+  only: complete true; missing/incorrect mode flags, CI, or host mismatch
+  false. No TEST_MODE=0 / DRY_RUN=0 / ALLOW_LIVE_SEND=1 is set in any test
+  environment or child process.
+- Non-ASCII subject is accepted as safe UTF-8 and encoded on the wire as
+  RFC 2047; control characters are rejected.
+- Mailbox local parts are capped at 64 characters in TypeScript and Python.

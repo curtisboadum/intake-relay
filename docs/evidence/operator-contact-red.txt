@@ -1,0 +1,18 @@
+operator contact review: red evidence
+$ node --test tests/business-contact.test.ts
+ℹ tests 4
+ℹ pass 1
+ℹ fail 3
+
+✖ reviewWork returns bounded sanitized persisted contact and queue
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + undefined
+  - 'Jordan Miles'
+
+✖ decideWork refuses a substituted contact field and leaves state unchanged
+  AssertionError [ERR_ASSERTION]: name changes the review hash
+  operator: notStrictEqual
+
+✖ finishWork refuses a substituted contact field and leaves the task open
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  true !== false

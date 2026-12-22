@@ -1,0 +1,116 @@
+# Red: SMTP adapter behaviour tests before implementation
+# Command: node --test tests/smtp.test.ts (python3 -> 3.13)
+# State: contract stub returned "fatal" for every job
+✖ capture mode completes a real SMTP roundtrip over loopback (18.894042ms)
+✖ message id is derived from the outbox id and stable across sends (16.615792ms)
+✖ recipient is resolved from the persisted intake, not the job payload (16.455916ms)
+✔ unsafe addresses, headers and oversized replies are rejected before network (16.694167ms)
+✔ capture mode only accepts loopback, high ports and .test domains (16.496458ms)
+✔ capture mode never authenticates, even when credentials are supplied (16.192292ms)
+✖ temporary 4xx rejection is retryable (16.472167ms)
+✔ permanent 5xx rejection is fatal (15.641959ms)
+✖ loss of the connection after DATA is timeout so the job is not resent (16.040083ms)
+✔ wrong mode or destination is rejected before network (15.9455ms)
+✔ smtp mode stays fatal for loopback, test and ungated configuration (0.133167ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 6
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 268.438542
+
+✖ failing tests:
+
+test at tests/smtp.test.ts:142:1
+✖ capture mode completes a real SMTP roundtrip over loopback (18.894042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'fatal' !== 'success'
+
+      at TestContext.<anonymous> <repo>/tests/smtp.test.ts:147:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fatal',
+    expected: 'success',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/smtp.test.ts:167:1
+✖ message id is derived from the outbox id and stable across sends (16.615792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'fatal' !== 'success'
+
+      at TestContext.<anonymous> <repo>/tests/smtp.test.ts:172:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fatal',
+    expected: 'success',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/smtp.test.ts:185:1
+✖ recipient is resolved from the persisted intake, not the job payload (16.455916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'fatal' !== 'success'
+
+      at TestContext.<anonymous> <repo>/tests/smtp.test.ts:190:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fatal',
+    expected: 'success',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/smtp.test.ts:267:1
+✖ temporary 4xx rejection is retryable (16.472167ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'fatal'
+  - 'retryable'
+
+      at TestContext.<anonymous> <repo>/tests/smtp.test.ts:270:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fatal',
+    expected: 'retryable',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/smtp.test.ts:279:1
+✖ loss of the connection after DATA is timeout so the job is not resent (16.040083ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  'fatal' !== 'timeout'
+
+      at TestContext.<anonymous> <repo>/tests/smtp.test.ts:282:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'fatal',
+    expected: 'timeout',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

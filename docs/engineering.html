@@ -77,24 +77,25 @@ footer{padding:16px clamp(18px,5vw,60px);color:var(--muted);font-size:16px}
 <section id="flow" class="view" data-view="flow" aria-labelledby="flow-title">
   <p class="kicker">Recorded path</p>
   <h1 id="flow-title">From enquiry to reply</h1>
-  <p class="lede">Jordan wants a quote for a leaking water heater. Here's how the team gets a draft to check before anyone replies.</p>
+  <p class="lede">Jordan reports a kitchen sink leak. He gives consent for a reply and asks for a plumber.</p>
   <ol class="flow">
-    <li class="step"><span class="n">01</span><strong>Signed webhook</strong><p>The gateway signs the form data and passes it to n8n.</p></li>
-    <li class="step"><span class="n">02</span><strong>Duplicate check</strong><p>The TypeScript service checks SQLite for a matching enquiry.</p></li>
-    <li class="step"><span class="n">03</span><strong>Quote approval</strong><p>n8n waits for a decision. A script approves this test quote request.</p></li>
-    <li class="step"><span class="n">04</span><strong>Test reply</strong><p>The approved draft goes to a local test inbox.</p></li>
-    <li class="step"><span class="n">05</span><strong>CRM dry run</strong><p>The service logs the update locally. No live CRM changes.</p></li>
+    <li class="step"><span class="n">01</span><strong>Website form</strong><p>The gateway signs the request and sends it to n8n.</p></li>
+    <li class="step"><span class="n">02</span><strong>TypeScript service</strong><p>n8n passes the form to my service, which checks the signature and consent.</p></li>
+    <li class="step"><span class="n">03</span><strong>Duplicate check</strong><p>SQLite holds the original job. A repeat submission returns the same record.</p></li>
+    <li class="step"><span class="n">04</span><strong>Plumbing queue</strong><p>The rules classify the leak as SUPPORT. The service choice puts it in the plumbing queue.</p></li>
+    <li class="step"><span class="n">05</span><strong>Test inbox</strong><p>The local mail server accepts one confirmation. I can open it in the test inbox.</p></li>
   </ol>
-  <p class="branch">If the operator rejects the draft, the workflow stops before delivery.</p>
-  <details class="nodes"><summary>Inside n8n · 9 nodes</summary><ol><li>Webhook - signed intake</li><li>Relay core - receive intake</li><li>Respond receipt (no secrets)</li><li>If - fresh awaiting approval</li><li>Wait - approval resume</li><li>If - resumed delivery queued</li><li>HTTP - deliver to test core</li><li>If - crm command</li><li>HTTP - dry-run CRM sync</li></ol></details>
+  <p class="branch">Jordan’s price question is held separately. Staff check the reply before it can go out.</p>
+  <p class="fine">I tested qwen3:4b via Ollama on the development examples. It matched 14 of 18 reference labels.</p>
+  <details class="nodes"><summary>Inside n8n · 8 nodes</summary><ol><li>Webhook - signed intake</li><li>Relay core - receive intake</li><li>Respond receipt (no secrets)</li><li>If - fresh awaiting approval</li><li>If - fresh queued delivery</li><li>HTTP - deliver to test core</li><li>If - crm command</li><li>Stop - no delivery route</li></ol></details>
 </section>
 <section id="model" class="view" data-view="model" aria-labelledby="model-title" hidden>
   <p class="kicker">Routing</p>
   <h1 id="model-title">Who decides?</h1>
-  <p class="lede">I checked the model and the routing rules against the expected category for each eligible enquiry.</p>
+  <p class="lede">I compared each suggestion with the category assigned to the example before the run.</p>
   <div class="bars">
     <div class="bar">
-      <p class="bar-head"><span>Model</span><span class="bar-num">14 of 18 · 77.8%</span></p>
+      <p class="bar-head"><span>Qwen3 4B · Ollama</span><span class="bar-num">14 of 18 · 77.8%</span></p>
       <div class="track" role="img" aria-label="Model 14 of 18"><span style="width:77.8%"></span></div>
     </div>
     <div class="bar">
@@ -104,23 +105,22 @@ footer{padding:16px clamp(18px,5vw,60px);color:var(--muted);font-size:16px}
   </div>
   <p class="mismatch"><span class="lbl">Example mismatch</span><span>Expected <b>invoice query</b></span><span>Model suggested <b>support</b></span></p>
   <p class="note">Of 21 synthetic enquiries, 18 passed the input checks. These results cover that development sample alone.</p>
-  <p class="fine">The model suggests a category. The rules decide where the enquiry goes.</p>
+  <p class="fine">The model suggests a category. The service and review rules decide where the job goes.</p>
 </section>
 <section id="timing" class="view" data-view="timing" aria-labelledby="timing-title" hidden>
   <p class="kicker">One recorded run</p>
   <h1 id="timing-title">Where the time went</h1>
   <div class="figures">
-    <p><strong>1.167</strong><span>seconds to draft</span></p>
-    <p><strong>22.803</strong><span>seconds awaiting approval</span></p>
-    <p><strong>23.997</strong><span>seconds to first reply</span></p>
+    <p><strong>3.008</strong><span>seconds to draft</span></p>
+    <p><strong>0.224</strong><span>seconds in the mail step</span></p>
+    <p><strong>3.232</strong><span>seconds to SMTP acceptance</span></p>
   </div>
-  <div class="timeline" role="img" aria-label="Draft 1.167 seconds, scripted approval 22.803 seconds, other 27 milliseconds">
-    <span class="seg draft" style="width:4.9%"></span>
-    <span class="seg wait" style="width:95.0%"></span>
-    <span class="seg rest" style="width:0.1%"></span>
+  <div class="timeline" role="img" aria-label="Draft 3.008 seconds, mail step 0.224 seconds">
+    <span class="seg draft" style="width:93.1%"></span>
+    <span class="seg rest" style="width:6.9%"></span>
   </div>
-  <p class="tl-label"><b>Draft</b> 1.167 s <b>Approval</b> 22.803 s <b>Other</b> 27 ms</p>
-  <p class="note">A script approved this test reply. The wait accounts for 95.0% of the time to first reply.</p>
+  <p class="tl-label"><b>Draft</b> 3.008 s <b>Mail step</b> 0.224 s <b>Total</b> 3.232 s</p>
+  <p class="note">I measured from receipt of the form to acceptance by the local mail server. The team still had to follow up.</p>
   <p class="fine"><a href="metrics.html">View the benchmark</a></p>
 </section>
 </main>

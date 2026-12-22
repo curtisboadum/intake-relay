@@ -1,0 +1,182 @@
+# Business profile contract - RED
+# Command: node --test --test-reporter=spec tests/business.test.ts
+# State at capture: src/business.ts was the naive placeholder (shallow copy, no validation).
+# Result: 28 tests, 3 passed, 25 failed.
+# This is a representative excerpt. Every failure below is a contract assertion,
+# not a missing module or import error.
+
+▶ valid profiles
+  ✖ returns a deep frozen clone instead of the caller object (0.821333ms)
+  ✔ accepts boundary values for sizes and the dedupe window (0.086291ms)
+  ✔ accepts the Alder & Pine example and covers the existing service types (0.211584ms)
+  ✔ accepts the North Studio example with its two new service types (0.115666ms)
+✖ valid profiles (1.701959ms)
+▶ closed fields
+  ✖ rejects a top-level recipient (0.182ms)
+  ✖ rejects top-level credentials and transport settings (0.102334ms)
+  ✖ rejects service-level recipients and credentials (0.077958ms)
+  ✖ rejects missing top-level and service fields (0.075125ms)
+✖ closed fields (0.577417ms)
+▶ plain JSON values only
+  ✖ rejects non-object roots (0.236958ms)
+  ✖ rejects class instances, dates and maps (0.654459ms)
+  ✖ rejects accessor properties (0.08875ms)
+  ✖ rejects symbol keys (0.066708ms)
+  ✖ rejects non-enumerable properties (0.06075ms)
+  ✖ rejects non-plain service values (0.053166ms)
+  ✖ rejects prototype keys without polluting Object.prototype (0.071167ms)
+✖ plain JSON values only (1.367583ms)
+▶ identity fields
+  ✖ rejects ids that are not lowercase kebab-case (0.07125ms)
+  ✖ rejects blank, padded, oversized or unsafe names (0.044833ms)
+  ✖ rejects blank, padded, oversized or unsafe subjects (0.0655ms)
+  ✖ rejects sender mailboxes that are invalid or unsafe (0.056333ms)
+  ✖ does not echo injected header values in the error (0.04325ms)
+✖ identity fields (0.339792ms)
+▶ services
+  ✖ rejects an empty or oversized service map (0.063083ms)
+  ✖ rejects service keys that are not snake_case (0.047958ms)
+  ✖ rejects queues that are not snake_case or look like paths (0.03925ms)
+  ✖ rejects blank, oversized or unsafe labels (0.034875ms)
+  ✖ rejects a non-boolean review flag (0.037583ms)
+  ✖ requires review for pricing services (0.035708ms)
+✖ services (0.326417ms)
+▶ dedupe window
+  ✖ rejects non-integers and out-of-range values (0.040208ms)
+✖ dedupe window (0.061583ms)
+▶ all control characters
+  ✖ rejects controls, separators and zero-width characters (0.043792ms)
+✖ all control characters (0.06275ms)
+ℹ tests 28
+ℹ suites 7
+ℹ pass 3
+ℹ fail 25
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.857833
+test at tests/business.test.ts:34:3
+✖ returns a deep frozen clone instead of the caller object (0.821333ms)
+  AssertionError [ERR_ASSERTION]: Expected "actual" not to be reference-equal to "expected":
+
+  {
+    label: 'Boiler repair',
+    queue: 'service',
+    review: false
+  }
+
+      at TestContext.<anonymous> (file://[repo]/tests/business.test.ts:41:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9
+      at Array.map (<anonymous>) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { label: 'Boiler repair', queue: 'service', review: false },
+    expected: { label: 'Boiler repair', queue: 'service', review: false },
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business.test.ts:110:3
+✖ rejects a top-level recipient (0.182ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at rejects (file://[repo]/tests/business.test.ts:30:10)
+      at TestContext.<anonymous> (file://[repo]/tests/business.test.ts:111:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /unsupported field.*recipient/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/business.test.ts:188:3
+✖ rejects prototype keys without polluting Object.prototype (0.071167ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (file://[repo]/tests/business.test.ts:192:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /prototype key/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/business.test.ts:254:3
+✖ rejects sender mailboxes that are invalid or unsafe (0.056333ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at rejects (file://[repo]/tests/business.test.ts:30:10)
+      at TestContext.<anonymous> (file://[repo]/tests/business.test.ts:275:7)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /from/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/business.test.ts:364:3
+✖ requires review for pricing services (0.035708ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at rejects (file://[repo]/tests/business.test.ts:30:10)
+      at TestContext.<anonymous> (file://[repo]/tests/business.test.ts:365:5)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /review must be true/,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/business.test.ts:399:3
+✖ rejects controls, separators and zero-width characters (0.043792ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at rejects (file://[repo]/tests/business.test.ts:30:10)
+      at TestContext.<anonymous> (file://[repo]/tests/business.test.ts:414:7)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at node:internal/test_runner/test:1903:71
+      at node:internal/per_context/primordials:505:82
+      at new Promise (<anonymous>)
+      at new SafePromise (node:internal/per_context/primordials:479:3)
+      at node:internal/per_context/primordials:505:9 {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /control/,
+    operator: 'throws',
+    diff: 'simple'
+  }

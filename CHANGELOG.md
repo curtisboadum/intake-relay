@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.1.0 · 22 December 2026
+
+- Added a customer-only form and North Studio profile. Email delivery runs in a worker for the private server, so a slow mail handshake leaves it free to accept new enquiries.
+- Separated staff access from the mail transport. A change in urgency now counts as a different request when the website sends a fresh ID.
+- Added a workspace check, backup and restore. Capture and SMTP use separate workspaces.
+
+- Added the office desk path. `make office-desk` starts a local n8n test workspace with an isolated .test SMTP receiver, captured email and a staff SQLite queue. It skips the legacy Wait and does not use a live CRM.
+- Added `make office-serve`, a separate signed loopback server for a private website back end. It shares the business core, uses local SQLite and captures replies by default.
+- Kept the real SMTP option disabled until an authorised deployment. No real mail provider has been tested.
+- Recorded the office run in `EVIDENCE.md` and `docs/evidence/desk-run.json` with 3 form requests, 2 jobs, 1 duplicate submission, 1 SMTP acceptance, 1 local mail, 1 review pending, 0 approval decisions and 0 CRM changes. Receipt to draft took 3008 ms and receipt to test SMTP took 3232 ms.
+- Added the customer form guide, screenshot and final candidate evidence for the 778-test verification and the studio and n8n repeat runs.
+- Updated the walkthrough recording to 66.68 seconds and kept its links. Refreshed the README and operator runbook for the office path.
+- Kept the v1.0.0 simulator as `make demo` with local Wait approvals, simulated delivery and a local CRM dry run.
+
 ## 1.0.0 · 22 December 2026
 
 - Built the local intake pipeline with contract validation, consent checks, deduplication, rules extraction, optional local Qwen3 advisory classification, deterministic scoring and routing, persisted drafts and an approval gate.

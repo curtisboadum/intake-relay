@@ -1,0 +1,52 @@
+# Business operator TDD green
+
+Command: node --test tests/business-operator.test.ts
+Result: 15 pass, 0 fail
+
+```text
+✔ dispatchDue sends queued work through the local simulator and then stops
+✔ dispatchDue leaves a retry alone until its backoff expires
+✔ dispatchDue never retries unknown, dead, accepted, active or waiting-approval rows
+✔ dispatchDue recovers an abandoned in-flight claim without sending again
+✔ dispatchDue bounds a pass by the limit and validates its arguments
+✔ listWork reports actionable tasks and failed deliveries without private data
+✔ listWork is bounded on a large work queue
+✔ reviewWork returns the persisted draft and restricted contact with a bound hash
+✔ reviewWork falls back to the phone when no email is present
+✔ decideWork approves once, records a private audit and never delivers inline
+✔ decideWork rejects a request without queueing it
+✔ decideWork refuses tampered, stale and distinct requests
+✔ decideWork survives a stop/restart before review and a second handle
+✔ resolveWork maps explicit human evidence and fails closed on invalid input
+✔ resolveWork never invents a simulator receipt
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+```
+
+Command: node --test tests/*.test.ts
+Result: 433 pass, 0 fail (whole suite, no existing test changed or weakened)
+
+```text
+ℹ tests 433
+ℹ suites 8
+ℹ pass 433
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+```
+
+Command: make verify
+Result: exit 0 (tests, contract parity, workflow parity, repository check, mutants, metrics and engineering page checks)
+
+```text
+contract fragment parity: ok
+n8n workflows parity: ok
+repository_check: ok
+mutation check passed: 4/4 mutants killed
+```

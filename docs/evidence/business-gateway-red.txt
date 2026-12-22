@@ -1,0 +1,25 @@
+$ node --test tests/business-gateway.test.ts
+✖ capture startup fails closed on mail mode, sender, keys and smoke hooks (5.146042ms)
+✖ capture uses the supplied runtime keys and keeps the legacy browser surface out (7.514625ms)
+✖ business server options must arrive together and stay unique and persistent (4.612416ms)
+✖ business mode exposes only signed intake and deliver plus read-key health and summary (5.26325ms)
+✔ a duplicate terminal SMTP_ACCEPTED deliver is accepted once and never issues a CRM command (6.456583ms)
+✖ desk is capture-only and returns the empty business view from injected inbox (2.4015ms)
+✖ enquiry rejects a non-.test recipient and an unknown service before the bridge (2.723041ms)
+✖ capture intake keeps no approval token and persists the numeric execution id across restart (2.866417ms)
+✖ desk jobs come only from SQL, newest first, capped at 25 with allowlisted fields (3.055833ms)
+✖ desk inbox keeps 25 newest messages, presents them oldest first and drops extra fields (1.805958ms)
+✖ an injected transport is used and a confirmed send is shown as SMTP_ACCEPTED (2.138167ms)
+✖ desk never returns HTML or cross-origin payloads and the API is bounded (1.790666ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 1
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 188.313375
+
+Additional phone-only submission, expected rejection before the bridge.
+✖ enquiry rejects a non-.test recipient and an unknown service before the bridge (16.057792ms)
+AssertionError [ERR_ASSERTION]: {"error":"BRIDGE_FAILED"}

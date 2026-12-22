@@ -1,0 +1,13 @@
+# Business handoff green evidence
+# Node v26.13.1, native TypeScript, no npm packages
+# Command: node --test tests/business-handoff.test.ts
+# The same 4 tests that failed red now pass.
+
+✔ Alder & Pine sends each home-service lead to the right queue
+✔ North Studio sends bookings to its desk and holds the print quote
+✔ a price request is held for approval on a routine service
+✔ the acknowledgement is one greeting, one receipt and no signature or price
+
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0

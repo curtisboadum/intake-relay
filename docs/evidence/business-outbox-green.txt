@@ -1,0 +1,48 @@
+# Business outbox TDD green
+
+Command: node --test tests/business-outbox.test.ts
+Result: 12 pass, 0 fail
+
+```text
+✔ queueOutbox records the configured mail mode instead of the test simulator (3.30775ms)
+✔ queueOutbox accepts only explicit capture or smtp and keeps one route per intake (0.935666ms)
+✔ confirmed SMTP capture is recorded as SMTP_ACCEPTED, never DELIVERED_TEST (1.5145ms)
+✔ confirmed SMTP smtp is recorded as SMTP_ACCEPTED, never DELIVERED_TEST (1.147833ms)
+✔ a simulator row is never processed as SMTP (0.967708ms)
+✔ an SMTP row is never processed as the simulator (0.972542ms)
+✔ SMTP transport requires an explicit capture or smtp mail mode (0.662084ms)
+✔ a retry row keeps its transport mode (0.97525ms)
+✔ SMTP uncertainty is not retried and only fresh positive reconciliation accepts it (1.328042ms)
+✔ a persisted SMTP attempt is not reconciled through a simulator row (0.91775ms)
+✔ metrics records SMTP acceptance as the response and closes the intake (0.914125ms)
+✔ the local simulator and injected test paths keep DELIVERED_TEST semantics (1.7865ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126.836458
+```
+
+Command: node --test tests/*.test.ts
+Result: 390 pass, 0 fail (whole existing suite, no test changed or weakened)
+
+```text
+ℹ tests 390
+ℹ pass 390
+ℹ fail 0
+ℹ duration_ms 1627.010875
+```
+
+Generated artifacts and offline gates:
+
+```text
+contract fragment parity: ok
+n8n workflows parity: ok
+repository_check: ok
+mutation check passed: 4/4 mutants killed
+metrics_page --check: exit 0
+build_engineering --check: exit 0
+```

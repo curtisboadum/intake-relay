@@ -1,0 +1,40 @@
+business-followup GREEN
+=======================
+
+Command: node --test tests/business-operator.test.ts tests/business-followup.test.ts
+Node:    v26.13.1
+State:   src/operator.ts updated: SMTP_ACCEPTED stays listed while its task is
+         OPEN, finishWork closes the task once, dispatchDue accepts the bounded
+         minimum queue age for fresh QUEUED rows only.
+
+Excerpt (verbatim test names and summary; no paths):
+
+✔ an SMTP acknowledgement keeps its OPEN task listed, oldest first, across restart
+✔ finishWork refuses a wrong hash and a pending approval
+✔ finishWork completes the task once, leaves delivery untouched and drops the job from the list
+✔ dispatchDue protects a job queued long after startup by the minimum queue age
+✔ dispatchDue keeps its default immediate pass and validates the queue age
+✔ the queue age never blocks a due retry or abandoned in-flight recovery
+✔ dispatchDue sends queued work through the local simulator and then stops
+✔ dispatchDue leaves a retry alone until its backoff expires
+✔ dispatchDue never retries unknown, dead, accepted, active or waiting-approval rows
+✔ dispatchDue recovers an abandoned in-flight claim without sending again
+✔ dispatchDue bounds a pass by the limit and validates its arguments
+✔ listWork reports actionable tasks and failed deliveries without private data
+✔ listWork is bounded on a large work queue
+✔ reviewWork returns the persisted draft and restricted contact with a bound hash
+✔ reviewWork falls back to the phone when no email is present
+✔ decideWork approves once, records a private audit and never delivers inline
+✔ decideWork rejects a request without queueing it
+✔ decideWork refuses tampered, stale and distinct requests
+✔ decideWork survives a stop/restart before review and a second handle
+✔ resolveWork maps explicit human evidence and fails closed on invalid input
+✔ resolveWork never invents a simulator receipt
+
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+
+The existing business-operator suite is unchanged and still passes alongside
+the new follow-up suite.

@@ -1,0 +1,12 @@
+urgency identity: green after the fix
+$ node --test tests/business-urgency.test.ts tests/business-relay.test.ts
+✔ a changed explicit urgency with fresh ids is a new scored job
+✔ reusing an exact event or idempotency key with changed urgency is a conflict
+✔ an omitted urgency and an explicit normal remain the same request
+✔ receiveAsync agrees: new urgent job, exact reuse conflict, equal normal dedupe
+✔ fresh ids with the same normalized content are suppressed once
+✔ event and idempotency keys are duplicates forever
+✔ reusing an event or idempotency key for a different request is refused
+ℹ tests 39
+ℹ pass 39
+ℹ fail 0

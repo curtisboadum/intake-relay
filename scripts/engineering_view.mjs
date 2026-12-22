@@ -15,9 +15,22 @@ const QUOTE_NODES = [
   ['crmSync', 'n8n-nodes-base.httpRequest'],
 ];
 
+const DIRECT_STEPS = [
+  ['webhookIntake', 'n8n-nodes-base.webhook', 0],
+  ['coreIntake', 'n8n-nodes-base.httpRequest', 0],
+  ['respondReceipt', 'n8n-nodes-base.respondToWebhook', 0],
+  ['ifAwaiting', 'n8n-nodes-base.if', 0],
+  ['ifInitialQueue', 'n8n-nodes-base.if', 1],
+  ['deliverReply', 'n8n-nodes-base.httpRequest', 0],
+  ['ifCrmCommand', 'n8n-nodes-base.if', 0],
+  ['stopNoRoute', 'n8n-nodes-base.noOp', 1],
+];
+
 const LABEL = /^[A-Z][A-Z0-9_]{0,63}$/;
 const MEASURED =
   /(\d[\d,]*)\s*ms pipeline,\s*(\d[\d,]*)\s*ms approval wait and\s*(\d[\d,]*)\s*ms first response/;
+const CAPTURE =
+  /The desk took\s+(\d[\d,]*)\s+ms to prepare the draft and\s+(\d[\d,]*)\s+ms to reach local SMTP acceptance\./;
 
 function fail(message) {
   throw new Error(`engineering view: ${message}`);
@@ -101,6 +114,41 @@ function quotePath(workflow) {
   return path;
 }
 
+function directPath(workflow) {
+  const { data, byId, byName } = nodeIndex(workflow);
+  for (const [id, type] of DIRECT_STEPS) {
+    const node = byId.get(id);
+    if (!node) fail(`workflow node ${id} is missing`);
+    if (node.type !== type) fail(`workflow node ${id} is not ${type}`);
+  }
+
+  const connections = record(data.connections, 'workflow connections');
+  const next = (id, branch) => {
+    const source = byId.get(id);
+    const entry = record(connections[source.name], `connections from ${source.name}`);
+    if (!Array.isArray(entry.main)) fail(`connections from ${source.name} are missing`);
+    const targets = entry.main[branch];
+    if (!Array.isArray(targets) || targets.length !== 1) {
+      fail(`branch ${branch} from ${source.name} must have one target`);
+    }
+    const target = record(targets[0], `branch ${branch} target from ${source.name}`);
+    const name = text(target.node, `branch ${branch} target from ${source.name}`);
+    if (!byName.has(name)) fail(`branch ${branch} from ${source.name} reaches an unknown node`);
+    return name;
+  };
+
+  const path = [];
+  for (let index = 0; index < DIRECT_STEPS.length; index += 1) {
+    const node = byId.get(DIRECT_STEPS[index][0]);
+    path.push(node.name);
+    if (index === DIRECT_STEPS.length - 1) break;
+    const expected = byId.get(DIRECT_STEPS[index + 1][0]).name;
+    const actual = next(node.id, DIRECT_STEPS[index + 1][2]);
+    if (actual !== expected) fail(`direct path leaves ${node.name} for ${actual}`);
+  }
+  return path;
+}
+
 function benchmarkSummary(benchmark) {
   const data = record(benchmark, 'benchmark');
   if (data.synthetic !== true) fail('benchmark is not synthetic');
@@ -157,11 +205,25 @@ function demoTiming(demoText) {
   return { draftMs, waitMs, totalMs };
 }
 
+function captureTiming(demoText) {
+  const source = text(demoText, 'demo text');
+  if (!source.includes('local SMTP acceptance')) return null;
+  const match = CAPTURE.exec(source);
+  if (!match) fail('recorded SMTP timing is missing from the demo text');
+  const draftMs = Number(match[1].replaceAll(',', ''));
+  const totalMs = Number(match[2].replaceAll(',', ''));
+  if (!Number.isSafeInteger(draftMs) || draftMs <= 0) fail('recorded draft time is invalid');
+  if (!Number.isSafeInteger(totalMs) || totalMs <= 0) fail('recorded total time is invalid');
+  if (totalMs <= draftMs) fail('recorded total is not longer than the draft');
+  return { draftMs, waitMs: 0, totalMs };
+}
+
 export function loadView(workflow, benchmark, demoText) {
-  const path = quotePath(workflow);
+  const capture = captureTiming(demoText);
+  const path = capture ? directPath(workflow) : quotePath(workflow);
   const model = benchmarkSummary(benchmark);
-  const timing = demoTiming(demoText);
-  return {
+  const timing = capture ?? demoTiming(demoText);
+  const view = {
     path,
     matched: model.matched,
     eligible: model.eligible,
@@ -172,4 +234,6 @@ export function loadView(workflow, benchmark, demoText) {
     waitMs: timing.waitMs,
     totalMs: timing.totalMs,
   };
+  if (capture) view.capture = true;
+  return view;
 }

@@ -39,7 +39,7 @@ export interface Metrics {
   model_modes: Record<string, number>;
 }
 
-const CLOSED_STATES = ['DELIVERED_TEST', 'REJECTED', 'DEAD_LETTER', 'BLOCKED', 'DUPLICATE'] as const;
+const CLOSED_STATES = ['DELIVERED_TEST', 'SMTP_ACCEPTED', 'REJECTED', 'DEAD_LETTER', 'BLOCKED', 'DUPLICATE'] as const;
 
 function isoOrNull(value: unknown): string | null {
   if (typeof value !== 'string' || value.length === 0) return null;
@@ -82,7 +82,7 @@ export function readTimeline(db: DatabaseSync): TimelineRow[] {
       d.created_at AS drafted_at,
       MIN(CASE WHEN a.action = 'approval.requested' THEN a.created_at END) AS approval_requested_at,
       MIN(CASE WHEN a.action = 'approval.approved' THEN a.created_at END) AS approved_at,
-      MIN(CASE WHEN a.action = 'delivery.succeeded' THEN a.created_at END) AS first_response_recorded_at
+      MIN(CASE WHEN a.action IN ('delivery.succeeded', 'smtp.accepted') THEN a.created_at END) AS first_response_recorded_at
     FROM intake_events i
     LEFT JOIN audit_log a ON a.intake_id = i.intake_id
     LEFT JOIN drafts d ON d.intake_id = i.intake_id

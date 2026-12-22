@@ -1,0 +1,43 @@
+22 December 2026 UTC
+Release checks on the final candidate on the local machine
+
+make verify
+ℹ tests 778
+ℹ pass 778
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+contract fragment parity: ok
+n8n workflows parity: ok
+repository_check: ok
+mutation check passed: 4/4 mutants killed
+
+CI=true make verify
+ℹ tests 778
+ℹ pass 778
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+contract fragment parity: ok
+n8n workflows parity: ok
+repository_check: ok
+mutation check passed: 4/4 mutants killed
+
+node --test scripts/check_customer_site.test.ts
+✔ customer site: brand redaction, validation, signed intake, duplicate and held quote (9676.975916ms)
+ℹ tests 1
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9791.469708
+
+Customer form viewport check (local headless Chrome via Playwright; heights 760 px below 400 px width, 854 px otherwise)
+320 1273 697 px button bottom, blank form rejected
+390 1191 697 px button bottom, blank form rejected
+768 1106 791 px button bottom, blank form rejected
+830 854 749 px button bottom, blank form rejected
+1280 854 738 px button bottom, blank form rejected

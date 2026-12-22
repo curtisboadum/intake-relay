@@ -1,0 +1,12 @@
+# Green run after implementation (excerpt)
+
+✔ a corrected field drops only its obsolete error
+✔ editing never adds an error the customer has not triggered
+✔ editing after a receipt clears the form note and leaves the receipt alone
+✔ the header pill is short while the detailed status stays complete
+✔ the job card keeps the price hold and does not repeat the form receipt
+✔ the real form handlers prune feedback on input and change
+
+ℹ tests 28
+ℹ pass 28
+ℹ fail 0

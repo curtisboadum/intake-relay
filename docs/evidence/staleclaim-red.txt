@@ -1,0 +1,13 @@
+Red before implementation: node --test tests/business-stale-claim.test.ts
+✖ relay.deliver skips a fresh live SMTP owner and recovers an expired one once
+  +   reason_code: 'IN_FLIGHT',
+  +   status: 'DELIVERY_QUEUED'
+  -   reason_code: 'DELIVERY_UNKNOWN',
+  -   status: 'DELIVERY_UNKNOWN'
+✖ dispatchDue skips a fresh SMTP owner and recovers an expired one exactly once
+  +   checked: 0,
+  -   checked: 1,
+✖ a late transport result cannot convert a recovered claim or send twice
+  +   reason_code: 'IN_FLIGHT',
+  -   reason_code: 'DELIVERY_UNKNOWN',
+2 guarded cases passed; 3 behaviour cases failed.

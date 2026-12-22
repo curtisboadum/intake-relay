@@ -1,0 +1,19 @@
+✖ the capture sentence produces the direct SMTP view (0.887041ms)
+✖ changed capture timing is read from the sentence (0.146958ms)
+✖ a capture total shorter than the draft is refused (0.376209ms)
+✖ a direct path that skips a node is refused (0.216917ms)
+✖ a direct connection to an unknown node is refused (0.138625ms)
+✖ the capture page describes the business run without scripted approval (0.074083ms)
+ℹ tests 23
+ℹ pass 17
+ℹ fail 6
+✖ failing tests:
+✖ the capture sentence produces the direct SMTP view (0.887041ms)
+  Error: engineering view: recorded timing is missing from the demo text
+✖ changed capture timing is read from the sentence (0.146958ms)
+  Error: engineering view: recorded timing is missing from the demo text
+✖ a capture total shorter than the draft is refused (0.376209ms)
+✖ a direct path that skips a node is refused (0.216917ms)
+✖ a direct connection to an unknown node is refused (0.138625ms)
+✖ the capture page describes the business run without scripted approval (0.074083ms)
+  Error: engineering view: recorded timing is missing from the demo text

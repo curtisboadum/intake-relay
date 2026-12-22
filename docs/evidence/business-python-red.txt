@@ -1,0 +1,24 @@
+# Mail-runtime startup preflight - RED (behaviour tests first, before implementation)
+# command: node --test tests/business-python.test.ts
+# excerpt (paths and usernames scrubbed)
+
+✖ a missing interpreter is one bounded code and the timeout is short and fixed
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 5000
+
+✖ serve and desk never announce ready when the mail-runtime preflight fails
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    [
+  +   '{"ready":true,"service":"relay","url":"http://127.0.0.1:15861"}',
+  +   '{"error":"STOP"}'
+  -   '{"error":"MAIL_RUNTIME_UNAVAILABLE"}'
+    ]
+
+ℹ tests 5
+ℹ pass 0
+ℹ fail 5

@@ -1,0 +1,29 @@
+# RED: node --test tests/customer-site.test.ts, before implementation
+# Paths scrubbed. The scaffold started a loopback server that returned 404.
+
+✖ serves the brand object on loopback with safe headers
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  404 !== 200
+
+✖ whitelists brand output even when runtime props are supplied
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  + { received: false }
+  - { name: 'Alder & Pine Home Services', services: [...] }
+
+✖ allows only the declared routes and methods
+  404 !== 405
+
+✖ accepts a valid enquiry, adds the server source and hides the receipt
+  404 !== 202
+
+✖ rejects invalid enquiries with a safe 400
+  AssertionError [ERR_ASSERTION]: request id is not a v4 uuid
+  404 !== 400
+
+✖ keeps one request id across retries and a new id for a changed request
+  404 !== 202
+
+ℹ tests 14
+ℹ pass 0
+ℹ fail 14

@@ -1,0 +1,27 @@
+$ node --test --test-reporter=spec tests/business-website.test.ts
+# Same command after the adapter implementation. Synthetic loopback only.
+# Timings vary per run.
+
+✔ validates options, request id and payload before any network call (4.820875ms)
+✔ sends one signed intake command with the gateway envelope fields (7.55075ms)
+✔ submits to a real loopback relay and returns only the validated receipt (8.743583ms)
+✔ the same request twice, re-signed, is a duplicate of one intake (4.4585ms)
+✔ changed content under the same request id is an identity conflict (4.857083ms)
+✔ a wrong signing key is rejected as unavailable (1.722875ms)
+✔ a redirect is rejected and never followed (0.707208ms)
+✔ a non-200 response is unavailable (0.659083ms)
+✔ a mismatched content type is uncertain (0.698583ms)
+✔ malformed receipts are uncertain and carry no customer data (3.185167ms)
+✔ a relay-side validation block is reported as validation failed (0.5465ms)
+✔ an oversized response is rejected (0.698ms)
+✔ a timeout is uncertain (101.349083ms)
+✔ a refused connection is unavailable (1.11325ms)
+✔ extra receipt fields never leak a delivery command or approval token (1.134042ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 15
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 298.750291

@@ -1,0 +1,8 @@
+Green after implementation: node --test tests/business-stale-claim.test.ts
+✔ relay.deliver skips a fresh live SMTP owner and recovers an expired one once
+✔ dispatchDue skips a fresh SMTP owner and recovers an expired one exactly once
+✔ guarded SMTP semantics stay for young, unreadable, invalid and future timestamps
+✔ an old non-SMTP or legacy claim keeps the prior live-owner guard
+✔ a late transport result cannot convert a recovered claim or send twice
+Required regression set: business-operator, business-followup,
+delivery_recovery and delivery all passed with no failures.

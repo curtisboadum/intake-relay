@@ -1,0 +1,7 @@
+✔ returns only the public brand and the website secret (3.183958ms)
+✔ refuses smtp.json in the private directory (0.964625ms)
+✔ refuses a sender outside .test (0.676041ms)
+✔ refuses an insecure private directory (0.534334ms)
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0

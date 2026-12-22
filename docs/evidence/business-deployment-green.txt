@@ -1,0 +1,24 @@
+Intake Relay - business deployment regression (green, after harness correction)
+
+Command: node --test tests/business-deployment.test.ts
+
+Correction
+PATH is now process.env.PATH. DEVELOPER_DIR is the only additional allowlisted
+value: inherited when set, otherwise the standard macOS Command Line Tools
+location when present. The four gate flags stay fixed at TEST_MODE=1,
+DRY_RUN=1, ALLOW_LIVE_SEND=0 and ALLOW_REAL_MODEL=0. No other environment is
+passed through. DEBUG probes and ad-hoc debug ids were removed.
+
+Scrubbed excerpt
+  ok signed business service: capture mail, review hold, restart replay and conflict
+  tests 1
+  pass 1
+  fail 0
+
+Covered behaviour
+One real reserved .test message is captured in the service's actual mail
+subdirectory and read back from the saved message (recipient, Message-ID,
+studio from/subject/body). The same enquiry replays as a duplicate, a changed
+payload under the same identity is a conflict, and a second pricing question is
+held for review. The hold survives a restart and a bounded wait: no timed
+approval occurs.

@@ -1,0 +1,19 @@
+{
+  "id": "north-studio",
+  "name": "North Studio",
+  "from": "studio@north.example.test",
+  "subject": "Thanks for your enquiry",
+  "services": {
+    "portrait_session": {
+      "label": "Portrait session",
+      "queue": "bookings",
+      "review": false
+    },
+    "print_quote": {
+      "label": "Print quote",
+      "queue": "quotes",
+      "review": true
+    }
+  },
+  "dedupeWindowMinutes": 15
+}

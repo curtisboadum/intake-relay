@@ -1,0 +1,4 @@
+# red: node --test tests/business-admin.test.ts
+✖ a missing staff directory is not created and never opens a delivery runtime (0.733583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  0 !== 1

@@ -12,6 +12,8 @@ export interface OutboxOutcome {
   reason_code?: string;
 }
 
+export type MailMode = 'capture' | 'smtp';
+
 export interface OutboxRuntime {
   db: DatabaseSync;
   now: () => number;
@@ -20,7 +22,14 @@ export interface OutboxRuntime {
   // Recorded on every attempt. Reconciliation reads the persisted value, never
   // this live setting, so reopening with another transport cannot change how an
   // earlier attempt is verified.
-  transportKind: 'simulator' | 'injected';
+  transportKind: 'simulator' | 'injected' | 'smtp';
+  // Required with transportKind 'smtp'. The queued row must carry the same
+  // destination and mode, so a capture row and a send row are never crossed.
+  mailMode?: MailMode;
+}
+
+export function isMailMode(value: unknown): value is MailMode {
+  return value === 'capture' || value === 'smtp';
 }
 
 const BASE_BACKOFF_MS = 60_000;
@@ -32,6 +41,18 @@ export function backoffDelay(attempt: number): number {
 }
 
 const MAX_PID = 2_147_483_647;
+
+// The SMTP transport is bounded at 20 s. A persisted claim far beyond that
+// bound is no longer trustworthy even when its pid still exists, because a
+// restarted host can reuse the pid. Five minutes is conservative against the
+// transport bound and applies only to SMTP claims.
+export const SMTP_CLAIM_LEASE_MS = 5 * 60_000;
+
+export interface ClaimOwner {
+  owner_pid?: unknown;
+  created_at_ms?: unknown;
+  transport_kind?: unknown;
+}
 
 // Local single-host liveness check for a claim owner. Only a safe bounded
 // positive pid is passed to process.kill(pid, 0): ESRCH proves it is gone,
@@ -50,15 +71,43 @@ function ownerLiveness(ownerPid: unknown): 'alive' | 'dead' | 'unknown' {
   }
 }
 
+// The one owner decision shared by the outbox and the operator dispatcher.
+// A missing or dead owner is recoverable exactly as before. A live owner keeps
+// its claim unless it is an SMTP claim whose integer creation time is older
+// than the lease: pid liveness cannot exclude reuse after a restart, so the
+// claim becomes uncertain and is never replayed. Young, unreadable, invalid or
+// future timestamps, legacy rows and every non-SMTP claim keep the prior guard.
+export function claimOwnerState(claim: ClaimOwner | null | undefined, nowMs: number): 'active' | 'recoverable' {
+  if (ownerLiveness(claim?.owner_pid) !== 'alive') return 'recoverable';
+  if (claim?.transport_kind !== 'smtp') return 'active';
+  if (!Number.isSafeInteger(nowMs)) return 'active';
+  const raw = claim.created_at_ms;
+  const createdAtMs = typeof raw === 'bigint' ? Number(raw) : raw;
+  if (typeof createdAtMs !== 'number' || !Number.isSafeInteger(createdAtMs) || createdAtMs < 0) return 'active';
+  if (createdAtMs > nowMs) return 'active';
+  return nowMs - createdAtMs > SMTP_CLAIM_LEASE_MS ? 'recoverable' : 'active';
+}
+
 export interface QueueInput {
   intakeId: string;
   nowMs: number;
   payload: Record<string, unknown>;
+  // Admin configuration only. Absent keeps the local test simulator.
+  mailMode?: MailMode;
 }
 
 export function queueOutbox(db: DatabaseSync, input: QueueInput): string {
-  const existing = db.prepare('SELECT outbox_id FROM outbox WHERE intake_id = ?').get(input.intakeId) as any;
-  if (existing) return String(existing.outbox_id);
+  if (input.mailMode !== undefined && !isMailMode(input.mailMode)) throw new Error('INVALID_MAIL_MODE');
+  const destination = input.mailMode === undefined ? 'simulator' : 'smtp';
+  const mode = input.mailMode ?? 'test';
+  const existing = db.prepare('SELECT outbox_id, destination, mode FROM outbox WHERE intake_id = ?')
+    .get(input.intakeId) as any;
+  if (existing) {
+    if (existing.destination !== destination || existing.mode !== mode) {
+      throw new Error('OUTBOX_TRANSPORT_MISMATCH');
+    }
+    return String(existing.outbox_id);
+  }
   const outboxId = `out_${randomUUID()}`;
   const now = nowIso(input.nowMs);
   // Never store a raw idempotency key: it can contain contact details.
@@ -71,14 +120,37 @@ export function queueOutbox(db: DatabaseSync, input: QueueInput): string {
     outboxId,
     input.intakeId,
     outboxKey,
-    'simulator',
+    destination,
     JSON.stringify(input.payload),
-    'test',
+    mode,
     input.nowMs,
     now,
     now,
   );
   return outboxId;
+}
+
+interface OutboxRoute {
+  destination: 'simulator' | 'smtp';
+  mode: string;
+}
+
+// A transport may only touch a row that names the same route. The local test
+// simulator and injected test transports use the simulator/test row; the SMTP
+// worker uses an smtp row whose mode is exactly the configured capture or smtp.
+function expectedRoute(rt: OutboxRuntime): OutboxRoute | null {
+  if (rt.transportKind === 'smtp') {
+    return isMailMode(rt.mailMode) ? { destination: 'smtp', mode: rt.mailMode } : null;
+  }
+  if (rt.transportKind === 'simulator' || rt.transportKind === 'injected') {
+    return rt.mailMode === undefined ? { destination: 'simulator', mode: 'test' } : null;
+  }
+  return null;
+}
+
+function routeMatches(rt: OutboxRuntime, outbox: any): boolean {
+  const route = expectedRoute(rt);
+  return route !== null && outbox.destination === route.destination && outbox.mode === route.mode;
 }
 
 function attemptCount(db: DatabaseSync, intakeId: string): number {
@@ -109,6 +181,12 @@ export function deliverOutbox(rt: OutboxRuntime, intakeId: string): OutboxOutcom
       immediate = { ok: true, status: 'DELIVERED_TEST', attempts };
       return;
     }
+    // Acceptance is terminal too: an accepted message is never sent again,
+    // even if it was never confirmed as recipient delivery.
+    if (intake.status === 'SMTP_ACCEPTED') {
+      immediate = { ok: true, status: 'SMTP_ACCEPTED', attempts };
+      return;
+    }
     if (!outbox) {
       immediate = {
         ok: false,
@@ -116,6 +194,12 @@ export function deliverOutbox(rt: OutboxRuntime, intakeId: string): OutboxOutcom
         attempts: 0,
         ...(intake.reason_code ? { reason_code: intake.reason_code } : {}),
       };
+      return;
+    }
+    // Fail closed before any transition, claim or transport call when the
+    // runtime and the queued row disagree about the route.
+    if (!routeMatches(rt, outbox)) {
+      immediate = { ok: false, status: intake.status, attempts, reason_code: 'TRANSPORT_MODE_MISMATCH' };
       return;
     }
 
@@ -144,12 +228,14 @@ export function deliverOutbox(rt: OutboxRuntime, intakeId: string): OutboxOutcom
     }
 
     // A committed claim with no settled outcome means a prior crash or in-flight
-    // worker. A live owner still holds it: do not mutate and never send again.
+    // worker. A live owner still holds it, unless an SMTP claim outlived the
+    // lease: then pid reuse makes it uncertain, so it is recovered to
+    // DELIVERY_UNKNOWN for evidence and never replayed.
     if (outbox.status === 'IN_FLIGHT') {
       const claim = db.prepare(
-        'SELECT owner_pid FROM delivery_attempts WHERE outbox_id = ? AND attempt_number = ?',
-      ).get(outbox.outbox_id, attempts) as any;
-      if (ownerLiveness(claim?.owner_pid) === 'alive') {
+        'SELECT owner_pid, created_at_ms, transport_kind FROM delivery_attempts WHERE outbox_id = ? AND attempt_number = ?',
+      ).get(outbox.outbox_id, attempts) as ClaimOwner | undefined;
+      if (claimOwnerState(claim, nowMs) === 'active') {
         immediate = { ok: false, status: 'DELIVERY_QUEUED', attempts, reason_code: 'IN_FLIGHT' };
         return;
       }
@@ -261,20 +347,24 @@ export function deliverOutbox(rt: OutboxRuntime, intakeId: string): OutboxOutcom
     const responseHash = hashHex(JSON.stringify({ outcome }));
 
     if (outcome === 'success') {
+      // A success from the SMTP worker means the server confirmed 250. That is
+      // acceptance for handoff, not proof that a recipient received it, so it
+      // is recorded as SMTP_ACCEPTED and can never borrow DELIVERED_TEST.
+      const smtp = rt.transportKind === 'smtp';
       transition(db, intakeId, {
         from: 'DELIVERY_QUEUED',
-        to: 'DELIVERED_TEST',
-        event: 'delivery.succeeded',
+        to: smtp ? 'SMTP_ACCEPTED' : 'DELIVERED_TEST',
+        event: smtp ? 'smtp.accepted' : 'delivery.succeeded',
         actor: 'system:delivery',
         nowMs,
       });
       db.prepare(
-        `UPDATE delivery_attempts SET status = 'success', response_code = 'OK', response_hash = ?, error_code = NULL
+        `UPDATE delivery_attempts SET status = ?, response_code = ?, response_hash = ?, error_code = NULL
          WHERE attempt_id = ?`,
-      ).run(responseHash, claim.attemptId);
-      db.prepare("UPDATE outbox SET status = 'DELIVERED_TEST', next_attempt_at = NULL, updated_at = ? WHERE outbox_id = ?")
-        .run(at, current.outbox_id);
-      settled = { ok: true, status: 'DELIVERED_TEST', attempts: claim.attemptNumber };
+      ).run(smtp ? 'accepted' : 'success', smtp ? 'SMTP_250' : 'OK', responseHash, claim.attemptId);
+      db.prepare('UPDATE outbox SET status = ?, next_attempt_at = NULL, updated_at = ? WHERE outbox_id = ?')
+        .run(smtp ? 'SMTP_ACCEPTED' : 'DELIVERED_TEST', at, current.outbox_id);
+      settled = { ok: true, status: smtp ? 'SMTP_ACCEPTED' : 'DELIVERED_TEST', attempts: claim.attemptNumber };
       return;
     }
 
@@ -397,6 +487,10 @@ function destinationProof(
   evidence: EvidenceInput,
 ): { ok: true } | { ok: false; reason_code: string } {
   if (attempt.transport_kind === 'injected') return { ok: true };
+  // SMTP has no local inbox to cross-check. Its proof is the persisted attempt
+  // provenance (already matched to the queued route) plus explicit fresh
+  // operator evidence; a positive result records server acceptance only.
+  if (attempt.transport_kind === 'smtp') return { ok: true };
   if (attempt.transport_kind !== 'simulator') {
     return { ok: false, reason_code: 'DESTINATION_PROVENANCE_UNKNOWN' };
   }
@@ -451,6 +545,20 @@ export function reconcileOutbox(rt: OutboxRuntime, intakeId: string, evidence: E
     ).get(outbox.outbox_id) as any;
     if (!latest) return { ok: false, status: 'DELIVERY_UNKNOWN', attempts, reason_code: 'NO_ATTEMPT' };
 
+    // The persisted attempt provenance decides which destination can attest it.
+    // A simulator row is never reconciled as SMTP and an SMTP row is never
+    // reconciled through the simulator inbox. Legacy null provenance falls
+    // through to the explicit fail-closed proof below.
+    if (latest.transport_kind === 'smtp') {
+      if (outbox.destination !== 'smtp' || outbox.mode !== latest.mode || !isMailMode(outbox.mode)) {
+        return { ok: false, status: 'DELIVERY_UNKNOWN', attempts, reason_code: 'TRANSPORT_MODE_MISMATCH' };
+      }
+    } else if (latest.transport_kind === 'simulator' || latest.transport_kind === 'injected') {
+      if (outbox.destination !== 'simulator' || outbox.mode !== 'test') {
+        return { ok: false, status: 'DELIVERY_UNKNOWN', attempts, reason_code: 'TRANSPORT_MODE_MISMATCH' };
+      }
+    }
+
     const plain =
       typeof evidence === 'object' &&
       evidence !== null &&
@@ -478,6 +586,34 @@ export function reconcileOutbox(rt: OutboxRuntime, intakeId: string, evidence: E
 
     const at = nowIso(nowMs);
     if (evidence.outcome === 'delivered') {
+      // For an SMTP attempt, positive operator evidence confirms server
+      // acceptance only. It is recorded as SMTP_ACCEPTED with the persisted
+      // provenance, never as DELIVERED_TEST.
+      if (latest.transport_kind === 'smtp') {
+        transition(db, intakeId, {
+          from: 'DELIVERY_UNKNOWN',
+          to: 'SMTP_ACCEPTED',
+          event: 'smtp.accepted',
+          evidence: { confirmed_accepted: true, fresh: true },
+          actor: 'system:reconcile',
+          nowMs,
+        });
+        db.prepare(
+          "UPDATE delivery_attempts SET status = 'reconciled_accepted', response_code = 'OPERATOR_CONFIRMED_ACCEPTED' WHERE attempt_id = ?",
+        ).run(latest.attempt_id);
+        db.prepare("UPDATE outbox SET status = 'SMTP_ACCEPTED', next_attempt_at = NULL, updated_at = ? WHERE outbox_id = ?")
+          .run(at, outbox.outbox_id);
+        insertAudit(db, {
+          intakeId,
+          actor: 'system:reconcile',
+          action: 'delivery.reconciliation',
+          beforeHash: digest({ intake_id: intakeId, status: 'DELIVERY_UNKNOWN', attempt: attempts }),
+          afterHash: digest({ intake_id: intakeId, status: 'SMTP_ACCEPTED', attempt: attempts, accepted: true }),
+          details: { attempt: attempts, transport_kind: 'smtp', outcome: 'accepted', observed_at: evidence.observed_at },
+          nowMs,
+        });
+        return { ok: true, status: 'SMTP_ACCEPTED', attempts };
+      }
       transition(db, intakeId, {
         from: 'DELIVERY_UNKNOWN',
         to: 'DELIVERED_TEST',

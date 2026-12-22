@@ -1,0 +1,9 @@
+Post-consolidation run with TEST_MODE=1 DRY_RUN=1 ALLOW_LIVE_SEND=0:
+✔ numeric domains are reserved
+✔ reserved names and suffixes are case-insensitive
+✔ ordinary domains stay deliverable
+✔ mailbox helper applies the same policy to the domain part
+✔ smtp host policy rejects loopback, reserved and malformed hosts
+ℹ tests 68
+ℹ pass 68
+ℹ fail 0

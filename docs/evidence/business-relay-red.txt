@@ -1,0 +1,181 @@
+# Business relay red evidence
+# Node v26.13.1, native TypeScript, no npm packages
+# Command: node --test --test-name-pattern='(unknown submitted service|bare ASCII mailbox|signing key identity|business deliveries use|records capture|accepts only \.test|receiveAsync applies)' tests/business-relay.test.ts
+# 7 failing tests, each on an intended assertion; no module or import errors.
+
+✖ an unknown submitted service is never rewritten from the message text (12.854125ms)
+✖ the reply contact is one bare ASCII mailbox, with no padding, list or name (5.408667ms)
+✖ the signing key identity is frozen on restart and the key is never stored (5.379125ms)
+✖ business deliveries use the smtp outbox destination and mail mode (4.668667ms)
+✖ capture mode records capture but still reports smtp acceptance (4.974542ms)
+✖ capture mode accepts only .test recipients and fails before extraction or queueing (4.701625ms)
+✖ receiveAsync applies the same business gates and dedupe (6.29125ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 165.119958
+
+✖ failing tests:
+
+test at tests/business-relay.test.ts:247:1
+✖ an unknown submitted service is never rewritten from the message text (12.854125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'AWAITING_APPROVAL'
+  - 'BLOCKED'
+
+      at TestContext.<anonymous> (<repo>)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'AWAITING_APPROVAL',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-relay.test.ts:290:1
+✖ the reply contact is one bare ASCII mailbox, with no padding, list or name (5.408667ms)
+  AssertionError [ERR_ASSERTION]:  <mailbox>
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'BLOCKED'
+
+      at TestContext.<anonymous> (<repo>)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-relay.test.ts:627:1
+✖ the signing key identity is frozen on restart and the key is never stored (5.379125ms)
+  AssertionError [ERR_ASSERTION]: a changed signing key must not reopen the database
+      at TestContext.<anonymous> (<repo>)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:158:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:226:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:155:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/business-relay.test.ts:697:1
+✖ business deliveries use the smtp outbox destination and mail mode (4.668667ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   attempts: 0,
+  +   ok: false,
+  +   reason_code: 'TRANSPORT_MODE_MISMATCH',
+  +   status: 'DELIVERY_QUEUED'
+  -   attempts: 1,
+  -   ok: true,
+  -   status: 'SMTP_ACCEPTED'
+    }
+
+      at TestContext.<anonymous> (<repo>)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, status: 'DELIVERY_QUEUED', attempts: 0, reason_code: 'TRANSPORT_MODE_MISMATCH' },
+    expected: { ok: true, status: 'SMTP_ACCEPTED', attempts: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-relay.test.ts:725:1
+✖ capture mode records capture but still reports smtp acceptance (4.974542ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   attempts: 0,
+  +   ok: false,
+  +   reason_code: 'TRANSPORT_MODE_MISMATCH',
+  +   status: 'DELIVERY_QUEUED'
+  -   attempts: 1,
+  -   ok: true,
+  -   status: 'SMTP_ACCEPTED'
+    }
+
+      at TestContext.<anonymous> (<repo>)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, status: 'DELIVERY_QUEUED', attempts: 0, reason_code: 'TRANSPORT_MODE_MISMATCH' },
+    expected: { ok: true, status: 'SMTP_ACCEPTED', attempts: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-relay.test.ts:745:1
+✖ capture mode accepts only .test recipients and fails before extraction or queueing (4.701625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'DELIVERY_QUEUED'
+  - 'BLOCKED'
+
+      at TestContext.<anonymous> (<repo>)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'DELIVERY_QUEUED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-relay.test.ts:776:1
+✖ receiveAsync applies the same business gates and dedupe (6.29125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'AWAITING_APPROVAL'
+  - 'BLOCKED'
+
+      at TestContext.<anonymous> (<repo>)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'AWAITING_APPROVAL',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

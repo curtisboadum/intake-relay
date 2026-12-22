@@ -1,0 +1,734 @@
+# RED: tests/business-cli.test.ts against the incomplete CLI skeleton
+# command: node --test tests/business-cli.test.ts
+# date: 2026-12-22
+
+✖ parseCommand accepts every documented command with a trailing --smtp (1.087208ms)
+✖ parseCommand fails closed on missing, unknown or misplaced arguments (0.120958ms)
+✖ validateCommand rejects relative directories, unsafe ids, bad hashes and bad numbers (0.098875ms)
+✖ real model access requires ALLOW_REAL_MODEL=1 and no CI (0.070625ms)
+✖ service ports are fixed, loopback-only and serve never exposes the gateway (0.082666ms)
+✖ assertCapturePort only accepts a high, unreserved port (0.060708ms)
+✖ relay connector carries the signed keys and the fixed private port (0.782417ms)
+✖ gateway connector reads the capture maildir and fixes all loopback ports (0.118208ms)
+✖ staffRequest maps each command to the operator method and bounded arguments (0.108708ms)
+✖ publicResult strips tokens, secrets and raw buffers but keeps review data (0.137958ms)
+✖ list loads capture runtime on a high dummy port, prints JSON and closes the relay (0.126333ms)
+✖ staff --smtp loads the runtime without a capture port only when it is really SMTP (0.097125ms)
+✖ approve passes the signing key, the reviewed hash and the deliberate id (0.146417ms)
+✖ review is deliberate and resolve forwards the bounded evidence (0.15525ms)
+✖ operator failures become one safe JSON code, never the raw exception (0.078792ms)
+✖ serve starts only the signed relay, dispatches continuously and closes cleanly (0.089917ms)
+✖ serve --smtp skips capture entirely and refuses an unconfirmed live mode (0.110458ms)
+✖ serve stops the relay and inbox when the capture child exits unexpectedly (0.0985ms)
+✖ startup failure closes every resource and never prints the raw error (0.052709ms)
+✖ desk wires gateway, core and n8n ports and waits 15s before fallback dispatch (0.095583ms)
+✖ desk startup failure closes the instance and the capture inbox (0.053708ms)
+✖ capture inbox binds an ephemeral high loopback port and stops without deleting mail (4.943417ms)
+✔ capture inbox startup failure is bounded, safe and leaves no maildir behind (1.291375ms)
+✖ capture inbox reports an unexpected child exit and stays idempotent (0.216625ms)
+✖ the real CLI prints usage for --help and JSON codes without stacks for bad input (93.282542ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 1
+ℹ fail 24
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 212.939208
+
+✖ failing tests:
+
+test at tests/business-cli.test.ts:122:1
+✖ parseCommand accepts every documented command with a trailing --smtp (1.087208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      name: 'serve',
+      operands: [
+        '/abs/business',
+  +     '--smtp'
+      ],
+      smtp: true
+    }
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:124:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { name: 'serve', smtp: true, operands: [ '/abs/business', '--smtp' ] },
+    expected: { name: 'serve', smtp: true, operands: [ '/abs/business' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:150:1
+✖ parseCommand fails closed on missing, unknown or misplaced arguments (0.120958ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: []
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:164:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:172:1
+✖ validateCommand rejects relative directories, unsafe ids, bad hashes and bad numbers (0.098875ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 2
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:173:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:197:1
+✖ real model access requires ALLOW_REAL_MODEL=1 and no CI (0.070625ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:199:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:206:1
+✖ service ports are fixed, loopback-only and serve never exposes the gateway (0.082666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + '0.0.0.0'
+  - '127.0.0.1'
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:207:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '0.0.0.0',
+    expected: '127.0.0.1',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:215:1
+✖ assertCapturePort only accepts a high, unreserved port (0.060708ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception: 0
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:219:12)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:227:1
+✖ relay connector carries the signed keys and the fixed private port (0.782417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      allowRealModel: true,
+  +   port: 15860,
+  +   runtime: {
+  +     business: {
+  +       id: 'alder-pine',
+  +       name: 'Alder & Pine Home Services'
+  +     },
+  +     filename: '/abs/business/relay.sqlite',
+  +     mailMode: 'capture',
+  +     readKey: Buffer(32) [Uint8Array] [
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3,
+  +       3
+  +     ],
+  +     secret: Buffer(32) [Uint8Array] [
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2,
+  +       2
+  +     ],
+  +     signingKey: Buffer(32) [Uint8Array] [
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1,
+  +       1
+  +     ],
+  +     transport: [Function: transport]
+  +   }
+  -   filename: '/abs/business/relay.sqlite',
+  -   port: 15861,
+  -   readKey: Buffer(32) [Uint8Array] [
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3,
+  -     3
+  -   ],
+  -   secret: Buffer(32) [Uint8Array] [
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2,
+  -     2
+  -   ],
+  -   signingKey: Buffer(32) [Uint8Array] [
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1,
+  -     1
+  -   ]
+    }
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:230:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Object],
+    expected: [Object],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:241:1
+✖ gateway connector reads the capture maildir and fixes all loopback ports (0.118208ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - 15860
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:254:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 15860,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:264:1
+✖ staffRequest maps each command to the operator method and bounded arguments (0.108708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      args: [],
+  +   method: 'list'
+  -   method: 'listWork'
+    }
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:266:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { method: 'list', args: [] },
+    expected: { method: 'listWork', args: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:282:1
+✖ publicResult strips tokens, secrets and raw buffers but keeps review data (0.137958ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      intake_id: 'int_1',
+      nested: {
+        ok: 1,
+  +     secret: 's3cret',
+  +     signingKey: 'k'
+      },
+  +   raw: Buffer(5) [Uint8Array] [
+  +     98,
+  +     121,
+  +     116,
+  +     101,
+  +     115
+  +   ],
+  -   raw: '[redacted]',
+      review_hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+  +   token: 'approval-token'
+    }
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:290:10)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { intake_id: 'int_1', review_hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', token: 'approval-token', nested: { secret: 's3cret', ok: 1, signingKey: 'k' }, raw: <Buffer 62 79 74 65 73> },
+    expected: { intake_id: 'int_1', review_hash: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', nested: { ok: 1 }, raw: '[redacted]' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:298:1
+✖ list loads capture runtime on a high dummy port, prints JSON and closes the relay (0.126333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   directory: '/abs/business',
+  -   port: 80
+  - }
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:315:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: { directory: '/abs/business', port: 80 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:320:1
+✖ staff --smtp loads the runtime without a capture port only when it is really SMTP (0.097125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   [
+  -     '/abs/business'
+  -   ]
+  - ]
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:337:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ '/abs/business' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:361:1
+✖ approve passes the signing key, the reviewed hash and the deliberate id (0.146417ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + undefined
+  - {
+  -   close: [Function: close]
+  - }
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:378:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [Object],
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:383:1
+✖ review is deliberate and resolve forwards the bounded evidence (0.15525ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + undefined
+  - [
+  -   {
+  -     close: [Function: close]
+  -   },
+  -   'int_1'
+  - ]
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:399:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [Array],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:418:1
+✖ operator failures become one safe JSON code, never the raw exception (0.078792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:434:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:439:1
+✖ serve starts only the signed relay, dispatches continuously and closes cleanly (0.089917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:481:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:489:1
+✖ serve --smtp skips capture entirely and refuses an unconfirmed live mode (0.110458ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+  + []
+  - [
+  -   '/abs/business'
+  - ]
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:519:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ '/abs/business' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:544:1
+✖ serve stops the relay and inbox when the capture child exits unexpectedly (0.0985ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:566:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:572:1
+✖ startup failure closes every resource and never prints the raw error (0.052709ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:586:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:591:1
+✖ desk wires gateway, core and n8n ports and waits 15s before fallback dispatch (0.095583ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'ports')
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:641:36)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/business-cli.test.ts:657:1
+✖ desk startup failure closes the instance and the capture inbox (0.053708ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 1
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:673:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-cli.test.ts:679:1
+✖ capture inbox binds an ephemeral high loopback port and stops without deleting mail (4.943417ms)
+  Error [CliError]: CAPTURE_INBOX_FAILED
+      at startCaptureInbox (file://<repo>/scripts/business.ts:56:9)
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:683:23)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'CAPTURE_INBOX_FAILED'
+  }
+
+test at tests/business-cli.test.ts:710:1
+✖ capture inbox reports an unexpected child exit and stays idempotent (0.216625ms)
+  Error [CliError]: CAPTURE_INBOX_FAILED
+      at startCaptureInbox (file://<repo>/scripts/business.ts:56:9)
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:713:23)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    code: 'CAPTURE_INBOX_FAILED'
+  }
+
+test at tests/business-cli.test.ts:722:1
+✖ the real CLI prints usage for --help and JSON codes without stacks for bad input (93.282542ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /usage:/. Input:
+
+  ''
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-cli.test.ts:725:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /usage:/,
+    operator: 'match',
+    diff: 'simple'
+  }

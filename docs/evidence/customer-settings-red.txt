@@ -1,0 +1,28 @@
+✖ returns only the public brand and the website secret (1.871292ms)
+✖ refuses smtp.json in the private directory (0.767958ms)
+✖ refuses a sender outside .test (0.561166ms)
+✖ refuses an insecure private directory (0.525333ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+--
+✖ failing tests:
+
+--
+✖ returns only the public brand and the website secret (1.871292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+--
+✖ refuses smtp.json in the private directory (0.767958ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<file>)
+--
+✖ refuses a sender outside .test (0.561166ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<file>)
+--
+✖ refuses an insecure private directory (0.525333ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception.
+      at TestContext.<anonymous> (<file>)

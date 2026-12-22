@@ -1,0 +1,55 @@
+# Business profile contract - GREEN
+# Command: node --test --test-reporter=spec tests/business.test.ts
+# Result: 28 tests, 28 passed, 0 failed.
+# Node 26 native TypeScript, no packages.
+
+▶ valid profiles
+  ✔ returns a deep frozen clone instead of the caller object (1.030167ms)
+  ✔ accepts boundary values for sizes and the dedupe window (0.119083ms)
+  ✔ accepts the Alder & Pine example and covers the existing service types (0.172375ms)
+  ✔ accepts the North Studio example with its two new service types (0.110125ms)
+✔ valid profiles (1.846666ms)
+▶ closed fields
+  ✔ rejects a top-level recipient (0.112167ms)
+  ✔ rejects top-level credentials and transport settings (0.121459ms)
+  ✔ rejects service-level recipients and credentials (0.105334ms)
+  ✔ rejects missing top-level and service fields (0.078833ms)
+✔ closed fields (0.559292ms)
+▶ plain JSON values only
+  ✔ rejects non-object roots (0.10775ms)
+  ✔ rejects class instances, dates and maps (0.608583ms)
+  ✔ rejects accessor properties (0.072125ms)
+  ✔ rejects symbol keys (0.046084ms)
+  ✔ rejects non-enumerable properties (0.040292ms)
+  ✔ rejects non-plain service values (0.098792ms)
+  ✔ rejects prototype keys without polluting Object.prototype (0.072292ms)
+✔ plain JSON values only (1.178209ms)
+▶ identity fields
+  ✔ rejects ids that are not lowercase kebab-case (0.075ms)
+  ✔ rejects blank, padded, oversized or unsafe names (0.047166ms)
+  ✔ rejects blank, padded, oversized or unsafe subjects (0.05175ms)
+  ✔ rejects sender mailboxes that are invalid or unsafe (0.096834ms)
+  ✔ does not echo injected header values in the error (0.062791ms)
+✔ identity fields (0.384042ms)
+▶ services
+  ✔ rejects an empty or oversized service map (0.083416ms)
+  ✔ rejects service keys that are not snake_case (0.12025ms)
+  ✔ rejects queues that are not snake_case or look like paths (0.115542ms)
+  ✔ rejects blank, oversized or unsafe labels (0.076625ms)
+  ✔ rejects a non-boolean review flag (0.0445ms)
+  ✔ requires review for pricing services (0.073667ms)
+✔ services (0.576625ms)
+▶ dedupe window
+  ✔ rejects non-integers and out-of-range values (0.131333ms)
+✔ dedupe window (0.163ms)
+▶ all control characters
+  ✔ rejects controls, separators and zero-width characters (0.499125ms)
+✔ all control characters (0.530084ms)
+ℹ tests 28
+ℹ suites 7
+ℹ pass 28
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.097416

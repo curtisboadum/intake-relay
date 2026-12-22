@@ -10,8 +10,8 @@ Accepted intake envelopes are persisted verbatim in the SQLite `intake_events.ra
 
 ## Defaults
 
-- Test mode is the default. Delivery writes to the local simulator and CRM sync runs in dry-run mode against the local SQLite CRM.
-- No live email, SMS, WhatsApp, telephony or CRM vendor send is implemented.
+- The desk and private server default to a loopback SMTP inbox. The legacy simulator uses a simulated inbox and a local CRM dry run.
+- The private server has an opt-in SMTP adapter. No real provider was tested. The public replay has no server access. SMS, WhatsApp, telephony and vendor CRM delivery are outside this release.
 - `ALLOW_REAL_MODEL=1` permits the fixed loopback Ollama endpoint with `qwen3:4b` only when `CI` is unset or empty. Under CI the rules extractor is always used.
 - No secret belongs in this repository. The relay generates its own random secrets at runtime. Each local n8n instance gets a generated bridge credential that is deleted from disk after import.
 - Never expose the local demo or the local n8n instance beyond loopback.

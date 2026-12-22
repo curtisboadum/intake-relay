@@ -22,3 +22,5 @@ jobs:
           fi
           pdftotext -v 2>&1 | head -n 1
       - run: make verify
+      - name: Verify the separate customer form and private service
+        run: node --test scripts/check_customer_site.test.ts

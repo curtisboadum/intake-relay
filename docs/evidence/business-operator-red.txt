@@ -1,0 +1,230 @@
+# Business operator TDD red
+
+Command: node --test tests/business-operator.test.ts
+State: operator module skeleton with the requested signatures only (behaviour absent)
+Result: 0 pass, 15 fail. Every failure is a behavioural assertion, not an import failure.
+
+```text
+✖ dispatchDue sends queued work through the local simulator and then stops
+✖ dispatchDue leaves a retry alone until its backoff expires
+✖ dispatchDue never retries unknown, dead, accepted, active or waiting-approval rows
+✖ dispatchDue recovers an abandoned in-flight claim without sending again
+✖ dispatchDue bounds a pass by the limit and validates its arguments
+✖ listWork reports actionable tasks and failed deliveries without private data
+✖ listWork is bounded on a large work queue
+✖ reviewWork returns the persisted draft and restricted contact with a bound hash
+✖ reviewWork falls back to the phone when no email is present
+✖ decideWork approves once, records a private audit and never delivers inline
+✖ decideWork rejects a request without queueing it
+✖ decideWork refuses tampered, stale and distinct requests
+✖ decideWork survives a stop/restart before review and a second handle
+✖ resolveWork maps explicit human evidence and fails closed on invalid input
+✖ resolveWork never invents a simulator receipt
+ℹ tests 15
+ℹ suites 0
+ℹ pass 0
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+
+✖ failing tests:
+
+test at tests/business-operator.test.ts:130:1
+✖ dispatchDue sends queued work through the local simulator and then stops
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   accepted: 0,
+  +   checked: 0,
+  -   accepted: 1,
+  -   checked: 1,
+      failed: 0,
+      unknown: 0
+    }
+
+    actual: { checked: 0, accepted: 0, unknown: 0, failed: 0 },
+    expected: { checked: 1, accepted: 1, unknown: 0, failed: 0 },
+  }
+
+test at tests/business-operator.test.ts:145:1
+✖ dispatchDue leaves a retry alone until its backoff expires
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   accepted: 0,
+  +   checked: 0,
+  -   accepted: 1,
+  -   checked: 1,
+      failed: 0,
+      unknown: 0
+    }
+
+    actual: { checked: 0, accepted: 0, unknown: 0, failed: 0 },
+    expected: { checked: 1, accepted: 1, unknown: 0, failed: 0 },
+  }
+
+test at tests/business-operator.test.ts:160:1
+✖ dispatchDue never retries unknown, dead, accepted, active or waiting-approval rows
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   accepted: 0,
+  +   checked: 0,
+  -   accepted: 1,
+  -   checked: 1,
+      failed: 0,
+      unknown: 0
+    }
+
+    actual: { checked: 0, accepted: 0, unknown: 0, failed: 0 },
+    expected: { checked: 1, accepted: 1, unknown: 0, failed: 0 },
+  }
+
+test at tests/business-operator.test.ts:197:1
+✖ dispatchDue recovers an abandoned in-flight claim without sending again
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      accepted: 0,
+  +   checked: 0,
+  -   checked: 2,
+      failed: 0,
+  +   unknown: 0
+  -   unknown: 2
+    }
+
+    actual: { checked: 0, accepted: 0, unknown: 0, failed: 0 },
+    expected: { checked: 2, accepted: 0, unknown: 2, failed: 0 },
+  }
+
+test at tests/business-operator.test.ts:220:1
+✖ dispatchDue bounds a pass by the limit and validates its arguments
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   accepted: 0,
+  +   checked: 0,
+  -   accepted: 2,
+  -   checked: 2,
+      failed: 0,
+      unknown: 0
+    }
+
+    actual: { checked: 0, accepted: 0, unknown: 0, failed: 0 },
+    expected: { checked: 2, accepted: 2, unknown: 0, failed: 0 },
+  }
+
+test at tests/business-operator.test.ts:238:1
+✖ listWork reports actionable tasks and failed deliveries without private data
+  AssertionError [ERR_ASSERTION]: waiting work is listed
+    actual: false,
+    expected: true,
+  }
+
+test at tests/business-operator.test.ts:281:1
+✖ listWork is bounded on a large work queue
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  0 !== 200
+
+    actual: 0,
+    expected: 200,
+  }
+
+test at tests/business-operator.test.ts:306:1
+✖ reviewWork returns the persisted draft and restricted contact with a bound hash
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'UNIMPLEMENTED'
+  - 'AWAITING_APPROVAL'
+
+    actual: 'UNIMPLEMENTED',
+    expected: 'AWAITING_APPROVAL',
+  }
+
+test at tests/business-operator.test.ts:332:1
+✖ reviewWork falls back to the phone when no email is present
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + ''
+  - '+447700900002'
+
+    actual: '',
+    expected: '+447700900002',
+  }
+
+test at tests/business-operator.test.ts:343:1
+✖ decideWork approves once, records a private audit and never delivers inline
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      attempts: 0,
+  +   ok: false,
+  +   reason_code: 'UNIMPLEMENTED',
+  +   status: 'UNIMPLEMENTED'
+  -   ok: true,
+  -   status: 'DELIVERY_QUEUED'
+    }
+
+    actual: { ok: false, status: 'UNIMPLEMENTED', attempts: 0, reason_code: 'UNIMPLEMENTED' },
+    expected: { ok: true, status: 'DELIVERY_QUEUED', attempts: 0 },
+  }
+
+test at tests/business-operator.test.ts:380:1
+✖ decideWork rejects a request without queueing it
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+    actual: false,
+    expected: true,
+  }
+
+test at tests/business-operator.test.ts:397:1
+✖ decideWork refuses tampered, stale and distinct requests
+  AssertionError [ERR_ASSERTION]: Expected "actual" to be strictly unequal to: ''
+    actual: '',
+    expected: '',
+  }
+
+test at tests/business-operator.test.ts:439:1
+✖ decideWork survives a stop/restart before review and a second handle
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+    actual: false,
+    expected: true,
+  }
+
+test at tests/business-operator.test.ts:486:1
+✖ resolveWork maps explicit human evidence and fails closed on invalid input
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /INVALID_ATTEMPT/. Input:
+
+  'UNIMPLEMENTED'
+
+    actual: 'UNIMPLEMENTED',
+    expected: /INVALID_ATTEMPT/,
+  }
+
+test at tests/business-operator.test.ts:522:1
+✖ resolveWork never invents a simulator receipt
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+
+  + 'UNIMPLEMENTED'
+  - 'DESTINATION_PROOF_MISSING'
+
+    actual: 'UNIMPLEMENTED',
+    expected: 'DESTINATION_PROOF_MISSING',
+  }
+```

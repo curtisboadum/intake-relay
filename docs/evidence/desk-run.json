@@ -1,0 +1,65 @@
+{
+  "synthetic": true,
+  "mode": "Local n8n with a loopback SMTP receiver",
+  "form_requests": 3,
+  "jobs": 2,
+  "duplicate_submissions": 1,
+  "smtp_accepted": 1,
+  "local_mail_received": 1,
+  "draft_matches_mail": true,
+  "reviews_pending": 1,
+  "approval_decisions": 0,
+  "crm_changes": 0,
+  "cases": [
+    {
+      "execution": "1",
+      "work": "OPEN",
+      "queue": "plumbing",
+      "status": "SMTP_ACCEPTED",
+      "model": "qwen3:4b",
+      "model_mode": "ollama",
+      "rules": "SUPPORT",
+      "suggestion": "NEW_ENQUIRY",
+      "score": 70.0,
+      "received_at": "2026-12-22T01:16:44.229Z",
+      "drafted_at": "2026-12-22T01:16:47.237Z",
+      "updated_at": "2026-12-22T01:16:47.461Z"
+    },
+    {
+      "execution": "3",
+      "work": "OPEN",
+      "queue": "quote_approval",
+      "status": "AWAITING_APPROVAL",
+      "model": "qwen3:4b",
+      "model_mode": "ollama",
+      "rules": "QUOTE_REQUEST",
+      "suggestion": "QUOTE_REQUEST",
+      "score": 70.0,
+      "received_at": "2026-12-22T01:17:16.504Z",
+      "drafted_at": "2026-12-22T01:17:17.647Z",
+      "updated_at": "2026-12-22T01:17:17.647Z"
+    }
+  ],
+  "n8n": [
+    {
+      "id": 1,
+      "status": "success",
+      "started_utc": "2026-12-22 01:16:44.205",
+      "ended_utc": "2026-12-22 01:16:47.466"
+    },
+    {
+      "id": 2,
+      "status": "success",
+      "started_utc": "2026-12-22 01:17:03.498",
+      "ended_utc": "2026-12-22 01:17:03.515"
+    },
+    {
+      "id": 3,
+      "status": "success",
+      "started_utc": "2026-12-22 01:17:16.496",
+      "ended_utc": "2026-12-22 01:17:17.652"
+    }
+  ],
+  "receipt_to_draft_ms": 3008,
+  "receipt_to_test_smtp_ms": 3232
+}

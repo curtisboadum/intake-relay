@@ -145,6 +145,10 @@ const PRICE_CUES: ReadonlyArray<RegExp> = [
   /\b(?:charge|charges|fees?|costs?|prices?|rates?)\s+(?:for|of)\b/i,
   /\brough\s+(?:idea|estimate|figure|number|guide)\b/i,
   /\b(?:ballpark|rough\s+figure)\b/i,
+  // A question about what to budget or put aside for work is a price request.
+  // The trailing frame keeps stated, limited, spent or already-billed budgets
+  // out: those never ask what new work should cost.
+  /\b(?:what|how\s+much)\b[^.!?;]{0,60}\b(?:budget|put\s+aside|set\s+aside)\b[^.!?;]{0,20}\b(?:for|on|to|this|that|would|should|need|allow)\b/i,
 ];
 
 function clausePricingIntent(clause: string): PricingIntent {

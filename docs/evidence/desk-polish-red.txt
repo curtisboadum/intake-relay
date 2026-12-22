@@ -1,0 +1,35 @@
+# Desk polish · RED (behaviour tests written before implementation)
+# Command: node --test tests/business-desk.test.ts
+# Node v26.13.1 · tests 22 · pass 16 · fail 6
+# Every failure below is an intended assertion. There are no import or syntax failures.
+# Paths are scrubbed to repository-relative form.
+
+✖ repeat notices are short, caption-friendly and never claim a second job
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual:   'Repeat request · already on file as …89abcdef. No second job was created.'
+  - expected: 'One repeat blocked · already on file as …89abcdef. No second job was created.'
+  at tests/business-desk.test.ts:263
+
+✖ a phone number alone is not enough: this workspace requires a .test email
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  true !== false
+  (a phone-only enquiry was still accepted)
+  at tests/business-desk.test.ts:404
+
+✖ a blocked receipt is reported as blocked, never as a new job
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^Blocked/. Input:
+  'New job · logged as unknown.'
+  at tests/business-desk.test.ts:422
+
+✖ the desk page presents the branded office layout and one original illustration
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Website enquiry/.
+  at tests/business-desk.test.ts:447
+
+✖ the desk styles keep the branded palette, readable type and no viewport trap
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression
+  /\[hidden\]\s*\{[^}]*display:\s*none\s*!important/.
+  at tests/business-desk.test.ts:462
+
+✖ the desk script keeps identity and operator copy data-driven
+  AssertionError [ERR_ASSERTION]: The input was expected to not match the regular expression /IR-11/.
+  at tests/business-desk.test.ts:474

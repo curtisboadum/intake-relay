@@ -1,0 +1,15 @@
+Green excerpt (after the fix), scrubbed:
+
+$ node --test tests/business-domains.test.ts
+✔ smtp mode fails closed for reserved recipient domains before any work
+✔ async smtp receive applies the same reserved-address guard once
+✔ smtp accepts the IANA synthetic example.org domain
+✔ capture remains isolated to .test with its existing control
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+
+$ node --test tests/business-{contact,domains,handoff,followup,relay}.test.ts
+ℹ tests 53
+ℹ pass 53
+ℹ fail 0

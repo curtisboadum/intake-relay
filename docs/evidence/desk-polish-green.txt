@@ -1,0 +1,30 @@
+# Desk polish · GREEN (after implementation)
+# Command: node --test tests/business-desk.test.ts
+# Node v26.13.1 · tests 22 · pass 22 · fail 0
+
+✔ every relay status shown by the desk has a label and a polling rule
+✔ a desk snapshot is cleaned, ordered and never invented
+✔ bad profile, job and mail values fall back without polluting prototypes
+✔ service choices come only from the validated business profile
+✔ the selected job falls back to the latest job
+✔ the model suggestion is shown next to the routing decision
+✔ the job facts keep the exact queue, execution id and record id
+✔ the price hold is explained without offering a review action
+✔ repeat notices are short, caption-friendly and never claim a second job
+✔ an enquiry is validated against the profile before it is posted
+✔ each invalid field gets its own message and nothing is posted
+✔ the posted body is exactly a request id and an editable payload
+✔ a receipt is cleaned before it is shown or kept
+✔ polling is bounded and backs off while a job is in flight
+✔ the desk page loads only self-hosted assets and no inline code
+✔ the desk styles reuse the shared fonts and nothing remote
+✔ the desk script writes data as text, never as markup
+✔ a phone number alone is not enough: this workspace requires a .test email
+✔ a blocked receipt is reported as blocked, never as a new job
+✔ the desk page presents the branded office layout and one original illustration
+✔ the desk styles keep the branded palette, readable type and no viewport trap
+✔ the desk script keeps identity and operator copy data-driven
+
+ℹ tests 22
+ℹ pass 22
+ℹ fail 0

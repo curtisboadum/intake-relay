@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Intake Relay · Recorded replay</title>
+    <title>Did my enquiry go through? · Intake Relay</title>
     <style>
       @font-face {
         font-family: 'Fraunces';
@@ -519,18 +519,18 @@
       >
       <nav>
         <a href="metrics.html">Timing report</a>
-        <a href="demo.md">Demo script</a>
+        <a href="https://github.com/curtisboadum/intake-relay/blob/main/docs/customer-form.md">Try the form</a>
         <a href="engineering.html">Workflow map</a>
       </nav>
     </header>
     <main>
       <section class="intro">
         <div class="eyebrow">Alder &amp; Pine Home Services · Synthetic data</div>
-        <h1>One enquiry, one reply.</h1>
-        <p class="dek">Jordan asks for a replacement water heater. Follow his quote request through approval, test delivery and a duplicate submission.</p>
-        <p class="note">Recorded replay with scripted approval. There is no live backend and no message leaves this page.</p>
+        <h1>Did my enquiry go through?</h1>
+        <p class="dek">When Jordan sends the same request twice, the plumbing team only needs one job. But what if his next message asks for a price?</p>
+        <p class="note">Recorded replay with fictional details. The form and inbox ran locally. This page can’t send email.</p>
       </section>
-      <details class="film">
+      <details class="film" open>
         <summary>Watch the workflow · 67 seconds</summary>
         <div class="video-container">
           <video controls playsinline aria-label="Intake Relay with narration and visible captions" preload="none" poster="media/cover.png">
@@ -538,7 +538,7 @@
             Your browser does not support the video tag.
           </video>
         </div>
-        <p class="film-note">The closing figures come from a separate n8n run. Step eight below shows how conflicting contact details stop the workflow.</p>
+        <p class="film-note">Narrated with my ElevenLabs voice clone. Captions appear in the video.</p>
         <p><a href="media/transcript.txt">Read transcript</a> · <a download href="media/captions.vtt">Download captions</a></p>
       </details>
       <article class="viewer">
@@ -548,14 +548,14 @@
             height="990"
             id="shot"
             src="media/screenshots/01-enquiry.png"
-            alt="Website form for a water heater quote. Urgency is high and consent is unticked."
+            alt="Alder &amp; Pine Home Services website form with Jordan's leak repair request. The reply permission box is unticked."
           />
         </a>
 
         <section class="rail">
           <div class="counter" aria-live="polite" id="count">01 / 08</div>
-          <h2 id="title" aria-live="polite">A leaking heater?</h2>
-          <p id="body">Jordan's water heater is leaking. The website enquiry asks for a replacement quote.</p>
+          <h2 id="title" aria-live="polite">A leak under the sink</h2>
+          <p id="body">Jordan selects Leak repair and asks for a plumber. The office hasn’t received anything yet.</p>
           <div id="steps" role="group" aria-label="Choose a step"></div>
           <div class="controls">
             <button id="prev" aria-label="Previous step">&larr; Previous</button>
@@ -566,59 +566,62 @@
       </article>
     </main>
     <footer>
+      <a href="https://github.com/curtisboadum/intake-relay/blob/main/docs/business.md">Local guide</a>
       <a href="media/transcript.txt">Transcript</a>
-      <a href="case-study.md">Case study</a>
-      <a href="limits.md">Limits</a>
+      <a href="engineering.html#model">Model results</a>
+      <a href="https://github.com/curtisboadum/intake-relay">Source</a>
+      <a href="https://github.com/curtisboadum/intake-relay/blob/main/docs/case-study.md">Case study</a>
+      <a href="https://github.com/curtisboadum/intake-relay/blob/main/docs/limits.md">Limits</a>
     </footer>
     <script>
       const steps = [
         {
           name: '01-enquiry',
-          title: 'A leaking heater?',
-          body: "Jordan's water heater is leaking. The website enquiry asks for a replacement quote.",
-          alt: 'Website form for a water heater quote. Urgency is high and consent is unticked.',
+          title: "A leak under the sink",
+          body: "Jordan selects Leak repair and asks for a plumber. The office hasn’t received anything yet.",
+          alt: "Alder & Pine Home Services website form with Jordan's leak repair request. The reply permission box is unticked.",
         },
         {
           name: '02-validation',
-          title: 'Consent comes first.',
-          body: 'The form needs consent. Once Jordan ticks the box, a signed request goes to local n8n.',
-          alt: 'A submission stops at the unchecked consent box.',
+          title: "Permission to reply",
+          body: "Jordan tries to send the form. The website asks him to tick the consent box first. The queue is still empty.",
+          alt: 'The form holds the request at the reply permission box. Jobs 0 and captured mail 0.',
         },
         {
-          name: '03-score',
-          title: 'Why 90 points?',
-          body: 'Local Qwen3 suggests a category. Fixed rules give the enquiry 90 points, including 20 for urgency.',
-          alt: 'A quote request awaits approval. Service 35, urgency 20, contacts 15, source 5, consent 15.',
+          name: '03-sending',
+          title: "From the form to n8n",
+          body: "Jordan agrees to a reply. The gateway signs his request and n8n passes it to the TypeScript service I built.",
+          alt: 'The form shows Sending the enquiry… after a valid submission.',
         },
         {
-          name: '04-draft',
-          title: 'Review the reply.',
-          body: 'The reply confirms receipt without quoting a price. A script plays the operator and approves this draft.',
-          alt: 'The operator can approve the test reply or reject the draft.',
+          name: '04-plumbing',
+          title: "One job for plumbing",
+          body: "The service Jordan picked sends his job to plumbing. Qwen3 4B suggested NEW_ENQUIRY. My rules classified it as SUPPORT.",
+          alt: 'One plumbing job. The rules say SUPPORT and the local model qwen3:4b in Ollama suggests NEW_ENQUIRY.',
         },
         {
-          name: '05-delivered',
-          title: 'One test delivery.',
-          body: 'The simulator records one reply. The CRM runs a dry check without writing to a live account.',
-          alt: 'The record shows Delivered Test and CRM Dry run.',
+          name: '05-inbox',
+          title: "Jordan’s confirmation",
+          body: "The test mail server accepted the email 3.232 seconds after the service received the request. It confirms the leak repair enquiry and leaves the appointment open.",
+          alt: "The test inbox shows 1 captured email with a confirmation for Jordan's leak repair enquiry.",
         },
         {
-          name: '06-timing',
-          title: 'Read the clock.',
-          body: 'Time to draft excludes the wait for approval. First response includes both, plus the simulated delivery.',
-          alt: 'The draft took 1,167 ms. Scripted approval took 22,803 ms. The first response took 23,997 ms.',
+          name: '06-repeat',
+          title: "What if he sends it twice?",
+          body: "Jordan sends the same details again. The desk spots a match, so the team still has one job and the inbox still holds one email.",
+          alt: 'The repeat submission is blocked. One job and one captured email remain.',
         },
         {
-          name: '07-duplicate',
-          title: 'Same request again.',
-          body: 'Send the same enquiry again and the original record returns. The delivery count stays at one.',
-          alt: 'Duplicate blocked. One duplicate appears on the existing record.',
+          name: '07-question',
+          title: "Same leak, new question",
+          body: "“How much would it cost to fix the leak under my kitchen sink?” Jordan’s contact details haven’t changed, but the message has.",
+          alt: 'Jordan asks for a leak repair price in the same form. The job count is still 1 before posting.',
         },
         {
-          name: '08-conflict',
-          title: 'A different number.',
-          body: 'A new phone number conflicts with the email on file. The desk stops for review and leaves the record unchanged.',
-          alt: 'Contact details need review. The form asks the operator to check the email and phone.',
+          name: '08-hold',
+          title: "A decision for the team",
+          body: "The desk opens a second job for review. The team can check the draft before anyone replies. No price has been quoted and the inbox still shows one message.",
+          alt: 'The approval view shows two jobs and one captured email, with the price enquiry awaiting operator review.',
         },
       ];
       const el = (id) => document.getElementById(id);

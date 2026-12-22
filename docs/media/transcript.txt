@@ -1,34 +1,26 @@
-Intake Relay · How a quote request becomes a draft reply
-A synthetic enquiry with scripted approval, a local test inbox and a CRM dry run. Narration uses the builder's AI voice clone.
+Intake Relay · One leak, two submissions
+I used a fictional customer and a local test inbox for this run. I narrated the walkthrough with my ElevenLabs voice clone. The edit shortens the time between actions.
 
-00:00   Why I built Intake Relay
-I built Intake Relay to take a new enquiry and get a reply ready for the team to check.
-On screen — The map follows the n8n route for a quote request. A script plays the operator in this synthetic example.
+00:00   Did my request go through?
+So the reason I built Intake Relay was to stop things like this happening. Jordan's got a leak under the kitchen sink and he's filled in this form to get a plumber out. Now if he doesn't hear anything back he might think, hang on, did I actually send that? So he fills it in again and by the time someone gets round to checking the inbox, the same job's come in twice.
+On screen — Jordan fills in the form. The first attempt stops at the consent check. The two timestamps come from separate n8n executions after he ticks the box.
 
-00:07   Jordan's enquiry
-So here, Jordan's asking for a quote to replace a leaking water heater. He's missed the consent box, so nothing gets submitted until he ticks it.
-On screen — The website stops the submission until Jordan consents to a reply.
+00:23   From the website to the desk
+What I've done here is I've connected the form to n8n. That passes Jordan's details to a service I wrote in TypeScript,
+On screen — The gateway signs the request. The diagram follows the n8n workflow into the TypeScript service.
 
-00:17   Checking for a duplicate
-Once he does, the request gets signed and sent to n8n. From there it goes to a TypeScript service I wrote that checks the database to see if we've had this enquiry before.
-On screen — The gateway signs the request. n8n calls the TypeScript service, which checks SQLite for a match.
+00:32   One job and one confirmation
+which checks he's agreed to a reply and looks for a match in the database. It's a new enquiry, so there's the job for the plumbing team and if I open up the test inbox there's his confirmation.
+On screen — The desk checks consent and looks for a match in SQLite. The service selection puts the job in the plumbing queue. The local mail server accepted the acknowledgement 3.232 seconds after receipt.
 
-00:29   How the score works
-This one's new, so a local AI model suggests a category, and my rules work out the priority. Of the ninety points you see here, twenty come from urgency alone.
-On screen — The record shows 90 out of 100. Service adds 35, urgency 20, contact details 15, source 5 and consent 15.
+00:44   Why the rules decide
+I've got Qwen3 4B running locally through Ollama to suggest a category. It missed four of the eighteen examples I gave it, so I kept the routing rules in code.
+On screen — For this job Qwen3 4B suggested NEW_ENQUIRY. The rules chose SUPPORT. In an earlier test, the model matched 14 of 18 known examples. The rules matched all 18.
 
-00:40   Reviewing the draft
-Now, because Jordan's asked for a quote, the workflow waits for approval. I've scripted that part for the demo.
-On screen — The approval queue shows the proposed reply. The scripted decision lets n8n resume.
+00:55   Same problem, same job
+Now watch the job count when I send this again. Still one.
+On screen — The desk flags a repeat. The queue still holds one job and the test inbox contains one message.
 
-00:48   Test delivery
-The reply goes into a test inbox and I run the CRM update in test mode.
-On screen — The enquiry status changes to DELIVERED TEST. The CRM field reads Dry run.
-
-00:53   Where the time went
-You can see the draft took just over a second, but we waited nearly twenty-three seconds for approval.
-On screen — Drafting took 1.167 s and the scripted wait took 22.803 s. Total time to the test reply was 23.997 s.
-
-00:59   Submitting the same enquiry again
-And when I put the same form through again, the duplicate count goes up, but there's still only one reply.
-On screen — The duplicate count rises from zero to one. A separate n8n check confirms one intake, one test inbox reply and one CRM dry run in SQLite.
+00:59   What will the repair cost?
+But if Jordan asks how much it'll cost, that's a separate enquiry and the team have to check it before we reply.
+On screen — The new question opens a second job for the team to review. The inbox stays at one message. Nobody approved a price or sent a quote.

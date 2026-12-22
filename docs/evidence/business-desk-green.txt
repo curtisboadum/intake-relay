@@ -1,0 +1,29 @@
+# Business desk · GREEN (after implementation)
+# Command: node --test --test-reporter=spec tests/business-desk.test.ts
+# Result: 17 of 17 passed.
+
+✔ every relay status shown by the desk has a label and a polling rule (0.631042ms)
+✔ a desk snapshot is cleaned, ordered and never invented (0.222292ms)
+✔ bad profile, job and mail values fall back without polluting prototypes (0.092583ms)
+✔ service choices come only from the validated business profile (0.079333ms)
+✔ the selected job falls back to the latest job (0.085292ms)
+✔ the model suggestion is shown next to the routing decision (0.072875ms)
+✔ the job facts keep the exact queue, execution id and record id (0.091709ms)
+✔ the price hold is explained without offering a review action (0.044167ms)
+✔ repeat notices are short, caption-friendly and never claim a second job (0.059292ms)
+✔ an enquiry is validated against the profile before it is posted (0.167708ms)
+✔ each invalid field gets its own message and nothing is posted (0.11025ms)
+✔ the posted body is exactly a request id and an editable payload (0.126791ms)
+✔ a receipt is cleaned before it is shown or kept (0.048959ms)
+✔ polling is bounded and backs off while a job is in flight (0.060625ms)
+✔ the desk page loads only self-hosted assets and no inline code (0.2535ms)
+✔ the desk styles reuse the shared fonts and nothing remote (0.102583ms)
+✔ the desk script writes data as text, never as markup (0.11425ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.743208

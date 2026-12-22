@@ -1,0 +1,14 @@
+Business dispatch route - GREEN (after implementation)
+Command: node --test tests/business-dispatch-route.test.ts tests/business-gateway.test.ts tests/business-wait.test.ts
+Scrub: absolute paths, timings and stack frames removed; synthetic fixtures only; no secrets.
+
+✔ worker-only dispatch omits the delivery command and the worker delivers from SQLite
+✔ a signed deliver command is rejected while the worker owns dispatch
+✔ without the option the signed deliver command still dispatches
+✔ the website adapter still gets a usable receipt with worker-only dispatch
+✔ worker-only dispatch requires the full business configuration
+✔ business server options must arrive together and stay unique and persistent
+✔ business mode exposes only signed intake and deliver plus read-key health and summary
+✔ generated branching denies the legacy Wait and resume URL for staff review
+
+ℹ tests 21 | pass 21 | fail 0

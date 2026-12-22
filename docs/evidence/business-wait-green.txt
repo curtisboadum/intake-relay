@@ -1,0 +1,18 @@
+Business wait guard - GREEN (after implementation)
+Commands: node scripts/generate_n8n_workflows.mjs --check
+          node --test tests/business-wait.test.ts tests/n8n.test.ts tests/business-gateway.test.ts
+Scrub: absolute paths, timings and stack frames removed; synthetic fixtures only; no secrets.
+
+n8n workflows parity: ok
+
+✔ generated branching denies the legacy Wait and resume URL for staff review
+✔ a business intake awaiting staff review is durable, undelivered and secret-free
+✔ a user-supplied staffReview field cannot mark a business receipt
+✔ the legacy intake still reaches the approval Wait and its resume URL
+✔ the deterministic n8n workflow generator matches the committed JSON
+✔ main workflow has the live topology, bindings, settings and loopback limits
+✔ gateway retains a signed Wait resume URL, resumes with it and never leaks it
+
+ℹ tests 22
+ℹ pass 22
+ℹ fail 0

@@ -1,0 +1,13 @@
+Office launch targets - red (before the Makefile targets existed)
+
+$ node --test --test-reporter=tap tests/office-make.test.ts
+not ok 1 - office-init accepts a DATA_DIR with spaces and office-check validates it
+not ok 2 - office-init refuses a second init of the same DATA_DIR
+not ok 3 - DATA_DIR must be explicitly passed or exported
+not ok 4 - DATA_DIR is quoted, so shell metacharacters stay inert
+not ok 5 - office-init defaults PROFILE to $PWD and accepts an absolute override
+# tests 5
+# pass 0
+# fail 5
+
+First failure: make: *** No rule to make target `office-init'.  Stop.

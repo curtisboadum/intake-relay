@@ -1,0 +1,19 @@
+Red: tests/business-dispatch-worker.test.ts before the fix
+$ node --test --test-name-pattern='dispatchWorkerEnvironment' tests/business-dispatch-worker.test.ts
+
+✖ dispatchWorkerEnvironment forwards DEVELOPER_DIR and excludes unknown values (0.957666ms)
+ℹ tests 1
+ℹ pass 0
+ℹ fail 1
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  -   DEVELOPER_DIR: '/Library/Developer/CommandLineTools',
+      PATH: '/synthetic/bin'
+    }
+
+  actual: { PATH: '/synthetic/bin' }
+  expected: { PATH: '/synthetic/bin', DEVELOPER_DIR: '/Library/Developer/CommandLineTools' }
+  operator: 'deepStrictEqual'

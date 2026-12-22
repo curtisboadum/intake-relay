@@ -2,7 +2,71 @@
 
 All enquiries here are synthetic. Delivery, CRM and n8n checks run in test mode on the local machine. No real send, vendor account or human usability study took place.
 
-## Acceptance evidence map
+## v1.1.0 office desk run (22 December 2026)
+
+This is one recorded local run with synthetic data. The mode was "Local n8n with a loopback SMTP receiver". The test recipient was `jordan.miles@example.test`. The full record is the [new run](docs/evidence/desk-run.json).
+
+| Measure | Recorded value |
+| --- | --- |
+| Form requests | 3 |
+| Jobs | 2 |
+| Duplicate submissions | 1 |
+| SMTP accepted | 1 |
+| Local mail received | 1 |
+| Draft matches mail | Yes |
+| Reviews pending | 1 |
+| Approval decisions | 0 |
+| CRM changes | 0 |
+| Receipt to draft | 3008 ms |
+| Receipt to test SMTP | 3232 ms |
+
+The desk handled two jobs.
+
+| Execution | Queue | Status | Rules | Model | Model suggestion | Score |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | plumbing | SMTP_ACCEPTED | SUPPORT | qwen3:4b via Ollama | NEW_ENQUIRY | 70 |
+| 3 | quote_approval | AWAITING_APPROVAL | QUOTE_REQUEST | qwen3:4b via Ollama | QUOTE_REQUEST | 70 |
+
+The case timestamps are UTC.
+
+| Execution | Received | Drafted | Updated |
+| --- | --- | --- | --- |
+| 1 | `2026-12-22T01:16:44.229Z` | `2026-12-22T01:16:47.237Z` | `2026-12-22T01:16:47.461Z` |
+| 3 | `2026-12-22T01:17:16.504Z` | `2026-12-22T01:17:17.647Z` | `2026-12-22T01:17:17.647Z` |
+
+Three n8n executions ran and all ended with status success.
+
+| n8n execution | Status | Started (UTC) | Ended (UTC) |
+| --- | --- | --- | --- |
+| 1 | success | 2026-12-22 01:16:44.205 | 2026-12-22 01:16:47.466 |
+| 2 | success | 2026-12-22 01:17:03.498 | 2026-12-22 01:17:03.515 |
+| 3 | success | 2026-12-22 01:17:16.496 | 2026-12-22 01:17:17.652 |
+
+For execution 1, receipt to draft took 3008 ms and receipt to the test SMTP record took 3232 ms.
+
+This is one run on one machine. It does not measure human response, real mail delivery, a live CRM or model accuracy. The qwen3:4b 14/18 agreement in the previous sample is a known development result, not a general accuracy claim.
+
+## Customer form and final candidate checks (22 December 2026)
+
+The [final verification log](docs/evidence/ir11-verify.txt) records two runs of `make verify` on the final code. Local and CI mode each passed 778 tests, the contract and n8n parity checks, the repository check and all four mutation checks. The separate customer-site test passed once with a loopback service and captured email. The form was checked at 320, 390, 768, 830 and 1280 pixels in a local headless Chrome tab. In each case the submit button remained visible after scrolling and a blank form was rejected. That layout check used a Playwright helper outside the offline test suite, with viewport heights of 760 pixels below 400 pixels wide and 854 pixels otherwise.
+
+The [studio browser run](docs/evidence/website-run.json) used the North Studio profile, the signed local service and a loopback SMTP receiver. Three requests returned HTTP 202 and one was a duplicate. Two jobs were stored: the portrait booking finished as `SMTP_ACCEPTED` in `bookings`, and the print-price question stayed `AWAITING_APPROVAL` in `quote_approval`. One message reached the local capture inbox and matched the stored draft. One review was pending, with no approval decision and no CRM change. The [screenshot](docs/media/customer-form.png) shows the form with the synthetic details, a browser-formatted phone number and consent checked.
+
+The [repeat desk run](docs/evidence/desk-repeat.json) re-ran the n8n path on the final candidate. It recorded 3 form requests, 2 jobs, 1 duplicate submission, 1 SMTP acceptance, 1 local captured message that matched the draft, 1 pending review, 0 approval decisions and 0 CRM changes. All three n8n executions succeeded. Receipt to draft took 2772 ms and receipt to test SMTP took 2949 ms. These are single local runs with synthetic data.
+
+## What v1.1.0 does not prove
+
+- Real SMTP delivery. The option is disabled until an authorised deployment, and no real provider has been tested.
+- A live CRM. The office path has none.
+- A hosted deployment or a production website back end.
+- Human timing, usability or how staff handle the approval queue. The run had no approval decision.
+- Accuracy of the local model on new messages.
+
+## Previous release evidence (v1.0.0, 22 December 2026)
+
+These records describe the previous simulator with `make demo`, local Wait approvals, simulated delivery and a local CRM dry run. They are kept as measured and are not v1.1.0 results. Old media is at the [v1.0.0 tag](https://github.com/curtisboadum/intake-relay/tree/v1.0.0/docs/media).
+
+### Acceptance evidence map
 
 Run each command from the repository root with Node 26. For the latest checks, see the [verification log](docs/evidence/ir10-verify.txt), [local integration run](docs/evidence/ir10-smoke.txt) and [pricing challenge](docs/evidence/ir10-adversarial.txt).
 
@@ -21,7 +85,7 @@ Run each command from the repository root with Node 26. For the latest checks, s
 | 11 | Dead letter, outbox, audit, retries and uncertain delivery | `node --test tests/delivery.test.ts tests/delivery_recovery.test.ts tests/audit.test.ts tests/destination-proof.test.ts` | [Delivery tests](tests/delivery.test.ts) · [Recovery tests](tests/delivery_recovery.test.ts) · [Audit tests](tests/audit.test.ts) · [Destination proof](tests/destination-proof.test.ts) · [Saved destination log](docs/evidence/ir10-loss-green.txt) · [Four mutation checks](docs/evidence/ir10-mutations.txt) | The transport is a simulator. An uncertain result stays unknown until fresh evidence. Retries back off and then dead-letter. |
 | 12 | n8n JSON import, headless smoke and error dead letter | `make smoke-n8n` | [Smoke script](scripts/n8n_demo.ts) · [Main workflow](workflows/intake-relay.json) · [Error workflow](workflows/intake-errors.json) · [Recorded smoke output](docs/evidence/ir10-smoke.txt) · [Saved recovery log](docs/evidence/ir06-recovery-transcript.txt) | Runs local n8n 2.50.17 on loopback from the cached package. The smoke forces one workflow error. No remote n8n or vendor service is used. |
 
-## Release checks
+### v1.0.0 release checks
 
 | Claim | Command or record | Observed result | Date (UTC) | Limit |
 |---|---|---|---|---|
@@ -29,7 +93,7 @@ Run each command from the repository root with Node 26. For the latest checks, s
 | Duplicate replay | [Local n8n run](docs/evidence/ir10-smoke.txt) | After two submissions, SQLite held one intake, one delivery attempt, one test inbox row and one CRM update. | 2026-12-22 | Separate synthetic check, CRM dry run |
 | Pricing policy | [Rerun](docs/evidence/ir10-adversarial.txt) | Both intake paths held the two previously misrouted pricing enquiries for approval. | 2026-12-22 | Ten prompts, one observational |
 
-## Historical measurement records
+### Historical measurement records
 
 These tables are earlier records, kept as measured. They are separate from the acceptance map and were not re-measured for it. Dates are UTC.
 
@@ -41,7 +105,7 @@ Both runs used Node v26.13.1 on an Apple M4 Pro with 24 GiB of memory (darwin ar
 
 `359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7`
 
-### Enquiries and response times
+#### Enquiries and response times
 
 | Claim | Command or record | Observed result | Date (UTC) | Limit |
 |---|---|---|---|---|
@@ -54,7 +118,7 @@ Both runs used Node v26.13.1 on an Apple M4 Pro with 24 GiB of memory (darwin ar
 | First response | [Measured run](docs/benchmark.json) · [Repeat](docs/evidence/ir07-repeat.json) | Median and p95 in ms. Rules 1 and 11. With Qwen 1625 and 2188. Repeat with Qwen 1628 and 2032. | 2026-12-21 | With 18 replies, nearest-rank p95 is the slowest observation. |
 | Five-minute target | [Timing dashboard](docs/metrics.html) | No measured total exceeded 300000 ms. A simulated six-minute approval wait caused one breach. | 2026-12-21 | Excluded from measured percentiles. |
 
-### Failure and recovery checks
+#### Failure and recovery checks
 
 | Claim | Command or record | Observed result | Date (UTC) | Limit |
 |---|---|---|---|---|
@@ -65,7 +129,7 @@ Both runs used Node v26.13.1 on an Apple M4 Pro with 24 GiB of memory (darwin ar
 | Website quote walkthrough | [Replay](docs/index.html) · [Capture log](docs/evidence/ir08-capture.txt) | 1167 ms draft, 22803 ms waiting for scripted approval, 23997 ms total | 2026-12-21 | One local run, scripted decision, simulated delivery |
 | Clock reversal | [Regression test](docs/evidence/ir07-clock.txt) | One reversed clock sequence retained its delivery count and was excluded from latency summaries. | 2026-12-21 | Does not diagnose the system clock. |
 
-### Earlier contract checks
+#### Earlier contract checks
 
 | Claim | Command or record | Observed result | Date (UTC) | Limit |
 |---|---|---|---|---|

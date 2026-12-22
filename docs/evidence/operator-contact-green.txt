@@ -1,0 +1,9 @@
+operator contact review: green evidence
+$ node --test tests/business-contact.test.ts
+✔ reviewWork returns bounded sanitized persisted contact and queue
+✔ decideWork refuses a substituted contact field and leaves state unchanged
+✔ finishWork refuses a substituted contact field and leaves the task open
+✔ listWork stays anonymous and orders pending work before other open work, oldest first
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0

@@ -1,0 +1,17 @@
+Business wait guard - RED (before implementation)
+Command: node --test tests/business-wait.test.ts
+Scrub: absolute paths, timings and stack frames removed; synthetic fixtures only; no secrets.
+
+✖ generated branching denies the legacy Wait and resume URL for staff review
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  2 !== 3
+
+✖ a business intake awaiting staff review is durable, undelivered and secret-free
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  + undefined
+  - true
+
+ℹ tests 4
+ℹ pass 2
+ℹ fail 2

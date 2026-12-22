@@ -11,6 +11,10 @@ import { startRelayServer } from './server.ts';
 import type { RelayServer } from './server.ts';
 import { signPost } from './adapters/signed_post.ts';
 import { loadContract, validateEnvelope } from './contract.ts';
+import type { BusinessRuntime } from './business-runtime.ts';
+import { mailbox, validateBusiness } from './business.ts';
+import type { BusinessProfile } from './business.ts';
+import { deskSnapshot, ensureCaptureTables, recordExecution } from './capture.ts';
 
 const LOOPBACK = '127.0.0.1';
 const DEMO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'demo');
@@ -53,6 +57,12 @@ export interface GatewayOptions {
   filename?: string;
   allowRealModel?: boolean;
   smokeFailureEventId?: string;
+  // Capture mode for the private business deployment. When present the
+  // legacy form, decisions and simulator assets are not served.
+  capture?: {
+    runtime: BusinessRuntime;
+    readInbox: () => Promise<any[]>;
+  };
 }
 
 export interface Gateway {
@@ -74,6 +84,17 @@ const STATIC_ASSETS: Record<string, StaticAsset> = {
   '/form.js': { file: 'form.js', type: 'text/javascript; charset=utf-8' },
   '/heater.svg': { file: 'heater.svg', type: 'image/svg+xml' },
   '/style.css': { file: 'style.css', type: 'text/css; charset=utf-8' },
+  '/fonts/fraunces.woff2': { file: 'fonts/fraunces.woff2', type: 'font/woff2' },
+  '/fonts/public-sans.woff2': { file: 'fonts/public-sans.woff2', type: 'font/woff2' },
+};
+
+// Capture mode serves only the desk. The board files are separate assets; a
+// missing file is a 404, never a fallback to the legacy form.
+const CAPTURE_ASSETS: Record<string, StaticAsset> = {
+  '/': { file: 'desk.html', type: 'text/html; charset=utf-8' },
+  '/desk.html': { file: 'desk.html', type: 'text/html; charset=utf-8' },
+  '/desk.css': { file: 'desk.css', type: 'text/css; charset=utf-8' },
+  '/desk.js': { file: 'desk.js', type: 'text/javascript; charset=utf-8' },
   '/fonts/fraunces.woff2': { file: 'fonts/fraunces.woff2', type: 'font/woff2' },
   '/fonts/public-sans.woff2': { file: 'fonts/public-sans.woff2', type: 'font/woff2' },
 };
@@ -256,8 +277,49 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
   if (!validPort(listenPort, true)) throw new TypeError('port must be a valid TCP port');
   if (!validPort(corePort, true)) throw new TypeError('corePort must be a valid TCP port');
 
-  const secret = randomBytes(32);
-  const readKey = randomBytes(32);
+  const capture = options.capture;
+  let captureRuntime: BusinessRuntime | undefined;
+  let captureBusiness: BusinessProfile | undefined;
+  let readInbox: (() => Promise<any[]>) | undefined;
+  if (capture !== undefined) {
+    if (!capture || typeof capture !== 'object') throw new TypeError('capture options are required');
+    const runtime = capture.runtime;
+    if (!runtime || typeof runtime !== 'object') throw new TypeError('capture runtime is required');
+    if (runtime.mailMode !== 'capture') {
+      throw new TypeError('capture gateway requires mailMode capture: no public gateway in smtp mode');
+    }
+    for (const name of ['secret', 'signingKey', 'readKey'] as const) {
+      const key = runtime[name];
+      if (!Buffer.isBuffer(key) || key.length < 32) {
+        throw new TypeError(`capture ${name} must be a Buffer of at least 32 bytes`);
+      }
+    }
+    if (
+      typeof runtime.filename !== 'string' ||
+      runtime.filename.trim() === '' ||
+      runtime.filename === ':memory:' ||
+      runtime.filename.startsWith('file::memory:')
+    ) {
+      throw new TypeError('capture runtime requires a persistent filename');
+    }
+    if (typeof runtime.transport !== 'function') {
+      throw new TypeError('capture runtime transport must be a function');
+    }
+    if (typeof capture.readInbox !== 'function') throw new TypeError('readInbox must be a function');
+    if (options.smokeFailureEventId !== undefined) {
+      throw new TypeError('smokeFailureEventId is not available in capture mode');
+    }
+    captureBusiness = validateBusiness(runtime.business);
+    const domain = captureBusiness.from.slice(captureBusiness.from.lastIndexOf('@') + 1).toLowerCase();
+    if (!domain.endsWith('.test')) {
+      throw new TypeError('capture sender must be a trusted .test mailbox');
+    }
+    captureRuntime = runtime;
+    readInbox = capture.readInbox;
+  }
+
+  const secret = captureRuntime ? captureRuntime.secret : randomBytes(32);
+  const readKey = captureRuntime ? captureRuntime.readKey : randomBytes(32);
   const contractVersion = loadContract().version;
   const bridgeTimeoutMs =
     options.allowRealModel === true ? BRIDGE_TIMEOUT_LOCAL_MODEL_MS : BRIDGE_TIMEOUT_MS;
@@ -287,6 +349,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     if (execution) {
       executionToIntake.set(execution, { intakeId, eventId });
       if (!intakeToExecution.has(intakeId)) intakeToExecution.set(intakeId, execution);
+      if (captureRuntime) recordExecution(core.relay.db, intakeId, execution);
     }
   }
 
@@ -313,14 +376,24 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
 
   const core = await startRelayServer({
     port: corePort,
-    filename: options.filename,
+    filename: captureRuntime ? captureRuntime.filename : options.filename,
     secret,
+    ...(captureRuntime ? { signingKey: captureRuntime.signingKey } : {}),
     readKey,
     allowRealModel: options.allowRealModel === true,
-    smokeFailureEventId: options.smokeFailureEventId,
+    ...(captureRuntime && captureBusiness
+      ? {
+          business: captureBusiness,
+          mailMode: captureRuntime.mailMode,
+          transport: captureRuntime.transport,
+        }
+      : {
+          smokeFailureEventId: options.smokeFailureEventId,
+          onApproval,
+        }),
     onReceipt,
-    onApproval,
   });
+  if (captureRuntime) ensureCaptureTables(core.relay.db);
   const corePortActual = Number(new URL(core.url).port);
   const bearer = `Bearer ${readKey.toString('hex')}`;
 
@@ -390,6 +463,20 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
       throw new HttpError(400, 'INVALID_REQUEST');
     }
     const payload = normalizeEnquiryPayload(body.payload);
+    if (captureBusiness) {
+      // Admin configuration defines the service catalogue; an unknown key is
+      // rejected here, before any bridge call or relay record.
+      if (!Object.hasOwn(captureBusiness.services, payload.service_type)) {
+        throw new HttpError(400, 'UNKNOWN_SERVICE');
+      }
+      let email: string;
+      try {
+        email = mailbox(body.payload.email, 'email');
+      } catch {
+        throw new HttpError(400, 'INVALID_RECIPIENT');
+      }
+      if (!email.toLowerCase().endsWith('.test')) throw new HttpError(400, 'INVALID_RECIPIENT');
+    }
     const envelope: Record<string, any> = {
       event_id: `evt-${requestId}`,
       event_type: 'intake.received',
@@ -451,7 +538,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
         clearPendingForEvent(envelope.event_id);
         throw new HttpError(502, 'UPSTREAM_INVALID');
       }
-      if (receipt.status === 'AWAITING_APPROVAL' && mapped.executionId) {
+      if (!captureRuntime && receipt.status === 'AWAITING_APPROVAL' && mapped.executionId) {
         const expectedPrefix = `http://${LOOPBACK}:${options.n8nPort}/webhook-waiting/${mapped.executionId}?signature=`;
         const resumeUrl = receipt.resumeUrl;
         if (
@@ -467,7 +554,7 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
           `/webhook-waiting/${mapped.executionId}?signature=${resumeUrl.slice(expectedPrefix.length)}`,
         );
       }
-      token = claimToken(receipt.intake_id);
+      if (!captureRuntime) token = claimToken(receipt.intake_id);
     } else if (mapped && mapped.intakeId !== receipt.intake_id) {
       throw new HttpError(502, 'UPSTREAM_INVALID');
     }
@@ -478,8 +565,20 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
       duplicate: receipt.duplicate,
     };
     if (receipt.model_mode !== undefined) response.model_mode = receipt.model_mode;
-    if (token !== undefined) response.approval_token = token;
+    if (!captureRuntime && token !== undefined) response.approval_token = token;
     sendJson(res, 200, response);
+  }
+
+  async function handleDesk(body: Record<string, any>, res: ServerResponse): Promise<void> {
+    if (!exactKeys(body, [])) throw new HttpError(400, 'INVALID_REQUEST');
+    if (!captureBusiness || !readInbox) throw new HttpError(404, 'NOT_FOUND');
+    let snapshot;
+    try {
+      snapshot = await deskSnapshot(core.relay.db, captureBusiness, readInbox);
+    } catch {
+      throw new HttpError(502, 'INBOX_UNAVAILABLE');
+    }
+    sendJson(res, 200, snapshot);
   }
 
   async function coreCall(
@@ -765,7 +864,24 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     }
     const method = req.method ?? 'GET';
 
+    if (path === '/api/desk') {
+      // The desk exists only in capture mode; the simulator has no mailbox.
+      if (!captureRuntime) {
+        sendJson(res, 404, { error: 'NOT_FOUND' });
+        return;
+      }
+      if (method !== 'POST') return methodNotAllowed(res, 'POST');
+      requireDemoApi(req);
+      const body = parseJsonObject((await readBoundedBody(req, MAX_API_BODY_BYTES)).toString('utf8'));
+      return handleDesk(body, res);
+    }
+
     if (path === '/api/enquiries' || path === '/api/status' || path === '/api/decision') {
+      if (captureRuntime && path !== '/api/enquiries') {
+        // No browser decisions are offered in capture mode.
+        sendJson(res, 404, { error: 'NOT_FOUND' });
+        return;
+      }
       if (method !== 'POST') return methodNotAllowed(res, 'POST');
       requireDemoApi(req);
       const body = parseJsonObject((await readBoundedBody(req, MAX_API_BODY_BYTES)).toString('utf8'));
@@ -775,13 +891,18 @@ export async function startGateway(options: GatewayOptions): Promise<Gateway> {
     }
 
     if (path === '/bridge/errors') {
+      if (captureRuntime) {
+        // Business mode has no workflow-error webhook.
+        sendJson(res, 404, { error: 'NOT_FOUND' });
+        return;
+      }
       if (method !== 'POST') return methodNotAllowed(res, 'POST');
       if (mediaType(req) !== 'application/json') throw new HttpError(415, 'UNSUPPORTED_MEDIA_TYPE');
       const body = parseJsonObject((await readBoundedBody(req, MAX_API_BODY_BYTES)).toString('utf8'));
       return handleBridgeError(req, body, res);
     }
 
-    const asset = STATIC_ASSETS[path];
+    const asset = (captureRuntime ? CAPTURE_ASSETS : STATIC_ASSETS)[path];
     if (!asset) {
       sendJson(res, 404, { error: 'NOT_FOUND' });
       return;

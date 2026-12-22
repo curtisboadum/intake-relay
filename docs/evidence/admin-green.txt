@@ -1,0 +1,12 @@
+# green: node --test tests/business-admin.test.ts
+  ✔ opens live-mode data offline with an inert transport and no smtp.json (9.580333ms)
+  ✔ refuses a directory without an existing database and creates nothing (2.00675ms)
+  ✔ rejects a mode change against the pinned identity (7.025958ms)
+  ✔ rejects a database copied from a different directory (10.424292ms)
+  ✔ list on a live-mode deployment runs offline with no SMTP settings (6.771291ms)
+  ✔ a staff command never creates a database for a typo directory (1.470125ms)
+  ✔ capture staff list keeps working on the real relay (8.376375ms)
+# green: node --test tests/business-admin.test.ts tests/business-cli.test.ts tests/business-runtime.test.ts
+ℹ tests 77
+ℹ pass 77
+ℹ fail 0

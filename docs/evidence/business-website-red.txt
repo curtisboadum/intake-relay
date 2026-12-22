@@ -1,0 +1,270 @@
+$ node --test --test-reporter=spec tests/business-website.test.ts
+# Run against the minimal placeholder adapter (fixed receipt, no validation or transport).
+# Absolute checkout paths are scrubbed to <repo>; synthetic UUIDs and timings vary per run.
+# Every failure below is a behavioural assertion, none is an import or syntax error.
+
+✖ validates options, request id and payload before any network call (2.98875ms)
+✖ sends one signed intake command with the gateway envelope fields (0.897ms)
+✖ submits to a real loopback relay and returns only the validated receipt (1.674666ms)
+✖ the same request twice, re-signed, is a duplicate of one intake (0.962583ms)
+✖ changed content under the same request id is an identity conflict (0.89025ms)
+✖ a wrong signing key is rejected as unavailable (0.854584ms)
+✖ a redirect is rejected and never followed (0.201125ms)
+✖ a non-200 response is unavailable (0.211291ms)
+✖ a mismatched content type is uncertain (0.379125ms)
+✖ malformed receipts are uncertain and carry no customer data (0.331333ms)
+✖ a relay-side validation block is reported as validation failed (0.220833ms)
+✖ an oversized response is rejected (0.269958ms)
+✖ a timeout is uncertain (0.313292ms)
+✖ a refused connection is unavailable (0.218875ms)
+✖ extra receipt fields never leak a delivery command or approval token (0.329125ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 0
+ℹ fail 15
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 142.659166
+
+✖ failing tests:
+
+test at tests/business-website.test.ts:110:1
+✖ validates options, request id and payload before any network call (2.98875ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async rejectsWithCode (file://<repo>/tests/business-website.test.ts:39:3)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:119:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:153:1
+✖ sends one signed intake command with the gateway envelope fields (0.897ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+      duplicate: false,
+  +   intake_id: 'int_placeholder',
+  +   status: 'RECEIVED'
+  -   intake_id: 'int_402d5332-e098-465a-ba2a-cfcbd35d8dcc',
+  -   status: 'DELIVERY_QUEUED'
+    }
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:160:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { intake_id: 'int_placeholder', status: 'RECEIVED', duplicate: false },
+    expected: { intake_id: 'int_402d5332-e098-465a-ba2a-cfcbd35d8dcc', status: 'DELIVERY_QUEUED', duplicate: false },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:200:1
+✖ submits to a real loopback relay and returns only the validated receipt (1.674666ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'event_id')
+      at TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:213:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)
+
+test at tests/business-website.test.ts:219:1
+✖ the same request twice, re-signed, is a duplicate of one intake (0.962583ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  false !== true
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:228:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:236:1
+✖ changed content under the same request id is an identity conflict (0.89025ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:241:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:257:1
+✖ a wrong signing key is rejected as unavailable (0.854584ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async rejectsWithCode (file://<repo>/tests/business-website.test.ts:39:3)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:261:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:268:1
+✖ a redirect is rejected and never followed (0.201125ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async rejectsWithCode (file://<repo>/tests/business-website.test.ts:39:3)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:274:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:281:1
+✖ a non-200 response is unavailable (0.211291ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async rejectsWithCode (file://<repo>/tests/business-website.test.ts:39:3)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:287:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:293:1
+✖ a mismatched content type is uncertain (0.379125ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async rejectsWithCode (file://<repo>/tests/business-website.test.ts:39:3)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:296:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:302:1
+✖ malformed receipts are uncertain and carry no customer data (0.331333ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:312:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:324:1
+✖ a relay-side validation block is reported as validation failed (0.220833ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async rejectsWithCode (file://<repo>/tests/business-website.test.ts:39:3)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:332:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:338:1
+✖ an oversized response is rejected (0.269958ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async rejectsWithCode (file://<repo>/tests/business-website.test.ts:39:3)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:344:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:350:1
+✖ a timeout is uncertain (0.313292ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async rejectsWithCode (file://<repo>/tests/business-website.test.ts:39:3)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:353:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:359:1
+✖ a refused connection is unavailable (0.218875ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async rejectsWithCode (file://<repo>/tests/business-website.test.ts:39:3)
+      at async TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:366:3)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at tests/business-website.test.ts:372:1
+✖ extra receipt fields never leak a delivery command or approval token (0.329125ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+
+    {
+  +   duplicate: false,
+  +   intake_id: 'int_placeholder',
+  +   status: 'RECEIVED'
+  -   duplicate: true,
+  -   intake_id: 'int_402d5332-e098-465a-ba2a-cfcbd35d8dcc',
+  -   status: 'DELIVERY_QUEUED'
+    }
+
+      at TestContext.<anonymous> (file://<repo>/tests/business-website.test.ts:383:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { intake_id: 'int_placeholder', status: 'RECEIVED', duplicate: false },
+    expected: { intake_id: 'int_402d5332-e098-465a-ba2a-cfcbd35d8dcc', status: 'DELIVERY_QUEUED', duplicate: true },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

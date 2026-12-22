@@ -1,0 +1,65 @@
+$ node --test tests/budget-review.test.ts tests/pricing-policy.test.ts tests/extractors.test.ts
+Result: FAIL - the new budget tests are red; pricing-policy and extractors stay green.
+
+▶ budget questions for work await approval before any delivery (sync)
+  ✖ Roughly what should I budget for this?
+    actual: 'DELIVERY_QUEUED' expected: 'AWAITING_APPROVAL'
+  ✖ What would we need to budget for a new kitchen?
+    actual: 'DELIVERY_QUEUED' expected: 'AWAITING_APPROVAL'
+  ✖ What sort of budget should I allow?
+    actual: 'DELIVERY_QUEUED' expected: 'AWAITING_APPROVAL'
+  ✖ Can you tell me what I should budget for repairs?
+    actual: 'DELIVERY_QUEUED' expected: 'AWAITING_APPROVAL'
+  ✖ I paid the invoice but what should I budget this time?
+    actual: 'DELIVERY_QUEUED' expected: 'AWAITING_APPROVAL'
+  ✖ What kind of budget would I need for this?
+    actual: 'DELIVERY_QUEUED' expected: 'AWAITING_APPROVAL'
+  ✖ What do I need to budget for a replacement?
+    actual: 'DELIVERY_QUEUED' expected: 'AWAITING_APPROVAL'
+  ✖ Any idea what to budget for the repair?
+    actual: 'DELIVERY_QUEUED' expected: 'AWAITING_APPROVAL'
+  ✖ What should we put aside for the visit?
+    actual: 'DELIVERY_QUEUED' expected: 'AWAITING_APPROVAL'
+✖ budget questions for work await approval before any delivery (sync)
+
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  + 'DELIVERY_QUEUED'
+  - 'AWAITING_APPROVAL'
+      at <repo>/tests/budget-review.test.ts:74:18
+
+▶ budget statements and historical budget questions stay routine (sync)
+  ✔ My budget is £250
+  ✔ I have a budget of £50
+  ✔ We have a limited budget
+  ✔ What is our budget balance from the old invoice?
+  ✔ We exceeded the budget last month
+  ✔ My budget is £300, can you come round on Tuesday?
+  ✔ The bill went over budget last month, could you resend my receipt?
+✔ budget statements and historical budget questions stay routine (sync)
+
+▶ budget questions for work await approval before any delivery (async)
+  ✖ all nine messages above, same actual/expected
+✖ budget questions for work await approval before any delivery (async)
+
+▶ budget statements and historical budget questions stay routine (async)
+  ✔ all seven messages above
+✔ budget statements and historical budget questions stay routine (async)
+
+✔ classifies all seven intents with the exact contract labels
+✔ rules extraction is deterministic, contract-valid and keeps provenance
+✔ valid structured model output is accepted and the request is fixed and minimal
+✔ malformed, schema-breaking or incomplete model output falls back without echoing it
+✔ timeouts, including a transport that never resolves, are bounded and retried at most twice
+✔ low-confidence output falls back instead of being trusted
+✔ prompt injection cannot add score, approval or routing fields
+✔ dry run and rules mode never call the transport and CI blocks real access
+✔ failed model responses retry at most twice and never surface the failure body
+✔ forward pricing always awaits approval before a quote handoff (sync)
+✔ historical invoice charges stay routine billing (sync)
+✔ forward pricing always awaits approval before a quote handoff (async)
+✔ historical invoice charges stay routine billing (async)
+
+ℹ tests 89
+ℹ pass 69
+ℹ fail 20

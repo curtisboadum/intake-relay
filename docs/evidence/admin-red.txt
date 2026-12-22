@@ -1,0 +1,11 @@
+# red: node --test tests/business-admin.test.ts, before loadStaffRuntime existed
+✖ rejects a mode change against the pinned identity (5.139167ms)
+  TypeError [Error]: loadStaffRuntime is not a function
+✖ rejects a database copied from a different directory (7.960708ms)
+  TypeError [Error]: loadStaffRuntime is not a function
+✖ list on a live-mode deployment runs offline with no SMTP settings (5.395792ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  1 !== 0
+✖ a staff command never creates a database for a typo directory (4.995833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  0 !== 1

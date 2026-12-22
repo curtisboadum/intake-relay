@@ -1,0 +1,72 @@
+# Business runtime - GREEN
+# Command: node --test --test-reporter=spec tests/business-runtime.test.ts
+# Result: 43 tests, 43 passed, 0 failed.
+
+▶ initBusiness
+  ✔ creates an exclusive private layout with independent keys
+  ✔ copies only the validated profile and never links to the source
+  ✔ rejects an invalid trusted profile and leaves nothing behind
+  ✔ rejects a profile carrying a recipient or credential field
+  ✔ refuses an existing target and never touches its contents
+  ✔ refuses a symlinked target
+  ✔ refuses a symlinked profile source
+  ✔ refuses to create the private directory inside the repository
+  ✔ refuses a relative directory or missing parent
+✔ initBusiness
+
+▶ loadBusinessRuntime
+  ✔ loads the validated profile, keys and absolute database path
+  ✔ canonicalises a temp parent on both Darwin and Linux
+  ✔ rejects insecure file and directory modes
+  ✔ rejects a symlinked profile or keys file
+  ✔ rejects malformed or duplicated keys
+  ✔ rejects an invalid stored profile
+  ✔ rejects a private directory that is a symlink or a plain file
+  ✔ rejects a relay database that is a symlink or has an insecure mode
+✔ loadBusinessRuntime
+
+▶ capture mode
+  ✔ requires an explicit high loopback port
+  ✔ rejects a sender that is not a .test address
+  ✔ rejects live flags instead of silently ignoring them
+  ✔ refuses capture when smtp.json is configured
+✔ capture mode
+
+▶ smtp mode configuration
+  ✔ has no automatic live mode when the capture port is missing
+  ✔ requires every live transport gate
+  ✔ rejects CI, a host mismatch and unsafe hosts
+  ✔ rejects a non-465 port, a .test sender and insecure or malformed smtp.json
+  ✔ rejects explicit live configuration when capture flags are set
+  ✔ accepts smtp policy only when every gate is satisfied
+✔ smtp mode configuration
+
+▶ resolveRecipient
+  ✔ returns the persisted email only for the exact intake and consent
+  ✔ refuses a missing intake or an injection-shaped id
+  ✔ requires explicit consent before reading the email
+  ✔ rejects a missing, malformed or unsafe email
+  ✔ requires .test recipients for capture but not for smtp
+  ✔ rejects a malformed stored record and an unavailable database
+✔ resolveRecipient
+
+▶ createBusinessTransport
+  ✔ validates capture settings at construction
+  ✔ validates smtp settings at construction
+  ✔ passes one reconstructed job with no recipient or credential fields
+  ✔ rejects a wrong mode or destination before the transport
+  ✔ rejects malformed jobs before the transport
+  ✔ re-checks capture recipient and consent at send time
+  ✔ never invokes the transport for an unavailable database
+  ✔ maps thrown or unknown transport outcomes to timeout, never retryable
+  ✔ smtp calls fail closed without the live gates or a real recipient
+  ✔ does not mutate the environment
+✔ createBusinessTransport
+
+ℹ tests 43
+ℹ suites 6
+ℹ pass 43
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0

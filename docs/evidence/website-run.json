@@ -1,0 +1,43 @@
+{
+  "synthetic": true,
+  "route": "North Studio customer form to signed local service and loopback SMTP",
+  "http": [
+    {
+      "utc": "2026-12-22T02:02:19.679Z",
+      "status": 202
+    },
+    {
+      "utc": "2026-12-22T02:02:20.654Z",
+      "status": 202
+    },
+    {
+      "utc": "2026-12-22T02:02:29.103Z",
+      "status": 202
+    }
+  ],
+  "jobs": 2,
+  "duplicate_submissions": 1,
+  "normalised_uk_phone": true,
+  "smtp_accepted": 1,
+  "local_mail_received": 1,
+  "draft_matches_mail": true,
+  "reviews_pending": 1,
+  "approval_decisions": 0,
+  "crm_changes": 0,
+  "cases": [
+    {
+      "received_utc": "2026-12-22T02:02:19.661Z",
+      "service": "portrait_session",
+      "queue": "bookings",
+      "job": "OPEN",
+      "status": "SMTP_ACCEPTED"
+    },
+    {
+      "received_utc": "2026-12-22T02:02:29.090Z",
+      "service": "print_quote",
+      "queue": "quote_approval",
+      "job": "OPEN",
+      "status": "AWAITING_APPROVAL"
+    }
+  ]
+}

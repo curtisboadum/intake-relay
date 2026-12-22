@@ -16,14 +16,16 @@ Intake Relay is a local-first enquiry intake pipeline for one host in test mode.
 - `src/server.ts` loopback relay API, `src/gateway.ts` demo bridge and `src/adapters/` email, PDF, rules, Ollama, signed posts, delivery simulator and CRM sync.
 - `fixtures/` synthetic enquiries, emails, PDFs and invalid contract cases.
 - `workflows/intake-relay.json` and `workflows/intake-errors.json` importable n8n workflows. `workflows/contract.fragment.json` is generated.
-- `demo/` local form assets, `docs/` operator documentation and evidence, `tests/` the specification and `scripts/` verification, benchmark, n8n and demo tooling.
+- `site/` standalone customer form, `config/` sample business profiles, `demo/` local staff desk and simulator assets, `docs/` operator documentation and evidence, `tests/` the specification and `scripts/` verification, benchmark, n8n and demo tooling.
 
 ## Commands
 
 - `make verify` runs tests, parity, mutations, metrics, local link and secret checks offline.
 - `make contract` contract tests only.
 - `make workflow-check` regenerate check for the workflow fragment.
-- `make demo` local demo on `http://127.0.0.1:15860/`.
+- `make office-init` initialises an empty external DATA_DIR. Use `make office-desk` for n8n or `make office-serve` together with `make office-form` for the signed website example. Use synthetic addresses in capture mode. See `docs/customer-form.md`.
+- `node --test scripts/check_customer_site.test.ts` exercises the website with real local mail capture. Stop all demo services first.
+- `make demo` original simulator on `http://127.0.0.1:15860/`.
 - `make smoke-n8n` local n8n smoke check after the pinned package is cached.
 - `make smoke-ollama` optional local model smoke check with `qwen3:4b`.
 - `make smoke-follow-up-desk` signed loopback CRM receiver checks.

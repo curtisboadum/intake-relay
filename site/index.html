@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Make an enquiry</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="brand-panel" aria-labelledby="brand-heading">
+        <div class="brand-top">
+          <svg class="logomark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+            <rect x="1" y="1" width="46" height="46" rx="14" fill="none" stroke="currentColor" stroke-width="1.5" />
+            <path d="M13 17h22v14H13z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="m13 18.5 11 7.5 11-7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+          <p class="brand-name" id="brand-name"></p>
+        </div>
+
+        <div class="brand-copy">
+          <p class="eyebrow">Contact us</p>
+          <h1 id="brand-heading">How can we help?</h1>
+          <p class="lede">
+            Choose a service and tell us what you need. If you have a date in mind, include it in your message.
+          </p>
+        </div>
+
+        <div class="brand-services-wrap">
+          <p class="services-label">Our services</p>
+          <ul class="brand-services" id="brand-services"></ul>
+        </div>
+
+        <p class="brand-foot">We’ll confirm when we’ve received your request.</p>
+      </aside>
+
+      <section class="form-panel" aria-labelledby="form-title">
+        <div class="form-card">
+          <p class="eyebrow form-eyebrow" id="form-eyebrow">New enquiry</p>
+          <h2 id="form-title">Your details</h2>
+
+          <p class="test-note" role="note">
+            Local test only. Use fictional details and an address such as <strong>jordan@example.test</strong>.
+          </p>
+
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+
+          <form id="enquiry-form" aria-labelledby="form-title" novalidate>
+            <div class="field">
+              <label for="name">Name</label>
+              <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error" />
+              <p class="field-error" id="name-error"></p>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="email">Email</label>
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  inputmode="email"
+                  autocomplete="email"
+                  required
+                  aria-describedby="email-error"
+                />
+                <p class="field-error" id="email-error"></p>
+              </div>
+
+              <div class="field">
+                <label for="phone">Phone <span class="optional">(optional)</span></label>
+                <input
+                  id="phone"
+                  name="phone"
+                  type="tel"
+                  inputmode="tel"
+                  autocomplete="tel"
+                  aria-describedby="phone-hint phone-error"
+                />
+                <p class="hint" id="phone-hint">International format, including + and country code.</p>
+                <p class="field-error" id="phone-error"></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="service_type">Service</label>
+              <select id="service_type" name="service_type" required aria-describedby="service_type-error">
+                <option value="">Choose a service</option>
+              </select>
+              <p class="field-error" id="service_type-error"></p>
+            </div>
+
+            <fieldset class="field urgency" aria-describedby="urgency-error">
+              <legend>How soon do you need us?</legend>
+              <div class="choices">
+                <label class="choice">
+                  <input type="radio" name="urgency" value="normal" checked />
+                  <span>Whenever suits</span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="urgency" value="high" />
+                  <span>As soon as possible</span>
+                </label>
+              </div>
+              <p class="field-error" id="urgency-error"></p>
+            </fieldset>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="message">Message</label>
+                <span class="hint" id="message-count">0 / 5000</span>
+              </div>
+              <textarea
+                id="message"
+                name="message"
+                rows="3"
+                maxlength="5000"
+                required
+                aria-describedby="message-count message-error"
+              ></textarea>
+              <p class="field-error" id="message-error"></p>
+            </div>
+
+            <div class="field consent-field">
+              <label class="checkbox">
+                <input id="consent" name="consent" type="checkbox" required aria-describedby="consent-error" />
+                <span>I agree to be contacted about this enquiry.</span>
+              </label>
+              <p class="field-error" id="consent-error"></p>
+            </div>
+
+            <button type="submit" id="submit">Send enquiry</button>
+            <p class="form-foot">We only use these details to handle your enquiry.</p>
+          </form>
+
+          <section class="receipt" id="receipt" tabindex="-1" hidden aria-labelledby="receipt-title">
+            <p class="eyebrow">Thank you</p>
+            <h2 id="receipt-title">We’ve received your enquiry.</h2>
+            <p class="hint">This test stays on this computer.</p>
+            <button type="button" id="new-enquiry" class="secondary">Start a new enquiry</button>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="form.js" defer></script>
+  </body>
+</html>
