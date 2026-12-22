@@ -328,3 +328,20 @@ test('v1 migration rolls back the whole run when one row is unrepresentable', ()
     assert.equal(db.prepare('SELECT COUNT(*) AS n FROM contacts').get().n, 2);
   } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('direct v1 migration backfills identifiers for a pre-existing v2 contact', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'intake-relay-v2-migrate-backfill-'));
+  const db = openPilotDatabase(join(dir, 'pilot.sqlite'));
+  try {
+    const at = '2026-12-20T09:00:00.000Z';
+    db.prepare("INSERT INTO contacts(id,name,email,email_norm,phone,phone_norm,created_at,updated_at) VALUES ('pre','Jordan Miles','jordan.miles@example.test','jordan.miles@example.test','+447700900101','+447700900101',?,?)").run(at, at);
+    db.exec(`CREATE TABLE intake_events (intake_id TEXT PRIMARY KEY, status TEXT NOT NULL, raw_json TEXT NOT NULL, received_at TEXT NOT NULL, updated_at TEXT NOT NULL)`);
+    db.prepare('INSERT INTO intake_events VALUES (?, ?, ?, ?, ?)').run('int_pre', 'AWAITING_APPROVAL',
+      JSON.stringify({ payload: { name: 'Jordan Miles', email: 'jordan.miles@example.test', phone: '+447700900101', service_type: 'plumbing', message: 'Legacy leak request.' } }), at, at);
+    const report = migrateV1Database(db);
+    assert.equal(report.migrated, 1);
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM contacts').get().n, 1);
+    assert.equal(db.prepare('SELECT contact_id FROM jobs').get().contact_id, 'pre');
+    assert.equal(db.prepare('SELECT COUNT(*) AS n FROM contact_identifiers').get().n, 2);
+  } finally { db.close(); rmSync(dir, { recursive: true, force: true }); }
+});

@@ -32,7 +32,7 @@
 #### B1. Frozen commit fails `repository_check.mjs` / `make verify`, while evidence claims it passed
 
 - **Files:** `docs/evidence/v2/domain-validation-green.txt:1,3,15,17`; `docs/evidence/v2/operations-green.txt:1,3`; `docs/evidence/v2/operations-red.txt:1,3,22-47`; `scripts/verify.sh:9`; `docs/evidence/v2/make-verify.txt:862-870`; `docs/evidence/v2/v2-node-tests.txt:36`
-- **Failure scenario:** CI runs `make verify` → `scripts/verify.sh` → `node scripts/repository_check.mjs`. That script lists tracked files from HEAD and flags any absolute `/Users/...` path via `PRIVATE_PATH`. Three committed evidence transcripts contain `/Users/curtis/Code/intake-relay-v2/...`, so the frozen commit fails its advertised verification gate.
+- **Failure scenario:** CI runs `make verify` → `scripts/verify.sh` → `node scripts/repository_check.mjs`. That script lists tracked files from HEAD and flags any absolute `/Users/...` path via `PRIVATE_PATH`. Three committed evidence transcripts contain `$HOME/Code/intake-relay-v2/...`, so the frozen commit fails its advertised verification gate.
 - **Evidence:**
   ```text
   docs/evidence/v2/domain-validation-green.txt: private-path

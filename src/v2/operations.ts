@@ -6,7 +6,7 @@ import {
 } from 'node:crypto';
 import {
   chmodSync, closeSync, existsSync, fsyncSync, mkdirSync, mkdtempSync, openSync, readFileSync,
-  rmSync, unlinkSync, writeFileSync, writeSync,
+  rmSync, unlinkSync, writeFileSync,
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -130,7 +130,7 @@ export function encryptBackup(input: { db: DatabaseSync; outPath: string; key: B
     const output = Buffer.concat([MAGIC, iv, tag, encrypted]);
     const fd = openSync(input.outPath, 'wx', 0o600);
     try {
-      writeSync(fd, output);
+      writeFileSync(fd, output);
       fsyncSync(fd);
     } catch (error) {
       try { closeSync(fd); } catch { /* already closed */ }
@@ -163,8 +163,8 @@ export function restoreBackup(input: { inPath: string; outPath: string; key: Buf
     throw new Error('backup authentication failed');
   }
   mkdirSync(dirname(input.outPath), { recursive: true, mode: 0o700 });
-  writeFileSync(input.outPath, plain, { flag: 'wx', mode: 0o600 });
   try {
+    writeFileSync(input.outPath, plain, { flag: 'wx', mode: 0o600 });
     const db = new DatabaseSync(input.outPath);
     try {
       const row = db.prepare('PRAGMA integrity_check').get() as any;

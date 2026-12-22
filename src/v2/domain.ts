@@ -259,6 +259,24 @@ export function openPilotDatabase(filename = ':memory:'): DatabaseSync {
   return db;
 }
 
+
+function backfillContactIdentifiers(db: DatabaseSync): void {
+  const insert = db.prepare('INSERT OR IGNORE INTO contact_identifiers(contact_id, kind, value, created_at) VALUES (?, ?, ?, ?)');
+  const contacts = db.prepare('SELECT id, email_norm, phone_norm, created_at FROM contacts').all() as any[];
+  for (const contact of contacts) {
+    if (contact.email_norm) insert.run(String(contact.id), 'email', String(contact.email_norm), String(contact.created_at));
+    if (contact.phone_norm) insert.run(String(contact.id), 'phone', String(contact.phone_norm), String(contact.created_at));
+  }
+  const requests = db.prepare('SELECT contact_id, payload_json, created_at FROM requests').all() as any[];
+  for (const row of requests) {
+    let payload: any;
+    try { payload = JSON.parse(String(row.payload_json)); } catch { continue; }
+    const email = normalizeEmail(payload?.email); const phone = normalizePhone(payload?.phone);
+    if (email) insert.run(String(row.contact_id), 'email', email, String(row.created_at));
+    if (phone) insert.run(String(row.contact_id), 'phone', phone, String(row.created_at));
+  }
+}
+
 function addEvent(
   db: DatabaseSync,
   at: string,
@@ -368,8 +386,7 @@ export function validatePilotBusiness(service: PilotBusiness): PilotBusiness {
 export function createPilotService(options: PilotServiceOptions) {
   if (!options?.db) throw new Error('pilot_database_required');
   const db = options.db;
-  db.prepare("INSERT OR IGNORE INTO contact_identifiers(contact_id, kind, value, created_at) SELECT id, 'email', email_norm, created_at FROM contacts WHERE email_norm <> ''").run();
-  db.prepare("INSERT OR IGNORE INTO contact_identifiers(contact_id, kind, value, created_at) SELECT id, 'phone', phone_norm, created_at FROM contacts WHERE phone_norm <> ''").run();
+  backfillContactIdentifiers(db);
   const business = validatePilotBusiness(options.business);
   const now = options.now ?? (() => Date.now());
   const maxAttempts = Number.isInteger(options.maxAttempts) && options.maxAttempts! > 0 ? options.maxAttempts! : 3;
@@ -795,6 +812,7 @@ export interface MigrationReport {
 // delivery or approval work, so an upgrade cannot resend an old reply.
 export function migrateV1Database(db: DatabaseSync): MigrationReport {
   db.exec(SCHEMA);
+  backfillContactIdentifiers(db);
   const hasV1 = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'intake_events'").get();
   const report: MigrationReport = { migrated: 0, skippedBlocked: 0, alreadyMigrated: 0 };
   if (!hasV1) return report;
