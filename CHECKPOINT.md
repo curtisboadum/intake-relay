@@ -46,11 +46,14 @@ A pilot-ready v2.0 for one synthetic business and one authenticated operator: pu
 
 ## Candidate state
 
-- Candidate commit: `b7eaf24c57ad52971207f363bafc7bd727083680` (branch `feat/intake-relay-v2`).
-- Tier A gate passed. Free Tier B path is now implemented: Gmail SMTP bridge using the reviewed v1 adapter with one-recipient allowlist, plus Cloudflare Quick Tunnel script. A separate staging workspace was initialised at `$HOME/.intake-relay-v2-staging`. Tier B is blocked only on the owner’s free Gmail App Password and one readable test-mailbox address, supplied in a local 0600 env file.
-- No push, tag, release or public deployment was performed.
-- Programme files record the candidate as ready for owner review. FD-02 remains deferred.
+- Tier A gate passed at `39d58a5`; Tier B was verified at `f7e00d8` on a free temporary path.
+- Tier B used Gmail SMTP, a Serveo free HTTPS tunnel, a separate pinned staging workspace and one external disposable test mailbox. Public HTTPS enquiry -> staff approve -> Gmail acceptance -> received message -> closed job completed.
+- Received source SHA-256 `204f8bf1783ce3e6048f8d75170dc284c192812bdde75e880bd4756b1fb00809`; DKIM cryptographically passed; sending IP `209.85.128.43` is in Gmail's published SPF range; DMARC aligns. The receiver did not supply Authentication-Results, so those checks were independent.
+- Replay and identical duplicate returned the original reference with deliveries 1 -> 1 and jobs 1 -> 1.
+- Free tunnel URL was temporary and had no edge bot service; live provider timeout was not forced (unit/integration tests cover timeout quarantine).
+- Temporary Gmail App Password setup file and staff password file were deleted. Revocation through Google requires fresh user verification and was not completed by automation.
+- No push, tag, release, public durable deployment or DNS change was performed.
 
 ## Next action
 
-Owner must write the free Gmail SMTP/test-mailbox values into `$HOME/.intake-relay-v2-staging.env` using the commands in `docs/pilot.md#free-tier-b-path-owner-credentials-still-required`. Then run the one controlled HTTPS/tunnel journey, verify received SPF/DKIM/DMARC headers, record evidence, and return for publication approval.
+Owner approval to publish the verified v2.0 candidate: merge/push, tag, release and update Pages, with the free temporary staging path and limits stated truthfully. FD-02 remains deferred.
