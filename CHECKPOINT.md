@@ -47,10 +47,10 @@ A pilot-ready v2.0 for one synthetic business and one authenticated operator: pu
 ## Candidate state
 
 - Candidate commit: `b7eaf24c57ad52971207f363bafc7bd727083680` (branch `feat/intake-relay-v2`).
-- Tier A gate passed. Tier B is blocked because no host, HTTPS route, provider credentials, test mailbox or deploy/send approval was supplied.
+- Tier A gate passed. Free Tier B path is now implemented: Gmail SMTP bridge using the reviewed v1 adapter with one-recipient allowlist, plus Cloudflare Quick Tunnel script. A separate staging workspace was initialised at `$HOME/.intake-relay-v2-staging`. Tier B is blocked only on the owner’s free Gmail App Password and one readable test-mailbox address, supplied in a local 0600 env file.
 - No push, tag, release or public deployment was performed.
 - Programme files record the candidate as ready for owner review. FD-02 remains deferred.
 
 ## Next action
 
-Owner decision only: supply Tier B access or approve publication of the verified v2.0 candidate. No further code work starts until that decision.
+Owner must write the free Gmail SMTP/test-mailbox values into `$HOME/.intake-relay-v2-staging.env` using the commands in `docs/pilot.md#free-tier-b-path-owner-credentials-still-required`. Then run the one controlled HTTPS/tunnel journey, verify received SPF/DKIM/DMARC headers, record evidence, and return for publication approval.
