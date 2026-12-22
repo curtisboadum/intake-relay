@@ -1,0 +1,20 @@
+✔ unauthenticated staff routes reveal no jobs and login challenges are single-use (73.007709ms)
+✔ valid login reaches the protected job list and a mutation without CSRF is rejected (58.523958ms)
+✔ the protected approval form queues and records one capture delivery, then the job closes (55.856167ms)
+✔ customer endpoint returns field errors and handles created, replay and conflict with the same request id (32.284875ms)
+✔ the customer form, shared validation module and static assets are served without authentication (29.443042ms)
+✔ structured request logs contain no customer fields, credentials, cookies or raw job ids (65.967084ms)
+✔ intake rate limit returns 429 with Retry-After (31.724041ms)
+✔ oversized JSON bodies are rejected before parsing (28.971292ms)
+✔ staging labels the form noindex, warns against real data and defaults staff cookies to Secure (29.07575ms)
+✔ jsonp media type is rejected and local-capture refuses a non-loopback bind (49.81375ms)
+✔ staging SMTP wrapper rejects unsafe hosts and blocks any recipient outside the one test mailbox (0.965375ms)
+✔ SMTP adapter outcomes map safely to the v2 delivery ledger (0.075792ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 581.480541

@@ -17,9 +17,9 @@ No credentials were requested in chat. No account was created. No DNS record, pu
 
 ## What the v2 build does and does not contain
 
-The v2 server has a `staging` mode label with secure-cookie defaults, a separate pinned workspace mode, a public-form synthetic notice and noindex metadata. The CLI refuses a capture workspace reused as staging, requires an HTTPS public URL and a test recipient, and then stops because a provider-tested v2 SMTP transport is not implemented.
+The v2 server has a `staging` mode label with secure-cookie defaults, a separate pinned workspace mode, a public-form synthetic notice and noindex metadata. The CLI refuses a capture workspace reused as staging and requires explicit live-send flags, SMTP settings and one test recipient. The SMTP bridge reuses the reviewed v1 adapter and enforces the single-recipient allowlist immediately before sending. A free Cloudflare Quick Tunnel script provides temporary HTTPS without an account.
 
-That refusal is intentional. Treating local capture acceptance as provider acceptance would be false evidence.
+No real-provider send or public tunnel run has been performed because the Gmail App Password/test mailbox have not been supplied. Treating local capture acceptance as provider acceptance would be false evidence.
 
 ## Evidence that remains unverified
 

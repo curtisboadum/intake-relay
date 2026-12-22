@@ -15,6 +15,7 @@ import {
 import {
   encryptBackup, restoreBackup, parseBackupKey, runRetention,
 } from '../src/v2/operations.ts';
+import { createV2SmtpTransport } from '../src/v2/smtp.ts';
 
 function usage(): never {
   console.error(`Usage:
@@ -133,25 +134,48 @@ async function main(): Promise<void> {
     const workspace = loadPilotWorkspace(dir, requestedMode);
     const passwordHash = process.env.PILOT_STAFF_PASSWORD_HASH ?? '';
     if (!passwordHash) throw new Error('PILOT_STAFF_PASSWORD_HASH is required; there is no anonymous staff inbox');
-    if (workspace.mode === 'staging') {
-      if (!/^https:\/\//.test(process.env.PILOT_PUBLIC_URL ?? '')) throw new Error('staging requires an HTTPS PILOT_PUBLIC_URL');
-      if (!process.env.PILOT_DELIVERY_TEST_RECIPIENT) throw new Error('staging requires PILOT_DELIVERY_TEST_RECIPIENT');
-      throw new Error('staging mail transport is not configured in this build');
+    const staging = workspace.mode === 'staging';
+    let business = workspace.business;
+    let transport: any;
+    let publicUrl = '';
+    if (staging) {
+      if (process.env.PILOT_ALLOW_LIVE_SEND !== '1') throw new Error('staging requires PILOT_ALLOW_LIVE_SEND=1');
+      if (!/^https:\/\//.test(process.env.PILOT_PUBLIC_URL ?? '') && process.env.PILOT_TUNNEL !== '1') {
+        throw new Error('staging requires an HTTPS PILOT_PUBLIC_URL or PILOT_TUNNEL=1');
+      }
+      publicUrl = process.env.PILOT_PUBLIC_URL ?? '';
+      const recipient = process.env.PILOT_DELIVERY_TEST_RECIPIENT ?? '';
+      const host = process.env.PILOT_SMTP_HOST ?? '';
+      const from = process.env.PILOT_SMTP_FROM ?? '';
+      const username = process.env.PILOT_SMTP_USER ?? '';
+      const smtpPassword = process.env.PILOT_SMTP_PASS ?? '';
+      if (!recipient || !host || !from || !username || !smtpPassword) {
+        throw new Error('staging SMTP and test recipient settings are required');
+      }
+      business = { ...workspace.business, deliveryRecipientOverride: recipient };
+      process.env.TEST_MODE = '0';
+      process.env.DRY_RUN = '0';
+      process.env.ALLOW_LIVE_SEND = '1';
+      process.env.SMTP_ALLOWED_HOST = host;
+      transport = createV2SmtpTransport({ host, from, username, password: smtpPassword, testRecipient: recipient });
     }
     const db = openPilotDatabase(workspace.dbPath);
     ensureAuthTables(db);
     const auth = createStaffAuth({ db, passwordHash });
-    const service = createPilotService({ db, business: workspace.business, captureDir: join(workspace.dir, 'capture') });
-    const port = Number(option(args, '--port') ?? 15870);
+    const service = staging
+      ? createPilotService({ db, business, transport })
+      : createPilotService({ db, business, captureDir: join(workspace.dir, 'capture') });
+    const port = Number(option(args, '--port') ?? (staging ? 15871 : 15870));
     if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('port invalid');
     const running = await startPilotServer({
-      service, auth, business: workspace.business, mode: 'local-capture',
-      host: option(args, '--host') ?? '127.0.0.1', port, cookieSecure: false, trustProxy: false,
-      acceptTestEmailsOnly: true, log: (line: string) => console.log(line),
+      service, auth, business, mode: workspace.mode,
+      host: staging ? '127.0.0.1' : (option(args, '--host') ?? '127.0.0.1'), port,
+      cookieSecure: staging, trustProxy: staging, acceptTestEmailsOnly: !staging,
+      log: (line: string) => console.log(line),
     });
     const timer = setInterval(() => service.runDueDeliveries(), 1000);
     timer.unref();
-    console.log(JSON.stringify({ ready: true, mode: 'local-capture', url: running.url, staffUrl: `${running.url}/staff/login` }));
+    console.log(JSON.stringify({ ready: true, mode: workspace.mode, url: publicUrl || running.url, staffUrl: `${publicUrl || running.url}/staff/login` }));
     await new Promise<void>((resolvePromise) => {
       const stop = () => { clearInterval(timer); running.close().then(resolvePromise, resolvePromise); };
       process.once('SIGINT', stop);

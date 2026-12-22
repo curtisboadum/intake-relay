@@ -52,8 +52,8 @@ A separate [bounded load smoke](docs/evidence/v2/load-smoke.json) sent 120 synth
 | Staff authentication | **Real; required in every mode; missing configuration fails startup** |
 | Browser E2E and automated WCAG 2.2 AA checks | **10 Playwright runs pass on desktop and mobile Chromium, including keyboard-only completion; axe is not a manual audit** |
 | Metrics, encrypted backup, restore and retention | **Local tests and evidence** |
-| Real email provider acceptance and inbox receipt | **Not verified; Tier B access was not supplied** |
-| Public HTTPS staging | **Not verified; no host or deployment access was supplied** |
+| Real email provider acceptance and inbox receipt | **SMTP bridge implemented; not live-verified. Awaiting the owner’s free Gmail App Password and test mailbox outside chat** |
+| Public HTTPS staging | **Free Cloudflare Quick Tunnel script prepared; live run awaits owner credentials and approval** |
 | Production staff identity provider | **Not part of v2; one local password-authenticated operator only** |
 | Human operator usability | **Not tested with a person** |
 | Host disk encryption / database at rest | **Not verified; depends on the chosen host** |

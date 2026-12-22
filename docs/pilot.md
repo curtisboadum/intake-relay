@@ -124,7 +124,52 @@ node scripts/operator_journey.ts
 
 Recorded outputs are under `docs/evidence/v2/`. The synthetic operator journey is automated, not a human usability study.
 
+## Free Tier B path (owner credentials still required)
+
+The zero-cost path uses free Gmail SMTP for one message and a Cloudflare Quick Tunnel for a temporary public HTTPS URL. It needs no paid service and no custom domain.
+
+1. In a Google account you control, enable 2-Step Verification and create a free App Password. Keep it out of chat and git.
+2. Choose one test mailbox address you can read. A second free Gmail address works; the business sender and test recipient may also be the same account for this single test.
+3. Initialise a separate staging workspace, never reusing the local capture workspace:
+
+```bash
+export STAGING_DIR="$HOME/.intake-relay-v2-staging"
+node scripts/pilot.ts init "$STAGING_DIR" config/pilot-alder-pine.json --mode staging
+```
+
+4. Create a private env file without echoing the App Password or staff passphrase into shell history:
+
+```bash
+umask 077
+read -r -s PILOT_NEW_PASSPHRASE
+PILOT_HASH="$(printf '%s' "$PILOT_NEW_PASSPHRASE" | node scripts/pilot.ts hash-password)"
+unset PILOT_NEW_PASSPHRASE
+read -r -s PILOT_GMAIL_APP_PASSWORD
+GMAIL_USER="youraccount@gmail.com"
+TEST_MAILBOX="your-test-mailbox@gmail.com"
+cat > "$HOME/.intake-relay-v2-staging.env" <<EOF
+PILOT_STAFF_PASSWORD_HASH=$PILOT_HASH
+PILOT_ALLOW_LIVE_SEND=1
+PILOT_DELIVERY_TEST_RECIPIENT=$TEST_MAILBOX
+PILOT_SMTP_HOST=smtp.gmail.com
+PILOT_SMTP_FROM=$GMAIL_USER
+PILOT_SMTP_USER=$GMAIL_USER
+PILOT_SMTP_PASS=$PILOT_GMAIL_APP_PASSWORD
+EOF
+unset PILOT_HASH PILOT_GMAIL_APP_PASSWORD
+chmod 600 "$HOME/.intake-relay-v2-staging.env"
+```
+
+5. Start the loopback staging service and free tunnel:
+
+```bash
+bash scripts/staging_free.sh "$HOME/.intake-relay-v2-staging.env" "$STAGING_DIR"
+```
+
+The script prints a temporary `https://*.trycloudflare.com` URL. Submit a synthetic `.test` enquiry, sign in, approve one reply, confirm receipt in the test mailbox, and preserve the message headers for SPF, DKIM and DMARC. Stop with Ctrl+C. The tunnel has no account-level bot service; the application still enforces body limits, origin checks, validation and per-client rate limits. Do not send to any address other than the configured test mailbox.
+
 ## Tier B checklist (not yet verified)
+
 
 Before a real staging run, the owner must supply outside chat:
 

@@ -4,7 +4,7 @@ This describes the v2 pilot service in local capture mode. Public hosting and a 
 
 ## Trust boundaries
 
-- **Public customer input** is untrusted JSON over the public form route. It is length-bounded, validated with the shared browser/server module and stored as data. It never controls sender, host, file path or SQL. The customer's submitted email becomes the intended reply recipient after staff approval when no administrator-configured delivery override is set. Local capture limits that address to `.test`. A staging test-recipient allowlist is required by the Tier B checklist but is not implemented or verified in this build.
+- **Public customer input** is untrusted JSON over the public form route. It is length-bounded, validated with the shared browser/server module and stored as data. It never controls sender, host, file path or SQL. The customer's submitted email becomes the intended reply recipient after staff approval when no administrator-configured delivery override is set. Local capture limits that address to `.test`. The staging SMTP bridge additionally enforces one configured test-recipient allowlist immediately before the network call. It reuses the v1 SMTP adapter, but no real-provider send has been verified yet.
 - **Staff browser** is untrusted until authenticated. Every staff page and mutation requires an opaque session cookie; every mutation also requires a CSRF token derived from that session.
 - **Operator process** loads the business profile, database path, staff verifier, optional delivery override and backup key from private configuration. These are never accepted from the customer form.
 - **Delivery worker** reads the stored delivery row. That row is copied from the approved job, whose recipient came from the customer email or the administrator-configured override. An audit note cannot change it.
@@ -59,7 +59,7 @@ Requests are immutable. A request reference can never be reused for different co
 - Startup recovery inspects capture files for in-flight claims; a missing capture file becomes `uncertain`. Operator reconciliation requires a note and is written to the audit trail.
 - `replay` and `duplicate` never enqueue mail. A reused reference with changed content is a conflict and never mutates the original job.
 
-Limits: a real SMTP provider can accept a message before a local crash prevents recording that acceptance. Reconciliation would then be required. SMTP transport is not enabled in this v2 build.
+Limits: a real SMTP provider can accept a message before a local crash prevents recording that acceptance. Reconciliation would then be required. The staging SMTP bridge is implemented over the reviewed v1 adapter, but has not been tested against a real provider or mailbox in this work.
 
 ## Storage and secrets
 
